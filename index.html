@@ -583,7 +583,7 @@ function cleanClass(d) {
   const c = {
     id: String(d.id), name: String(d.name || "Klasse"),
     students: Array.isArray(d.students) ? d.students.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "" })) : [],
-    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
+    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.arch && c.type === "check" ? { arch: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
     cells: d.cells && typeof d.cells === "object" ? JSON.parse(JSON.stringify(d.cells)) : {},
     // Tafel/Pult standardmäßig unten (fv markiert, dass diese Voreinstellung schon übernommen wurde)
     seating: (st => (st.fv ? st : Object.assign(st, { flip: true, fv: 1 })))(Object.assign({ rows: 5, cols: 6, seats: {}, flip: true }, d.seating ? JSON.parse(JSON.stringify(d.seating)) : {})),
@@ -1263,17 +1263,18 @@ function render() {
   $("#clsName").textContent = cls.name;
   const gradeCols = cls.columns.filter(c => c.type === "grade").length;
   const inf = cls.info || {};
-  $("#clsMeta").textContent = `${[inf.zweig && "Zweig " + inf.zweig, inf.raum && "Feuerplatz " + inf.raum].filter(Boolean).map(x => x + " · ").join("")}${cls.students.length} Schüler · ${cls.columns.length} ${cls.columns.length === 1 ? "Spalte" : "Spalten"}${gradeCols ? ` · ${gradeCols} mit Noten` : ""}`;
+  $("#clsMeta").textContent = `${[inf.zweig && "Zweig " + inf.zweig, inf.raum && "Feuerplatz " + inf.raum].filter(Boolean).map(x => x + " · ").join("")}${cls.students.length} Schüler · ${cls.columns.filter(c => !c.arch).length} ${cls.columns.filter(c => !c.arch).length === 1 ? "Spalte" : "Spalten"}${cls.columns.some(c => c.arch) ? ` (+${cls.columns.filter(c => c.arch).length} archiviert)` : ""}${gradeCols ? ` · ${gradeCols} mit Noten` : ""}`;
   if (!cls.students.length) {
     main.innerHTML = `<div class="empty"><div class="card"><h2>Noch keine Schüler</h2><p>Kopiere die Namensliste (z. B. aus Excel, ASV oder einer E-Mail) und füge sie ein – ein Name pro Zeile.</p><button class="btn primary" data-act="names">Namensliste einfügen</button></div></div>`;
     return;
   }
   ensurePhotos(cls);
+  const VC = cls.columns.filter(c => !c.arch);   // archivierte Abhaken-Spalten ausblenden
   const scroll = $(".sheet"); const sx = scroll?.scrollLeft || 0, sy = scroll?.scrollTop || 0;
   const hasGrades = gradeCols > 0;
   let h = `<div class="sheet"><table><thead><tr><th class="c-name"><div class="namecell" style="min-height:74px;align-items:flex-end"><span class="no">#</span><span class="nm" style="color:var(--muted);font-size:13px">Name</span><button class="addstu" data-act="addstu" aria-label="Schüler hinzufügen">+</button></div></th>`;
   if (hasGrades) h += `<th class="c-avg"><div class="colhead"><span class="t">Ø Schnitt</span></div></th>`;
-  cls.columns.forEach(c => {
+  VC.forEach(c => {
     const wt = c.type === "grade" && c.weight !== 1 ? " · ×" + String(c.weight).replace(".", ",") : "";
     h += `<th class="c-col t-${c.type}${c.sport ? " c-sp" + (c.sport.test === "fit" ? " c-fit" : "") : ""}"><button class="colhead" data-col="${c.id}">${c.done && canDone(c) ? `<span class="donechk" title="Notengebung abgeschlossen">✓</span>` : ""}<span class="t">${esc(c.title || "Ohne Titel")}</span>${""}<span class="d">${c.type === "text" || /mitarbeit-note|fko/i.test(c.title) ? "" : fmtDate(c.date)}${wt}</span>${c.sport ? `<span class="sph"><span>${c.sport.test === "fit" ? "Planks · Sit-Ups · Seil" : "Wert (" + (c.sport.test === "fitd" ? FIT_DISC[c.sport.disc]?.u : LA_DISC[c.sport.disc]?.u) + ")"}</span><span>Note</span></span>` : ""}</button></th>`;
   });
@@ -1284,7 +1285,7 @@ function render() {
     const sa = hasGrades ? studentAvg(cls, s.id) : null, gef = isGef(sa);
     h += `<tr class="${sep ? "klsep" : ""}${gef ? " gefrow" : ""}"><td class="c-name"><button class="namecell" data-stu="${s.id}"><span class="no">${i + 1}</span>${avatar(s)}<span class="nm">${esc(s.name)}</span>${s.kl ? `<span class="ctag">${esc(s.kl)}</span>` : ""}${gef ? `<span class="geftag" title="Gefährdet: Schnitt ab 4,50">⚠</span>` : ""}</button></td>`;
     if (hasGrades) { const a = sa; h += `<td class="c-avg"><div class="avgcell">${a == null ? "" : `<span class="gpill gp${Math.min(6, Math.max(1, Math.round(a)))}">${fmtNum(a)}</span>`}</div></td>`; }
-    cls.columns.forEach(c => {
+    VC.forEach(c => {
       const v = cls.cells[c.id]?.[s.id];
       const act = activeCell && activeCell.c === c.id && activeCell.s === s.id ? " active" : "";
       if (c.type === "check") {
@@ -1312,7 +1313,7 @@ function render() {
     const nCrit = avgs.filter(isGef).length;
     h += `<td class="c-avg"><button class="foot footbtn" data-aopen="1"><b>${avgs.length ? fmtNum(avgs.reduce((a, b) => a + b, 0) / avgs.length) : "–"}</b>${nCrit ? `<span style="color:var(--no);font-weight:700">${nCrit} gefährdet</span>` : ""}</button></td>`;
   }
-  cls.columns.forEach(c => {
+  VC.forEach(c => {
     const vals = cls.students.map(s => cls.cells[c.id]?.[s.id]);
     if (c.type === "grade") {
       const nums = vals.map(gradeNum).filter(n => n != null);
@@ -1643,8 +1644,13 @@ function columnDialog(col) {
       ${(isSport(cls) ? [0.33, 0.5, 1, 2, 3] : [0.5, 1, 2, 3]).map(w => `<button data-v="${w}" class="${weight === w ? "on" : ""}">×${String(w).replace(".", ",")}</button>`).join("")}</div>
       <p class="hint" style="margin:6px 0 0">z. B. Schulaufgabe ×2, kleiner Leistungsnachweis ×1</p></div>
     ${isNew ? "" : `<div class="field"><label>Position</label><div class="row"><button class="btn" data-x="left">◀ nach links</button><button class="btn" data-x="right">nach rechts ▶</button></div></div>`}
-    <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Spalte löschen</button>`}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
+    ${isNew && cls.columns.some(c => c.arch) ? `<div class="field"><label>Archivierte Abhaken-Spalten</label><div class="row">${cls.columns.filter(c => c.arch).map(c => `<button class="fchip" data-unarch="${c.id}">↺ ${esc(c.title)}${c.date ? ` · ${fmtDate(c.date)}` : ""}</button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Antippen, um die Spalte mit allen Haken wieder einzublenden.</p></div>` : ""}
+    <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Spalte löschen</button>`}${!isNew && col.type === "check" ? `<button class="btn left" data-x="arch">Archivieren</button>` : ""}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
     (m, close) => {
+      m.querySelectorAll("[data-unarch]").forEach(b => b.addEventListener("click", () => {
+        const c = cls.columns.find(x => x.id === b.dataset.unarch); if (!c) return;
+        delete c.arch; close(); store.save("c_" + cls.id); render(); toast(`„${c.title}“ wieder eingeblendet`);
+      }));
       const wf = $("#cwf", m), pre = $("#cpre", m);
       const upd = () => { wf.classList.toggle("hidden", type !== "grade"); pre.classList.toggle("hidden", type !== "grade"); $("#cmitf", m).classList.toggle("hidden", type !== "mit"); }; upd();
       let sportCfg = null;
@@ -1703,8 +1709,13 @@ function columnDialog(col) {
         const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
         if (x === "cancel") close();
         if (x === "ok") ok();
+        if (x === "arch") {
+          col.arch = true; close(); store.save("c_" + cls.id); render();
+          toast(`„${col.title}“ archiviert – über „+“ wieder einblenden`); return;
+        }
         if (x === "left" || x === "right") {
-          const i = cls.columns.indexOf(col), j = i + (x === "left" ? -1 : 1);
+          const i = cls.columns.indexOf(col), d = x === "left" ? -1 : 1; let j = i + d;
+          while (j >= 0 && j < cls.columns.length && cls.columns[j].arch) j += d;   // archivierte überspringen
           if (j >= 0 && j < cls.columns.length) { [cls.columns[i], cls.columns[j]] = [cls.columns[j], cls.columns[i]]; store.save("c_" + cls.id); render(); }
         }
         if (x === "del") {
