@@ -583,7 +583,7 @@ function cleanClass(d) {
   const c = {
     id: String(d.id), name: String(d.name || "Klasse"),
     students: Array.isArray(d.students) ? d.students.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "" })) : [],
-    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
+    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
     cells: d.cells && typeof d.cells === "object" ? JSON.parse(JSON.stringify(d.cells)) : {},
     // Tafel/Pult standardmäßig unten (fv markiert, dass diese Voreinstellung schon übernommen wurde)
     seating: (st => (st.fv ? st : Object.assign(st, { flip: true, fv: 1 })))(Object.assign({ rows: 5, cols: 6, seats: {}, flip: true }, d.seating ? JSON.parse(JSON.stringify(d.seating)) : {})),
@@ -2155,6 +2155,7 @@ function pasteGrades(colId) {
           if (!over && cls.cells[colId][s.id]) return;
           cls.cells[colId][s.id] = v; n++;
         });
+        autoAusfrage(cls, cls.columns.find(c => c.id === colId));
         store.save("c_" + cls.id); close(); render(); toast(`${n} Noten eingetragen`);
       });
     });
@@ -2515,6 +2516,17 @@ function ptsGrade(col, pts) {
 function recomputePts(cls, col) { const P = cls.pts?.[col.id]; if (!P) return; cls.cells[col.id] = cls.cells[col.id] || {}; Object.entries(P).forEach(([sid, pt]) => { const g = ptsGrade(col, pt); if (g) cls.cells[col.id][sid] = g; }); }
 const isAusfrage = col => col && col.type === "grade" && /ausfrage/i.test(col.title || "");   // nur einzelne Schüler → keine „fehlen“-Anzeige
 // Schüler ohne Note in einer vorherigen Stegreifaufgabe, die seitdem noch nicht ausgefragt wurden
+// fehlt jemand in einer Stegreifaufgabe → rechts daneben automatisch eine Spalte „Ausfrage“ (nur einmal je Stegreifaufgabe)
+function autoAusfrage(cls, col) {
+  if (!col || col.type !== "grade" || !/stegreif/i.test(col.title || "") || col.ausf) return false;
+  if (!cls.students.some(s => cls.cells[col.id]?.[s.id] === "f")) return false;
+  const cols = cls.columns, i = cols.indexOf(col);
+  let j = i + 1; while (j < cols.length && !(cols[j].type === "grade" && /stegreif/i.test(cols[j].title || ""))) { if (isAusfrage(cols[j])) { col.ausf = true; return false; } j++; }
+  const a = { id: rid(), title: "Ausfrage", type: "grade", date: "", weight: 1, ...(col.hj ? { hj: col.hj } : {}) };
+  cols.splice(i + 1, 0, a); col.ausf = true;
+  setTimeout(() => toast("Spalte „Ausfrage“ rechts neben der Stegreifaufgabe angelegt"), 200);
+  return true;
+}
 function ausfNeeds(cls, col) {
   const need = new Set(); if (!isAusfrage(col)) return need;
   const cols = cls.columns, i = cols.indexOf(col);
@@ -2750,6 +2762,7 @@ function padSet(val, keepPts) {
   if (!keepPts && cls.pts?.[c]) { delete cls.pts[c][s]; padBuf = ""; }   // Note direkt eingegeben → Punkte verwerfen
   if (!keepPts && cls.ab?.[c]) { delete cls.ab[c][s]; padAb = { a: "", f: "", fld: "a" }; }   // … bzw. Anschläge/Fehler verwerfen
   if (val) cls.cells[c][s] = val; else delete cls.cells[c][s];
+  if (val === "f") autoAusfrage(cls, cls.columns.find(x => x.id === c));
   store.save("c_" + cls.id);
 }
 function padInput(k) {
