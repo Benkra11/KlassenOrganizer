@@ -628,6 +628,8 @@ function normalize() {
   });
 }
 const cur = () => S.classes[S.active] || null;
+// neue ±Mitarbeit-Spalte im neuen Halbjahr nur automatisch, wenn die Mitarbeit-Note zur Notenvollständigkeit zählt (Sport: immer)
+const mitNeeded = cls => isSport(cls) ? cls.columns.some(c => c.type === "mit") : reqCats(cls).some(c => c.k === "mn" && reqOf(cls, c) > 0);
 // Mitarbeit-Spalte des aktuellen Halbjahrs; beginnt ein neues Halbjahr, wird automatisch eine neue angelegt
 function mitCol(cls) {
   const hk = halfOf(todayISO()).key, cols = cls.columns.filter(c => c.type === "mit");
@@ -637,7 +639,8 @@ function mitCol(cls) {
   if (cols.length) {
     const last = cols[cols.length - 1]; if (last.nostar) c.nostar = true;
     cols.forEach(o => { if (/^Mitarbeit$/i.test((o.title || "").trim())) o.title = `Mitarbeit ${colHalf(o).split("-")[1]}. HJ`; });
-    cls.columns.splice(cls.columns.indexOf(last) + 1, 0, c);
+    const lh = colHalf(last), li = cls.columns.reduce((a, o, i) => colHalf(o) === lh ? i : a, cls.columns.indexOf(last));
+    cls.columns.splice(li + 1, 0, c);   // hinter die letzte Spalte des vorigen Halbjahres
     if (booted) setTimeout(() => toast(`Neues Halbjahr: Mitarbeit wird jetzt in „${c.title}“ gesammelt`), 300);
   } else cls.columns.unshift(c);
   if (booted) store.save("c_" + cls.id);
@@ -1257,7 +1260,7 @@ function render() {
   normalize();
   renderTabs();
   const cls = cur(), main = $("#main"), bar = $("#bar");
-  if (cls && booted && cls.columns.some(c => c.type === "mit")) mitCol(cls);   // neues Halbjahr → neue Mitarbeit-Spalte
+  if (cls && booted && mitNeeded(cls)) mitCol(cls);   // neues Halbjahr → neue Mitarbeit-Spalte
   if (cls && UNDO.snap["c_" + cls.id] == null) UNDO.snap["c_" + cls.id] = undoSnap(cls.id);
   updUndo();
   if (!cls) {
@@ -2991,6 +2994,7 @@ async function moreDialog() {
         if (k === "kl" && cls.req.kl == null && cls.req.ex != null) { cls.req.kl = cls.req.ex; delete cls.req.ex; }
         cls.req[k] = Math.max(0, Math.min(9, (cls.req[k] || 0) + +b.dataset.d));
         $("#req_" + k, m).textContent = cls.req[k]; store.save("c_" + cls.id);
+        if (k === "mn" && cls.req.mn > 0 && !cls.columns.some(c => c.type === "mit" && colHalf(c) === halfOf(todayISO()).key)) { mitCol(cls); render(); toast("±Mitarbeit-Spalte angelegt"); }
       }));
       const updPw = () => { const on = $("#benc", m).checked; $("#bpw", m).classList.toggle("hidden", !on); $("#bpwh", m).classList.toggle("hidden", !on); };
       $("#benc", m).addEventListener("change", updPw); updPw();
@@ -3145,7 +3149,8 @@ function renderSeats() {
   const rows = [...Array(st.rows).keys()], cols = [...Array(st.cols).keys()];
   if (st.flip) { rows.reverse(); cols.reverse(); }
   let grid = "";
-  const mc = cls.cells[mitCol(cls).id] || {};
+  const mcNow = cls.columns.filter(c => c.type === "mit" && colHalf(c) === halfOf(todayISO()).key).pop();   // nicht automatisch anlegen
+  const mc = (mcNow && cls.cells[mcNow.id]) || {};
   // Wenig Mitarbeits-Einträge: unteres Viertel der Klasse und unter dem Durchschnitt
   const lowOn = st.low !== 0, low = new Set();
   document.querySelectorAll("#slow button").forEach(b => b.classList.toggle("on", (b.dataset.s === "low-on") === lowOn));
@@ -3162,7 +3167,7 @@ function renderSeats() {
     const k = r + "_" + c, s = smap.get(st.seats[k]);
     const sel = seatSel && seatSel.from === k ? " sel" : "", tgt = seatSel && !sel ? " target" : "";
     grid += s
-      ? `<div class="seat full${sel}${low.has(s.id) ? " low" : ""}" data-seat="${k}" role="button">${low.has(s.id) ? `<span class="lowtag" title="Bisher wenige Mitarbeits-Einträge">wenig</span>` : ""}${avatar(s, "ph")}<span class="nm${nmFull ? "" : " first"}">${esc(nmFull ? (n => (n.first + " " + (n.first === n.last ? "" : n.last)).trim())(splitName(s.name)) : seatName(cls, s))}</span><div class="smit"><button data-smit="-" data-sid="${s.id}" aria-label="Mitarbeit minus">−</button><button class="sneu" data-smit="o" data-sid="${s.id}" aria-label="Mitarbeit neutral"><i></i></button><button class="sdots" data-smv="${s.id}" aria-label="Mitarbeit-Übersicht">${mitDots(mc[s.id])}</button><button data-smit="+" data-sid="${s.id}" aria-label="Mitarbeit plus">+</button>${mitCol(cls).nostar ? "" : `<button class="sstar" data-smit="*" data-sid="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></div>`
+      ? `<div class="seat full${sel}${low.has(s.id) ? " low" : ""}" data-seat="${k}" role="button">${low.has(s.id) ? `<span class="lowtag" title="Bisher wenige Mitarbeits-Einträge">wenig</span>` : ""}${avatar(s, "ph")}<span class="nm${nmFull ? "" : " first"}">${esc(nmFull ? (n => (n.first + " " + (n.first === n.last ? "" : n.last)).trim())(splitName(s.name)) : seatName(cls, s))}</span><div class="smit"><button data-smit="-" data-sid="${s.id}" aria-label="Mitarbeit minus">−</button><button class="sneu" data-smit="o" data-sid="${s.id}" aria-label="Mitarbeit neutral"><i></i></button><button class="sdots" data-smv="${s.id}" aria-label="Mitarbeit-Übersicht">${mitDots(mc[s.id])}</button><button data-smit="+" data-sid="${s.id}" aria-label="Mitarbeit plus">+</button>${(mcNow || cls.columns.filter(c => c.type === "mit").pop())?.nostar ? "" : `<button class="sstar" data-smit="*" data-sid="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></div>`
       : `<div class="seat${tgt}" data-seat="${k}" role="button"></div>`;
   }));
   const board = `<div class="board">Tafel · Pult</div>`;
