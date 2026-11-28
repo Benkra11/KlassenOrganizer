@@ -166,6 +166,9 @@ textarea.inp{min-height:220px;resize:vertical;line-height:1.45}
 .pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pad-grid button,.pad-row button{min-height:52px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:22px;font-weight:700}
 .pad-grid button:active,.pad-row button:active{background:var(--accent-soft)}
+.abfields{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-bottom:6px} .abf{display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);font:inherit;color:var(--ink);text-align:left}
+.abf small{font-size:11px;color:var(--muted)} .abf b{font-size:22px;font-variant-numeric:tabular-nums;min-height:28px} .abf.on{border:2px solid var(--accent);padding:5px 9px;background:var(--paper)}
+.abres{min-height:38px;margin-bottom:8px;font-size:12px;color:var(--muted);line-height:1.3} .abres b{display:block;font-size:16px;color:var(--ink)}
 .pad-ptsdisp{display:flex;align-items:baseline;gap:4px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);margin-bottom:8px;min-height:50px}
 #padPtsVal{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums} #padPtsVal.ph{color:var(--muted);font-weight:500;font-size:18px} #padPtsMax{color:var(--muted);font-size:15px} #padPtsG{margin-left:auto;font-size:16px}
 .cpts{display:block;font-size:10px;font-weight:600;color:var(--muted);line-height:1}
@@ -511,6 +514,12 @@ td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
     <div class="pad-grid" id="padPtsKeys"><button data-pad="p7">7</button><button data-pad="p8">8</button><button data-pad="p9">9</button><button data-pad="p4">4</button><button data-pad="p5">5</button><button data-pad="p6">6</button><button data-pad="p1">1</button><button data-pad="p2">2</button><button data-pad="p3">3</button><button data-pad="p,">,5</button><button data-pad="p0">0</button><button data-pad="pdel">⌫</button></div>
     <div class="pad-row"><button data-pad="up">↑</button><button data-pad="f">fehlt</button><button data-pad="pok" style="grid-column:span 2;background:var(--accent);color:#fff;border-color:var(--accent)">OK ↓</button></div>
   </div>
+  <div id="padAb" class="hidden">
+    <div class="abfields"><button class="abf" data-pad="abA"><small>Anschläge <span id="abSoll"></span></small><b id="abA"></b></button><button class="abf" data-pad="abF"><small>Fehler</small><b id="abF"></b></button></div>
+    <div class="abres" id="abRes"></div>
+    <div class="pad-grid"><button data-pad="a7">7</button><button data-pad="a8">8</button><button data-pad="a9">9</button><button data-pad="a4">4</button><button data-pad="a5">5</button><button data-pad="a6">6</button><button data-pad="a1">1</button><button data-pad="a2">2</button><button data-pad="a3">3</button><button data-pad="anext">→</button><button data-pad="a0">0</button><button data-pad="adel">⌫</button></div>
+    <div class="pad-row"><button data-pad="up">↑</button><button data-pad="f">fehlt</button><button data-pad="aok" style="grid-column:span 2;background:var(--accent);color:#fff;border-color:var(--accent)">OK ↓</button></div>
+  </div>
   <div id="padNote">
   <div class="pad-grid">
     <button data-pad="1">1</button><button data-pad="2">2</button><button data-pad="3">3</button>
@@ -587,7 +596,8 @@ function cleanClass(d) {
     events: Array.isArray(d.events) ? d.events.map(e => ({ id: String(e.id || rid()), date: String(e.date || ""), time: String(e.time || ""), type: String(e.type || "sonst"), title: String(e.title || ""), note: String(e.note || ""), end: /^\d{4}-\d{2}-\d{2}$/.test(e.end || "") ? e.end : "" })) : [],
     sport: !!d.sport, it: !!d.it && !d.sport, wpf: ["I","II","IIIa","IIIb"].includes(d.wpf) ? d.wpf : "", jgst: Number(d.jgst) || 0, sex: d.sex === "m" || d.sex === "w" ? d.sex : "",
     raw: d.raw && typeof d.raw === "object" ? JSON.parse(JSON.stringify(d.raw)) : {},
-    plan: d.plan && typeof d.plan === "object" ? JSON.parse(JSON.stringify(d.plan)) : {},   // Stoffplan: start, end, dates{}, done{}
+    plan: d.plan && typeof d.plan === "object" ? JSON.parse(JSON.stringify(d.plan)) : {},
+    ab: d.ab && typeof d.ab === "object" ? JSON.parse(JSON.stringify(d.ab)) : {},   // Abschrift: {colId: {sid: {a: Anschläge, f: Fehler}}}   // Stoffplan: start, end, dates{}, done{}
     pts: d.pts && typeof d.pts === "object" ? JSON.parse(JSON.stringify(d.pts)) : {},   // Punkte bei Stegreif/Kurzarbeit/Schulaufgabe
     info: d.info && typeof d.info === "object" ? Object.fromEntries(Object.entries(d.info).map(([k, v]) => [k, String(v ?? "")])) : {}
   };
@@ -902,7 +912,19 @@ function laDiscs(jgst) { // Disziplinen der Jahrgangsstufe (Mädchen ∪ Jungen)
 const subjFromName = name => { const n = String(name || ""); return /sport|\bsp\b/i.test(n) ? "sport" : /\bit\b|informatik|informationstechn|\binf\b/i.test(n) ? "it" : /mathe|\bma\b|\bm\b/i.test(n) ? "mathe" : ""; };
 const isMathe = cls => !!cls && subjFromName(cls.name) === "mathe";
 // Anschläge je Abschrift (IT): Jgst → [1. Abschrift, 2. Abschrift]
-const ANSCHLAEGE = { 5: [300, 350], 6: [400, 500], 7: [600, 700], 8: [800, 900], 9: [1000, 1200] };
+const ANSCHLAEGE = { 5: [300, 350], 6: [400, 500], 7: [600, 700], 8: [800, 900], 9: [1000, 1200], 10: [1200, 1200] };
+// Abschrift-Bewertung (Fachschaft IT): je volle 200 Anschläge über dem Soll wird 1 Fehler aufgehoben;
+// Jgst. 5–7 Note nach Fehlerzahl, ab Jgst. 8 nach Fehlerquote = Fehler·100/Anschläge; je angefangene 60 Anschläge unter dem Soll eine Notenstufe schlechter
+function abGrade(cls, col, a, f) {
+  const jg = jgstFromName(cls.name), soll = anschlaege(cls, col); a = +a; f = +f;
+  if (!soll || !(a > 0) || !(f >= 0)) return null;
+  const auf = a > soll ? Math.floor((a - soll) / 200) : 0, fe = Math.max(0, f - auf);
+  let g, q = null;
+  if (jg <= 7) g = Math.min(6, fe + 1);
+  else { q = Math.round(fe * 100 / a * 1000) / 1000; g = q <= 0.1 ? 1 : q <= 0.2 ? 2 : q <= 0.3 ? 3 : q <= 0.4 ? 4 : q <= 0.5 ? 5 : 6; }
+  const st = a < soll ? Math.ceil((soll - a) / 60) : 0;
+  return { g: Math.min(6, g + st), base: g, auf: Math.min(auf, f), fe, q, st, soll };
+}
 // Abschrift: Anschlagszahl nach Jahrgangsstufe und Halbjahr der Spalte (Datum, sonst Halbjahr der Anlage)
 function anschlaege(cls, col) {
   if (col.type !== "grade" || !/abschrift/i.test(col.title || "")) return null;
@@ -1442,7 +1464,7 @@ function infoDialog() {
   modal(`<h3>Infos · ${esc(cls.name)}</h3>
     ${isSport(cls) ? `<div class="field"><label>Sport (Bewertungstabellen) · Jgst. ${cls.jgst}</label><div class="seg" id="msx"><button data-v="w" class="${cls.sex === "w" ? "on" : ""}">weiblich</button><button data-v="m" class="${cls.sex === "m" ? "on" : ""}">männlich</button></div></div>` : ""}
     ${isMathe(cls) ? `<div class="field"><label>Lehrplan Mathematik · Jgst. ${jgstFromName(cls.name) || "?"}${jgstFromName(cls.name) >= 7 ? " · Wahlpflichtfächergruppe" : ""}</label>${jgstFromName(cls.name) >= 7 ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}<div id="mlbs" style="margin-top:10px">${mathLbHtml(cls)}</div></div>` : ""}
-    ${cls.it ? (() => { const a = ANSCHLAEGE[jgstFromName(cls.name)]; return `<div class="field"><label>Anschlagszahlen Abschrift · Jgst. ${jgstFromName(cls.name) || "?"}</label>${a ? `<div class="anschbox"><div><small>1. Halbjahr</small><b>${a[0].toLocaleString("de-DE")}</b><small>Anschläge</small></div><div><small>2. Halbjahr</small><b>${a[1].toLocaleString("de-DE")}</b><small>Anschläge</small></div></div>` : `<p class="hint">Keine Jahrgangsstufe 5–9 im Klassennamen erkannt.</p>`}</div>`; })() : ""}
+    ${cls.it ? (() => { const a = ANSCHLAEGE[jgstFromName(cls.name)]; return `<div class="field"><label>Anschlagszahlen Abschrift · Jgst. ${jgstFromName(cls.name) || "?"}</label>${a ? `<div class="anschbox"><div><small>1. Halbjahr</small><b>${a[0].toLocaleString("de-DE")}</b><small>Anschläge</small></div><div><small>2. Halbjahr</small><b>${a[1].toLocaleString("de-DE")}</b><small>Anschläge</small></div></div>` : `<p class="hint">Keine Jahrgangsstufe 5–10 im Klassennamen erkannt.</p>`}</div>`; })() : ""}
     ${cls.it ? `<div class="field"><label>IT-Module · Jgst. ${jgstFromName(cls.name) || "?"} · Wahlpflichtfächergruppe</label><div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="itmods" style="margin-top:10px">${itModulesHtml(cls)}</div></div>` : ""}
     ${isSport(cls) ? `<div class="field"><label>Lehrplaninhalte Sport · Jgst. ${cls.jgst || jgstFromName(cls.name) || "?"}</label><div id="sportlp">${sportPlanHtml(cls)}</div></div>` : ""}
     ${isSport(cls) ? `<div class="field"><label>Bewertungstabellen</label><div class="tabthumbs" id="tabth"></div></div>` : ""}
@@ -2537,7 +2559,7 @@ function gradeList(colId) {
     ${needGen(cls, col) ? `<div class="genbox"><b>⚠ Genehmigung erforderlich</b>Der Schnitt dieses schriftlichen Leistungsnachweises liegt bei ${fmtNum(colAvg(cls, col))} und damit schlechter als 4,0. Die Bewertung muss von der Schulleitung genehmigt werden.</div>` : ""}
     ${canDone(col) ? `<label class="check donetgl"><input type="checkbox" id="gdone"${col.done ? " checked" : ""}> <span><b style="color:var(--ok)">✓</b> Notengebung abgeschlossen</span></label>` : ""}
     ${isMitNote(col) ? `<div class="field"><label>Vorschlag aus der Mitarbeit</label><div id="msug"></div></div>` : ""}
-    ${/abschrift/i.test(col.title || "") ? `<div class="field"><label>Erforderliche Anschläge</label><p style="margin:2px 0 0;font-size:17px">${anschlaege(cls, col) ? `<b>${anschlaege(cls, col).toLocaleString("de-DE")} Anschläge</b> <span style="color:var(--muted)">· Jgst. ${jgstFromName(cls.name)}, ${colHalf(col).split("-")[1]}. Halbjahr</span>` : `<span style="color:var(--muted)">Keine Angabe – Jahrgangsstufe 5–9 im Klassennamen nötig.</span>`}</p></div><div id="pscale" class="hidden"></div>`
+    ${/abschrift/i.test(col.title || "") ? `<div class="field"><label>Erforderliche Anschläge</label><p style="margin:2px 0 0;font-size:17px">${anschlaege(cls, col) ? `<b>${anschlaege(cls, col).toLocaleString("de-DE")} Anschläge</b> <span style="color:var(--muted)">· Jgst. ${jgstFromName(cls.name)}, ${colHalf(col).split("-")[1]}. Halbjahr</span>` : `<span style="color:var(--muted)">Keine Angabe – Jahrgangsstufe 5–10 im Klassennamen nötig.</span>`}</p></div><div id="pscale" class="hidden"></div>`
       : col.sport ? "" : `<div class="field${isMitNote(col) || isSport(cls) || isAusfrage(col) ? " hidden" : ""}"><label>Punkteverteilung</label><div id="pscale"></div></div>`}
     ${col.sport ? "" : `<div class="field${isAusfrage(col) ? " hidden" : ""}"><label>Noten eintragen</label><button class="btn" data-gpaste>📋 Noten aus Liste einfügen</button></div>`}
     <div id="glist" style="margin-top:18px"></div>
@@ -2660,7 +2682,11 @@ function gradeList(colId) {
 let activeCell = null, padMod = "";
 let padPM = {}, padBuf = "";   // Eingabeart je Spalte ("note" | "pts") und eingetippte Punkte
 const padIsPts = () => { const col = cur()?.columns.find(x => x.id === activeCell?.c); return isPtsCol(col) && (padPM[col.id] || (hasScale(col) ? "pts" : "note")) === "pts"; };
-const padLoadBuf = () => { const cls = cur(); padBuf = String(cls.pts?.[activeCell.c]?.[activeCell.s] ?? ""); };
+let padAb = { a: "", f: "", fld: "a" };
+const isAbCol = (cls, col) => !!col && col.type === "grade" && !!anschlaege(cls, col);
+const padIsAb = () => { const cls = cur(), col = cls?.columns.find(x => x.id === activeCell?.c); return isAbCol(cls, col) && (padPM[col.id] || "ab") === "ab"; };
+const padLoadBuf = () => { const cls = cur(); padBuf = String(cls.pts?.[activeCell.c]?.[activeCell.s] ?? "");
+  const r = cls.ab?.[activeCell.c]?.[activeCell.s]; padAb = { a: r?.a != null ? String(r.a) : "", f: r?.f != null ? String(r.f) : "", fld: r?.a != null && r?.f == null ? "f" : "a" }; };
 function openPad(c, s) {
   activeCell = { c, s }; padMod = ""; updPadMods(); padLoadBuf();
   render(); positionPad(); $("#pad").classList.remove("hidden");
@@ -2675,10 +2701,17 @@ function positionPad() {
   $("#padWho").textContent = stu.name;
   const sg = isMitNote(col) ? mitSuggest(cls, stu.id, null, colHalf(col)) : null;
   // Punkte-Modus nur bei Stegreifaufgabe, Kurzarbeit, Schulaufgabe
-  const ptsCol = isPtsCol(col), pm = padIsPts();
-  $("#padMode").classList.toggle("hidden", !ptsCol);
-  document.querySelectorAll("#padMode button").forEach(b => b.classList.toggle("on", (b.dataset.pad === "m-pts") === pm));
-  $("#padPts").classList.toggle("hidden", !pm); $("#padNote").classList.toggle("hidden", pm);
+  const ptsCol = isPtsCol(col), pm = padIsPts(), abCol = isAbCol(cls, col), am = padIsAb();
+  $("#padMode").classList.toggle("hidden", !ptsCol && !abCol);
+  $("#padMode").innerHTML = abCol ? `<button data-pad="m-ab" class="${am ? "on" : ""}">Anschläge</button><button data-pad="m-note" class="${am ? "" : "on"}">Note</button>` : `<button data-pad="m-note" class="${pm ? "" : "on"}">Note</button><button data-pad="m-pts" class="${pm ? "on" : ""}">Punkte</button>`;
+  $("#padPts").classList.toggle("hidden", !pm); $("#padAb").classList.toggle("hidden", !am); $("#padNote").classList.toggle("hidden", pm || am);
+  if (am) {
+    const r = abGrade(cls, col, padAb.a, padAb.f);
+    $("#abSoll").textContent = `(Soll ${anschlaege(cls, col).toLocaleString("de-DE")})`;
+    $("#abA").textContent = padAb.a || "–"; $("#abF").textContent = padAb.f || "–";
+    document.querySelectorAll("#padAb .abf").forEach(b => b.classList.toggle("on", b.dataset.pad === (padAb.fld === "a" ? "abA" : "abF")));
+    $("#abRes").innerHTML = r ? `<b>Note ${r.g}</b><span>${[r.auf ? `${r.auf} Fehler aufgehoben` : "", r.q != null ? `Quote ${String(r.q).replace(".", ",")}` : `${r.fe} Fehler`, r.st ? `${r.st} Stufe${r.st > 1 ? "n" : ""} abgezogen (Soll unterschritten)` : ""].filter(Boolean).join(" · ")}</span>` : `<span>${padAb.a ? "Fehlerzahl eingeben" : "Anschläge eingeben"}</span>`;
+  }
   if (pm) {
     const ok = hasScale(col), g = ptsGrade(col, padBuf);
     $("#padPtsHint").classList.toggle("hidden", ok); $("#padPtsKeys").classList.toggle("hidden", !ok);
@@ -2715,6 +2748,7 @@ function padSet(val, keepPts) {
   const cls = cur(), { c, s } = activeCell;
   cls.cells[c] = cls.cells[c] || {};
   if (!keepPts && cls.pts?.[c]) { delete cls.pts[c][s]; padBuf = ""; }   // Note direkt eingegeben → Punkte verwerfen
+  if (!keepPts && cls.ab?.[c]) { delete cls.ab[c][s]; padAb = { a: "", f: "", fld: "a" }; }   // … bzw. Anschläge/Fehler verwerfen
   if (val) cls.cells[c][s] = val; else delete cls.cells[c][s];
   store.save("c_" + cls.id);
 }
@@ -2729,7 +2763,25 @@ function padInput(k) {
     padMod = padMod === k ? "" : k; updPadMods(); return;
   }
   if (k === "clear") { padSet(""); render(); positionPad(); return; }
-  if (k === "m-note" || k === "m-pts") { padPM[activeCell.c] = k === "m-pts" ? "pts" : "note"; positionPad(); return; }
+  if (k === "m-note" || k === "m-pts" || k === "m-ab") { padPM[activeCell.c] = k === "m-pts" ? "pts" : k === "m-ab" ? "ab" : "note"; positionPad(); return; }
+  // Abschrift: Anschläge und Fehler; Note wird sofort berechnet und übernommen
+  const commitAb = () => {
+    const cls = cur(), col = cls.columns.find(x => x.id === activeCell.c), { c, s } = activeCell;
+    cls.ab = cls.ab || {}; cls.ab[c] = cls.ab[c] || {};
+    if (padAb.a || padAb.f) cls.ab[c][s] = { ...(padAb.a ? { a: +padAb.a } : {}), ...(padAb.f !== "" ? { f: +padAb.f } : {}) }; else delete cls.ab[c][s];
+    const r = abGrade(cls, col, padAb.a, padAb.f);
+    cls.cells[c] = cls.cells[c] || {}; if (r) cls.cells[c][s] = String(r.g); else if (!padAb.a && !padAb.f) delete cls.cells[c][s];
+    store.save("c_" + cls.id); render();
+  };
+  if (k === "abA" || k === "abF") { padAb.fld = k === "abA" ? "a" : "f"; positionPad(); return; }
+  if (/^a[0-9]$/.test(k)) { const fl = padAb.fld; if (padAb[fl].length < (fl === "a" ? 5 : 3)) padAb[fl] = (padAb[fl] === "0" ? "" : padAb[fl]) + k[1]; commitAb(); positionPad(); return; }
+  if (k === "adel") { const fl = padAb.fld; padAb[fl] = padAb[fl].slice(0, -1); commitAb(); positionPad(); return; }
+  if (k === "anext") { padAb.fld = padAb.fld === "a" ? "f" : "a"; positionPad(); return; }
+  if (k === "aok") {
+    if (padAb.fld === "a" && padAb.a && padAb.f === "") { padAb.fld = "f"; positionPad(); return; }
+    if ($("#padAuto").checked || !padAb.a) padMove(1); else { render(); positionPad(); }
+    return;
+  }
   if (k === "scale") { const c = activeCell.c; closePad(); gradeList(c); return; }
   // Punkte werden bei jedem Tastendruck sofort übernommen (OK springt nur weiter)
   const commitPts = () => {
@@ -2762,6 +2814,7 @@ $("#pad").addEventListener("click", e => { const b = e.target.closest("[data-pad
 document.addEventListener("keydown", e => {
   if (!activeCell || document.querySelector(".backdrop") || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && document.activeElement.type !== "checkbox") return;
   const map = { ArrowDown: "down", ArrowUp: "up", Escape: "close", Enter: "down", Backspace: "clear", Delete: "clear", "+": "+", "-": "-", f: "f" };
+  if (padIsAb()) { const ak = /^[0-9]$/.test(e.key) ? "a" + e.key : e.key === "Backspace" ? "adel" : e.key === "Enter" ? "aok" : e.key === "Tab" ? "anext" : null; if (ak) { e.preventDefault(); padInput(ak); return; } }
   if (padIsPts()) { const pk = /^[0-9]$/.test(e.key) ? "p" + e.key : e.key === "," || e.key === "." ? "p," : e.key === "Backspace" ? "pdel" : e.key === "Enter" ? "pok" : null; if (pk) { e.preventDefault(); padInput(pk); return; } }
   const k = /^[1-6]$/.test(e.key) ? e.key : map[e.key];
   if (k) { e.preventDefault(); padInput(k); }
