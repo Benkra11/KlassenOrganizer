@@ -426,7 +426,12 @@ td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
 .field.need .seg{outline:2px solid var(--no);outline-offset:2px;border-radius:12px}
 .ctag{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);opacity:.75;padding:0 2px;flex-shrink:0}
 
-.colhead{position:relative} .donechk{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;font-weight:800;line-height:1}
+.colhead{position:relative}
+th.h1t,td.h1t{background-image:linear-gradient(color-mix(in srgb,var(--kc) 8%,transparent),color-mix(in srgb,var(--kc) 8%,transparent))!important}
+th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transparent)!important}
+th.c-col{position:relative}
+.h1tg{position:absolute;top:4px;left:4px;width:18px;height:18px;display:grid;place-items:center;border-radius:5px;color:var(--muted);font-size:14px;font-weight:600;line-height:1;opacity:.75;z-index:2}
+.h1tg:hover,.h1tg:active{opacity:1;background:color-mix(in srgb,var(--kc) 14%,transparent)} .donechk{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;font-weight:800;line-height:1}
 .donetgl{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
 .ansch{display:block;margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap} .ansch b{display:inline!important;color:var(--ink);font-size:13px!important}
 .anschbox{display:flex;gap:10px} .anschbox>div{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column} .anschbox small{color:var(--muted);font-size:12px} .anschbox b{font-size:22px;font-variant-numeric:tabular-nums}
@@ -589,6 +594,7 @@ function cleanClass(d) {
     seating: (st => (st.fv ? st : Object.assign(st, { flip: true, fv: 1 })))(Object.assign({ rows: 5, cols: 6, seats: {}, flip: true }, d.seating ? JSON.parse(JSON.stringify(d.seating)) : {})),
     color: /^#[0-9a-fA-F]{6}$/.test(d.color || "") ? d.color : "",
     mitInit: !!d.mitInit,
+    h1c: /^\d{4}-1$/.test(d.h1c || "") ? d.h1c : "",   // 1. Halbjahr zugeklappt (Schuljahr-Schlüssel)
     req: d.req && typeof d.req === "object" ? Object.fromEntries(Object.entries(d.req).map(([k, v]) => [k, Math.max(0, Math.min(9, Number(v) || 0))])) : {},
     infoPhotos: Array.isArray(d.infoPhotos) ? d.infoPhotos.map(String) : [],
     groups: d.groups && Array.isArray(d.groups.list) ? { n: Math.max(2, Math.min(6, Number(d.groups.n) || 2)), list: d.groups.list.map(g => Array.isArray(g) ? g.map(String) : []), absent: Array.isArray(d.groups.absent) ? d.groups.absent.map(String) : [], names: Array.isArray(d.groups.names) ? d.groups.names.map(x => String(x || "")) : [] } : null,
@@ -1272,9 +1278,31 @@ function render() {
   const VC = cls.columns.filter(c => !c.arch);   // archivierte Abhaken-Spalten ausblenden
   const scroll = $(".sheet"); const sx = scroll?.scrollLeft || 0, sy = scroll?.scrollTop || 0;
   const hasGrades = gradeCols > 0;
-  let h = `<div class="sheet"><table><thead><tr><th class="c-name"><div class="namecell" style="min-height:74px;align-items:flex-end"><span class="no">#</span><span class="nm" style="color:var(--muted);font-size:13px">Name</span><button class="addstu" data-act="addstu" aria-label="Schüler hinzufügen">+</button></div></th>`;
+  // 1. Halbjahr im 2. Halbjahr per Pfeil im Spaltenkopf zu einer Spalte zuklappbar
+  const hNow = halfOf(todayISO()), h1k = hNow.h === 2 ? hNow.sy + "-1" : null;
+  const H1 = h1k ? VC.filter(c => colHalf(c) === h1k) : [], h1Col = H1.length > 0 && cls.h1c === h1k;
+  let RC = VC;
+  if (h1Col) { const pos = VC.slice(0, VC.indexOf(H1[0])).filter(c => !H1.includes(c)).length; RC = VC.filter(c => !H1.includes(c)); RC.splice(pos, 0, { id: "__h1", type: "h1" }); }
+  const isH1 = c => c.type === "h1" || H1.includes(c);
+  const lastH1 = RC.reduce((a, c, i) => isH1(c) ? i : a, -1), divCol = lastH1 >= 0 ? RC[lastH1 + 1] : null;
+  const h1Avg = sid => { let sw = 0, sum = 0; H1.forEach(c => { if (c.type !== "grade") return; const g = gradeNum(cls.cells[c.id]?.[sid]); if (g != null) { sum += g * c.weight; sw += c.weight; } }); return sw ? sum / sw : null; };
+  const h1Btn = open => `<button class="h1tg" data-h1t="1" aria-label="1. Halbjahr ${open ? "zuklappen" : "aufklappen"}" title="1. Halbjahr ${open ? "zuklappen" : "aufklappen"}">${open ? "‹" : "›"}</button>`;
+  let ROWK = "head", ROWS = null;
+  const addCls = (chunk, k) => k ? chunk.replace(/^<t([dh])(?: class="([^"]*)")?/, (m, t, c) => `<t${t} class="${((c || "") + k).trim()}"`) : chunk;
+  const eachCol = fn => RC.forEach(c => {
+    const h0 = h.length;
+    if (c.type === "h1") {
+      if (ROWK === "head") h += `<th class="c-col"><div class="colhead"><span class="t">Ø 1. HJ</span><span class="d">${H1.length} ${H1.length === 1 ? "Spalte" : "Spalten"}</span></div>${h1Btn(false)}</th>`;
+      else if (ROWK === "body") { const a = h1Avg(ROWS.id); h += `<td><div class="avgcell">${a == null ? "" : `<span class="gpill gp${Math.min(6, Math.max(1, Math.round(a)))}">${fmtNum(a)}</span>`}</div></td>`; }
+      else { const as = cls.students.map(s => h1Avg(s.id)).filter(a => a != null); h += `<td><div class="foot"><b>Ø ${as.length ? fmtNum(as.reduce((x, y) => x + y, 0) / as.length) : "–"}</b></div></td>`; }
+    } else fn(c);
+    let chunk = addCls(h.slice(h0), (isH1(c) ? " h1t" : "") + (c === divCol ? " hjdiv" : ""));
+    if (ROWK === "head" && c === H1[0] && !h1Col) chunk = chunk.replace(/<\/th>$/, h1Btn(true) + "</th>");
+    h = h.slice(0, h0) + chunk;
+  });
+  let h = `<div class="sheet"><table style="--kc:${ccol(cls.id)}"><thead><tr><th class="c-name"><div class="namecell" style="min-height:74px;align-items:flex-end"><span class="no">#</span><span class="nm" style="color:var(--muted);font-size:13px">Name</span><button class="addstu" data-act="addstu" aria-label="Schüler hinzufügen">+</button></div></th>`;
   if (hasGrades) h += `<th class="c-avg"><div class="colhead"><span class="t">Ø Schnitt</span></div></th>`;
-  VC.forEach(c => {
+  ROWK = "head"; eachCol(c => {
     const wt = c.type === "grade" && c.weight !== 1 ? " · ×" + String(c.weight).replace(".", ",") : "";
     h += `<th class="c-col t-${c.type}${c.sport ? " c-sp" + (c.sport.test === "fit" ? " c-fit" : "") : ""}"><button class="colhead" data-col="${c.id}">${c.done && canDone(c) ? `<span class="donechk" title="Notengebung abgeschlossen">✓</span>` : ""}<span class="t">${esc(c.title || "Ohne Titel")}</span>${""}<span class="d">${c.type === "text" || /mitarbeit-note|fko/i.test(c.title) ? "" : fmtDate(c.date)}${wt}</span>${c.sport ? `<span class="sph"><span>${c.sport.test === "fit" ? "Planks · Sit-Ups · Seil" : "Wert (" + (c.sport.test === "fitd" ? FIT_DISC[c.sport.disc]?.u : LA_DISC[c.sport.disc]?.u) + ")"}</span><span>Note</span></span>` : ""}</button></th>`;
   });
@@ -1285,7 +1313,7 @@ function render() {
     const sa = hasGrades ? studentAvg(cls, s.id) : null, gef = isGef(sa);
     h += `<tr class="${sep ? "klsep" : ""}${gef ? " gefrow" : ""}"><td class="c-name"><button class="namecell" data-stu="${s.id}"><span class="no">${i + 1}</span>${avatar(s)}<span class="nm">${esc(s.name)}</span>${s.kl ? `<span class="ctag">${esc(s.kl)}</span>` : ""}${gef ? `<span class="geftag" title="Gefährdet: Schnitt ab 4,50">⚠</span>` : ""}</button></td>`;
     if (hasGrades) { const a = sa; h += `<td class="c-avg"><div class="avgcell">${a == null ? "" : `<span class="gpill gp${Math.min(6, Math.max(1, Math.round(a)))}">${fmtNum(a)}</span>`}</div></td>`; }
-    VC.forEach(c => {
+    ROWK = "body"; ROWS = s; eachCol(c => {
       const v = cls.cells[c.id]?.[s.id];
       const act = activeCell && activeCell.c === c.id && activeCell.s === s.id ? " active" : "";
       if (c.type === "check") {
@@ -1313,7 +1341,7 @@ function render() {
     const nCrit = avgs.filter(isGef).length;
     h += `<td class="c-avg"><button class="foot footbtn" data-aopen="1"><b>${avgs.length ? fmtNum(avgs.reduce((a, b) => a + b, 0) / avgs.length) : "–"}</b>${nCrit ? `<span style="color:var(--no);font-weight:700">${nCrit} gefährdet</span>` : ""}</button></td>`;
   }
-  VC.forEach(c => {
+  ROWK = "foot"; eachCol(c => {
     const vals = cls.students.map(s => cls.cells[c.id]?.[s.id]);
     if (c.type === "grade") {
       const nums = vals.map(gradeNum).filter(n => n != null);
@@ -2878,6 +2906,11 @@ document.addEventListener("click", e => {
     S.active = id; lsSet("ko_active", id); render(); return;
   }
   if (!e.target.closest("#main")) return;
+  if (e.target.closest("[data-h1t]")) {
+    const cls = cur(), hn = halfOf(todayISO()), k = hn.sy + "-1";
+    if (activeCell) { activeCell = null; $("#pad").classList.add("hidden"); }
+    cls.h1c = cls.h1c === k ? "" : k; store.save("c_" + cls.id); render(); return;
+  }
   const colh = e.target.closest("[data-col]");
   if (colh) { const col = cur().columns.find(c => c.id === colh.dataset.col); if (col) columnDialog(col); return; }
   const stu = e.target.closest("[data-stu]");
