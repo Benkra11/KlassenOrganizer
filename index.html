@@ -2069,8 +2069,10 @@ function halfOf(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   const sy = m >= 8 ? y : y - 1;                       // Schuljahr beginnt im August
   // Grenze = Tag des Halbjahreszeugnisses (gehört noch zum 1. Halbjahr); Standard 15. Februar
-  const cut = /^\d{4}-\d{2}-\d{2}$/.test(S.hjDate || "") ? +S.hjDate.slice(5, 7) * 100 + +S.hjDate.slice(8, 10) : 215;
-  const h = m >= 8 || m * 100 + d <= cut ? 1 : 2;
+  // Position im Schuljahr (Aug = 0 … Jul = 11), damit auch eine Grenze im Herbst/Winter funktioniert
+  const ord = (mm, dd) => (mm >= 8 ? mm - 8 : mm + 4) * 100 + dd;
+  const cut = /^\d{4}-\d{2}-\d{2}$/.test(S.hjDate || "") ? ord(+S.hjDate.slice(5, 7), +S.hjDate.slice(8, 10)) : ord(2, 15);
+  const h = ord(m, d) <= cut ? 1 : 2;
   return { sy, h, key: sy + "-" + h };
 }
 const colHalf = c => halfOf(c.date)?.key || c.hj || halfOf(todayISO()).key;   // Spalten ohne Datum: Halbjahr der Anlage
