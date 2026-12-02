@@ -2711,10 +2711,10 @@ function gradeList(colId) {
         if (e.target.closest('[data-psug]')) {
           if (!(sc.max > 0)) { $("#pmax", m).focus(); toast("Bitte zuerst die Gesamtpunkte eintragen."); return; }
           // Noten 1–4 teilen sich den Bereich von der Hälfte bis zur Gesamtpunktzahl in gleich große Stufen (in halben Punkten);
-          // bleibt ein Rest, bekommen die besseren Noten je einen halben Punkt mehr. Note 5 ab einem Viertel, Note 6 darunter.
+          // bleibt ein Rest, bekommen die schlechteren Noten (4, dann 3, dann 2) je einen halben Punkt mehr. Note 5 ab einem Viertel, Note 6 darunter.
           const r2 = x => Math.round(x * 2) / 2, half = r2(sc.max / 2), U = Math.round((sc.max - half) * 2) + 1, base = Math.floor(U / 4), extra = U % 4;
           let top = sc.max;
-          for (let g = 1; g <= 4; g++) { const w = base + (g <= extra ? 1 : 0); sc.min[g] = top - (w - 1) / 2; top = sc.min[g] - 0.5; }
+          for (let g = 1; g <= 4; g++) { const w = base + (g > 4 - extra ? 1 : 0); sc.min[g] = top - (w - 1) / 2; top = sc.min[g] - 0.5; }
           sc.min[5] = r2(sc.max / 4); sc.min[6] = 0;
 
           saveScale(); return;
