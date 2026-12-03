@@ -1328,8 +1328,8 @@ function render() {
         h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter Infos männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
       } else if (c.type === "grade") {
         const nd = !v && needMap[c.id]?.has(s.id);   // fehlte in Stegreifaufgabe → ausfragen
-        // schriftlicher Leistungsnachweis mit mindestens einer Note: leere Felder markieren
-        const leer = !v && !nd && canDone(c) && Object.values(cls.cells[c.id] || {}).some(x => x);
+        // Schulaufgabe, Kurzarbeit, Abschrift mit mindestens einer Note: leere Felder markieren (Stegreifaufgaben nicht)
+        const leer = !v && !nd && canDone(c) && !/stegreif/i.test(c.title || "") && Object.values(cls.cells[c.id] || {}).some(x => x);
         h += `<td class="${nd ? "ausf" : leer ? "leer" : ""}${act}"><button class="cell${v === "f" ? " fehlt" : ""}" data-c="${c.id}" data-s="${s.id}">${v ? esc(showGrade(v)) : nd ? `<span class="ausfl">ausfragen</span>` : ""}</button></td>`;
       } else if (c.type === "mit") {
         const p = v?.p || 0, m = v?.m || 0, st = v?.s || 0, net = mitN(v), any = mitAny(v);
