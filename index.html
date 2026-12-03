@@ -3015,6 +3015,7 @@ function upOdParse(raw, dir) {
   try {
     const u = new URL(String(raw || "").trim()); if (u.protocol !== "https:") return null;
     let p = u.searchParams.get("id") || (/\/(personal|sites)\//.test(u.pathname) && !/\/_layouts\/|\/:[a-z]:\//i.test(u.pathname) ? decodeURIComponent(u.pathname) : "");
+    if (!p) { const pm = u.pathname.match(/\/personal\/([^/]+)/); if (pm && /sharepoint\.com$/i.test(u.hostname)) p = `/personal/${pm[1]}/Documents/__Schule/Claude Cowork/${dir}`; }   // Teilen-Link aus der OneDrive-App
     if (!p) return null; p = p.replace(/\/+$/, "");
     if (!p.endsWith("/" + dir)) { if (/\/Claude Cowork$/.test(p)) p += "/" + dir; else if (!p.includes("/" + dir + "/")) return null; else p = p.slice(0, p.indexOf("/" + dir + "/") + dir.length + 1); }
     return { o: u.origin, p };
@@ -3112,8 +3113,8 @@ function upSetup(cls) {
       <p class="hint" style="margin:4px 0 0">Bayerische Ferien 2026/27 und Feiertage sind berücksichtigt, ebenso Ferien aus dem Kalender der Klasse.</p></div>
     <div class="field"><label>Termine je Modul (optional)</label><div class="uptab">${a.ms.map(x => `<div><span>${esc(x.m.t)}</span><small>${x.tot} Std.${a.hatWp ? ` · laut Plan ${fmtDate(upDatumNach(cls, upIso(upAdd(upD(upStart(cls)), -1)), x.b) || "")}` : ""}</small><input class="inp" type="date" data-term="${x.m.id}" value="${u.term[x.m.id] || ""}"></div>`).join("") || `<p class="hint">Noch keine Module.</p>`}</div></div>
     <div class="field"><label>Ausgefallene Stunden</label>${u.ausf.length ? `<div class="uptab">${[...u.ausf].sort((x, y) => y.d.localeCompare(x.d)).map(x => `<div><span>${UP_WT[upD(x.d).getDay()]} ${fmtDate(x.d)} · ${x.n} Std.</span><small>${esc(x.g || "")}</small><button class="btn sm" data-ausdel="${x.id}">🗑</button></div>`).join("")}</div>` : `<p class="hint">Noch keine Ausfälle eingetragen.</p>`}</div>
-    ${upCatOf(cls) ? `<div class="field"><label>Materialien: OneDrive-Ordner „${esc(upCatOf(cls).dir)}“</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="upod" placeholder="Web-Adresse des Ordners aus OneDrive im Browser" value="${esc(u.odRaw || "")}" style="flex:1;min-width:220px"><button class="btn" data-x="odgo">Materialien zuordnen</button></div>
-      <p class="hint" style="margin:4px 0 0">${u.od ? (cls.it ? `Verknüpft · Folien, ABs, Merkblätter und Quizze erscheinen beim jeweiligen Modul.` : `Verknüpft · Einführung, AB und Lösung erscheinen bei den passenden Themen.`) : `Ordner in OneDrive im Browser öffnen und die Adresse aus der Adresszeile kopieren (nicht den Teilen-Link).`}</p></div>` : ""}
+    ${upCatOf(cls) ? `<div class="field"><label>Materialien: OneDrive-Ordner „${esc(upCatOf(cls).dir)}“</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="upod" placeholder="Link aus OneDrive einfügen" value="${esc(u.odRaw || "")}" style="flex:1;min-width:220px"><button class="btn" data-x="odgo">Materialien zuordnen</button></div>
+      <p class="hint" style="margin:4px 0 0">${u.od ? (cls.it ? `Verknüpft · Folien, ABs, Merkblätter und Quizze erscheinen beim jeweiligen Modul.` : `Verknüpft · Einführung, AB und Lösung erscheinen bei den passenden Themen.`) : `In der OneDrive-App beim Ordner (oder einer beliebigen Datei) auf ⋯ → „Link kopieren“ tippen und hier einfügen. Gilt dann für alle Mathe- und IT-Klassen.`}</p></div>` : ""}
     <div class="field"><label>Plan</label><div class="row" style="gap:8px;flex-wrap:wrap">${upSeed(cls) ? `<button class="btn" data-x="reseed">Module neu aus Lehrplan übernehmen</button>` : ""}<button class="btn" data-x="reset">Fortschritt zurücksetzen</button></div></div>
     <div class="actions"><button class="btn primary" data-x="ok">Fertig</button></div>`, (m, close) => {
     m.addEventListener("change", e => {
@@ -3129,8 +3130,10 @@ function upSetup(cls) {
       if (x === "ok") { close(); render(); }
       if (x === "odgo") {
         const raw = $("#upod", m).value, od = upOdParse(raw, upCatOf(cls).dir);
-        if (!od) { toast("Adresse nicht erkannt – bitte die Adresse des geöffneten Ordners aus der Adresszeile kopieren"); return; }
-        u.od = od; u.odRaw = raw.trim(); const n = upAttach(cls); store.save("c_" + cls.id); close(); render(); toast(cls.it ? "OneDrive-Ordner verknüpft" : `${n} Materialien zugeordnet`); return;
+        if (!od) { toast("Link nicht erkannt – bitte einen Link aus deinem OneDrive (…sharepoint.com/…) einfügen"); return; }
+        const root = od.p.slice(0, od.p.lastIndexOf("/")); let n = 0, k = 0;
+        Object.values(S.classes).forEach(c2 => { const ct = upCatOf(c2); if (!ct) return; const u2 = upData(c2); u2.od = { o: od.o, p: root + "/" + ct.dir }; u2.odRaw = raw.trim(); n += upAttach(c2); k++; store.save("c_" + c2.id); });
+        close(); render(); toast(`OneDrive verknüpft${k > 1 ? ` (${k} Klassen)` : ""}${n ? ` · ${n} Materialien zugeordnet` : ""}`); return;
       }
       if (x === "reset") { close(); if (await confirmDlg(`Alle Häkchen und Ausfälle von ${cls.name} werden entfernt. Module und Materialien bleiben.`, "Zurücksetzen")) { u.prog = {}; u.ausf = []; u.mods.forEach(md => md.les.forEach(l => { if (l.pid && cls.plan?.done) delete cls.plan.done[l.pid]; })); upSave(cls); } }
       if (x === "reseed") { close(); if (await confirmDlg(`Alle Module, Stunden und Materialien von ${cls.name} werden durch die Themen aus dem Lehrplan ersetzt.`, "Ersetzen")) { u.mods = upSeed(cls) || []; u.prog = {}; u.term = {}; upSave(cls); } }
