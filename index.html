@@ -487,7 +487,7 @@ th.c-col{position:relative}
 .upcell{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .upcell.upmehr{justify-content:flex-start}
 .upic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--mc) 22%,var(--line));font-size:15px;text-decoration:none;color:var(--ink);padding:0}
 .upic:active{transform:scale(.94)} .upicf{background:var(--bg)}
-.upsol{position:relative;display:inline-block;line-height:1} .upsol::after{content:"✓";position:absolute;right:-6px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:var(--ok);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;line-height:1}
+.upsol{position:relative;display:inline-block;line-height:1} .upsol::after{content:"L";position:absolute;right:-6px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:var(--ok);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;line-height:1}
 @media (max-width:700px){.upth,.uptr{grid-template-columns:30px minmax(0,1fr) 62px 62px 62px} .upth span:last-child,.uptr .upmehr{grid-column:2/-1;justify-content:flex-start} .upth span:last-child{display:none}}
 .upgen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px} .upgen>span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
 .upempty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);margin-top:6px} .upempty h3{color:var(--ink);margin:0 0 6px}
@@ -3111,7 +3111,7 @@ function upView(cls) {
     if (!u.od) return `<p class="hint" style="margin:0 0 8px">Für dieses Modul liegen ${L.length} Einheiten im OneDrive-Ordner „IT“. <a href="#" data-u="setup">Ordner verknüpfen</a>, dann erscheinen hier die Links.</p>`;
     return "";
   })()}<div class="uptbl" style="--mc:${mcol}"><div class="upth"><span></span><span>Thema</span><span>Folien</span><span>AB</span><span>Lösung</span><span>Mehr</span></div>`;
-  // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit Haken
+  // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit grünem „L“
   const upIcon = (col, typ) => col === "sol" ? `<span class="upsol">📄</span>` : col === "fol" ? "📊" : col === "ab" ? "📄" : (UP_TYP[typ] || "🔗");
   const upCol = (lb, typ) => { const s = String(lb).toLowerCase(); if (/lösung/.test(s)) return /quiz|stegreif|merk/.test(s) ? "mehr" : "sol"; if (/^(einführung|folien)(\b|:|$)/.test(s) && typ !== "html") return "fol"; if (/^(ab|arbeitsblatt)(\b|:|$)/.test(s)) return "ab"; return "mehr"; };
   let shown = 0, versteckt = 0;
