@@ -3041,6 +3041,8 @@ function upModDir(cls, m) {   // Ordner eines Oberthemas (Mathe: Kapitel, IT: Mo
   for (const l of m.les) { const d = upLesDir(cat, l); if (d) return d.split("/")[0]; }
   return null;
 }
+// In den Themen nur PowerPoint, PDF, HTML, Video und Bild anzeigen (keine Word-/Excel-Dateien)
+const upShowFile = s => { const p = String(s || "").split("?")[0].toLowerCase(); return !/\.[a-z0-9]{2,5}$/.test(p) || /\.(pptx?|pdf|html?|mp4|m4v|mov|webm|png|jpe?g|gif|svg|webp)$/.test(p); };
 function upItUnit(cls, m, l) {   // IT: Unterordner + Dateien zum Lehrplaninhalt eines Themas
   if (!cls.it || !l.pid) return null;
   const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = +l.pid.split(".")[1];
@@ -3064,12 +3066,6 @@ function upView(cls) {
       <button class="btn" data-u="refresh" title="Material-Ordner von Claude neu einlesen lassen">⟳ Aktualisieren</button>
       <button class="btn${ed ? " primary" : ""}" data-u="edit">${ed ? "Fertig" : "✎ Plan bearbeiten"}</button>
       <button class="btn" data-u="setup">⚙︎ Einrichten</button></div></div>`;
-  if (a.ampel === "rot" || a.ampel === "gelb") {
-    let t = `<b>${upRueckTxt(a.rueck)}</b>`;
-    if (a.aktuell?.prognose && a.aktuell.planEnde && a.aktuell.prognose > a.aktuell.planEnde) t += ` · ${esc(a.aktuell.m.t)} vsl. fertig am ${fmtDate(a.aktuell.prognose)} (Plan: ${fmtDate(a.aktuell.planEnde)})`;
-    const v = a.ms.filter(x => x.verpasst).map(x => `${esc(x.m.t)} sollte bis ${fmtDate(x.termin)} fertig sein`); if (v.length) t += ` · ${v.join(", ")}`;
-    h += `<div class="upbanner ${a.ampel}">${t}</div>`;
-  }
   if (!u.mods.length) {
     const can = !!upSeed(cls);
     return h + `<div class="upempty"><h3>Noch keine Module</h3><p>${can ? "Die Themen bzw. Module aus dem hinterlegten Lehrplan dieser Klasse lassen sich mit einem Tipp übernehmen. Jedes Thema wird eine Stunde, die geschätzten Stunden des Lehrplans werden verteilt." : isMathe(cls) || cls.it ? "Wähle unter ⋯ zuerst die Wahlpflichtfächergruppe, dann lassen sich die Themen aus dem Lehrplan übernehmen." : "Für dieses Fach ist kein Lehrplan hinterlegt. Lege die Module selbst an."}</p>
@@ -3109,7 +3105,7 @@ function upView(cls) {
     h += `<div class="uples${st ? " done" : ""}${isNext ? " next" : ""}">
       <button class="upck${st === "e" ? " on" : ""}${st === "u" ? " skip" : ""}" data-u="tick" data-l="${l.id}" aria-label="als unterrichtet abhaken">${st === "u" ? "–" : st ? "✓" : ""}</button>
       <div class="uplt"><b>${i + 1}. ${esc((upItUnit(cls, m, l) || {}).name || l.t)}</b><span>${sub.join(" · ")}</span></div>
-      <div class="upchips">${(() => { const it = u.od && upItUnit(cls, m, l); return it ? it.items.map(([lb, rel]) => { const url = upOdUrl(u.od, rel); return `<a class="upchip" href="${esc(url)}" target="_blank" rel="noopener">${UP_TYP[upTyp(url)] || "🔗"} <span>${esc(lb)}</span></a>`; }).join("") : ""; })()}${l.mat.map(x => `<button class="upchip" data-u="open" data-l="${l.id}" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span>${ed ? `<i data-u="matdel" data-l="${l.id}" data-x="${x.id}" aria-label="entfernen">✕</i>` : ""}</button>`).join("")}${(() => { const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l)); return d ? `<a class="upchip upfoldc" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂 <span>Ordner</span></a>` : ""; })()}${ed ? `<button class="btn sm" data-u="matnew" data-l="${l.id}">＋ Material</button>` : ""}</div>
+      <div class="upchips">${(() => { const it = u.od && upItUnit(cls, m, l); return it ? it.items.filter(([, rel]) => upShowFile(rel)).map(([lb, rel]) => { const url = upOdUrl(u.od, rel); return `<a class="upchip" href="${esc(url)}" target="_blank" rel="noopener">${UP_TYP[upTyp(url)] || "🔗"} <span>${esc(lb)}</span></a>`; }).join("") : ""; })()}${l.mat.filter(x => !x.cat || upShowFile(x.url)).map(x => `<button class="upchip" data-u="open" data-l="${l.id}" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span>${ed ? `<i data-u="matdel" data-l="${l.id}" data-x="${x.id}" aria-label="entfernen">✕</i>` : ""}</button>`).join("")}${(() => { const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l)); return d ? `<a class="upchip upfoldc" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂 <span>Ordner</span></a>` : ""; })()}${ed ? `<button class="btn sm" data-u="matnew" data-l="${l.id}">＋ Material</button>` : ""}</div>
       ${ed ? `<div class="uptools wide"><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
   });
   if (!m.les.length) h += `<div class="upempty"><p>Noch keine Stunden in diesem Modul.</p><button class="btn primary" data-u="lesnew" data-m="${m.id}">＋ Stunde anlegen</button></div>`;
