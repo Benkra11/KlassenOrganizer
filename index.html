@@ -366,6 +366,7 @@ tfoot [data-act=voll]{min-height:26px!important;margin-top:0!important;font-size
 tfoot td.c-name .footname{padding-bottom:10px}
 
 tr.klsep>td{border-top:3px solid var(--ink)!important}
+td.leer{background:color-mix(in srgb,var(--no) 13%,var(--paper))!important}
 td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
 .ausfl{font-size:10.5px;font-weight:700;color:color-mix(in srgb,#9a6f00 90%,var(--ink));letter-spacing:.2px}
 /* Mitarbeit als Punkte: grün = +, rot = − */
@@ -1327,7 +1328,9 @@ function render() {
         h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter Infos männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
       } else if (c.type === "grade") {
         const nd = !v && needMap[c.id]?.has(s.id);   // fehlte in Stegreifaufgabe → ausfragen
-        h += `<td class="${nd ? "ausf" : ""}${act}"><button class="cell${v === "f" ? " fehlt" : ""}" data-c="${c.id}" data-s="${s.id}">${v ? esc(showGrade(v)) : nd ? `<span class="ausfl">ausfragen</span>` : ""}</button></td>`;
+        // schriftlicher Leistungsnachweis mit mindestens einer Note: leere Felder markieren
+        const leer = !v && !nd && canDone(c) && Object.values(cls.cells[c.id] || {}).some(x => x);
+        h += `<td class="${nd ? "ausf" : leer ? "leer" : ""}${act}"><button class="cell${v === "f" ? " fehlt" : ""}" data-c="${c.id}" data-s="${s.id}">${v ? esc(showGrade(v)) : nd ? `<span class="ausfl">ausfragen</span>` : ""}</button></td>`;
       } else if (c.type === "mit") {
         const p = v?.p || 0, m = v?.m || 0, st = v?.s || 0, net = mitN(v), any = mitAny(v);
         const lvl = !any ? "" : net === 0 ? "m0" : net > 0 ? "mp" + Math.min(3, net) : "mn" + Math.min(3, -net);
