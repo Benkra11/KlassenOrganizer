@@ -1324,7 +1324,8 @@ function render() {
       const act = activeCell && activeCell.c === c.id && activeCell.s === s.id ? " active" : "";
       if (c.type === "check") {
         const k = v === "ok" ? "ok" : v === "no" ? "no" : "";
-        h += `<td class="${k}${act}"><button class="cell ${k}" data-c="${c.id}" data-s="${s.id}">${k === "ok" ? "✓" : k === "no" ? "✗" : ""}</button></td>`;
+        const leer = !k && Object.values(cls.cells[c.id] || {}).some(x => x === "ok");   // sobald jemand abgehakt ist: offene Felder markieren
+        h += `<td class="${k || (leer ? "leer" : "")}${act}"><button class="cell ${k}" data-c="${c.id}" data-s="${s.id}">${k === "ok" ? "✓" : k === "no" ? "✗" : ""}</button></td>`;
       } else if (c.type === "grade" && c.sport) {
         const rawT = sportRawText(cls, c, s.id), noSex = !cls.sex && cls.raw?.[c.id]?.[s.id] && cls.raw[c.id][s.id] !== "f";
         h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter Infos männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
