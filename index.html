@@ -590,6 +590,8 @@ function cleanClass(d) {
     id: String(d.id), name: String(d.name || "Klasse"),
     students: Array.isArray(d.students) ? d.students.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "" })) : [],
     columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.arch && c.type === "check" ? { arch: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
+    // archivierte Schüler: nicht in der Klassenübersicht, Einträge bleiben in cells erhalten
+    archStudents: Array.isArray(d.archStudents) ? d.archStudents.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "", pos: Number(s.pos) || 0, seat: String(s.seat || ""), ad: String(s.ad || "") })) : [],
     cells: d.cells && typeof d.cells === "object" ? JSON.parse(JSON.stringify(d.cells)) : {},
     // Tafel/Pult standardmäßig unten (fv markiert, dass diese Voreinstellung schon übernommen wurde)
     seating: (st => (st.fv ? st : Object.assign(st, { flip: true, fv: 1 })))(Object.assign({ rows: 5, cols: 6, seats: {}, flip: true }, d.seating ? JSON.parse(JSON.stringify(d.seating)) : {})),
@@ -1473,7 +1475,7 @@ function classDialog(cls) {
         if (x === "del") {
           close();
           if (await confirmDlg(`Die Klasse „${cls.name}“ mit allen Noten, Einträgen und Fotos wird gelöscht.`)) {
-            cls.students.forEach(s => { if (s.photo) { photos.set(s.id, null); store.save("p_" + s.id); } });
+            [...cls.students, ...(cls.archStudents || [])].forEach(s => { if (s.photo) { photos.set(s.id, null); store.save("p_" + s.id); } });
             (cls.infoPhotos || []).forEach(id => { photos.set(id, null); store.save("p_" + id); });
             delete S.classes[cls.id]; S.order = S.order.filter(i => i !== cls.id);
             store.save("c_" + cls.id, "meta"); render();
@@ -1597,9 +1599,18 @@ function addStudentDialog() {
     <div class="field"><label>Name</label><input class="inp" id="an" placeholder="z. B. Müller, Anna" autocomplete="off"></div>
     <label class="check"><input type="checkbox" id="asort" checked> alphabetisch einsortieren</label>
     <p class="hint" id="adone" style="margin:4px 0 0"></p>
+    ${(cls.archStudents || []).length ? `<div class="field" style="margin-top:12px"><label>Archivierte Schüler</label><div class="row" style="flex-wrap:wrap;gap:6px">${cls.archStudents.map(a => `<button class="fchip" data-unarch-s="${a.id}">↺ ${esc(a.name)}${a.ad ? ` <span style="font-weight:400;color:var(--muted)">· ${fmtDate(a.ad)}</span>` : ""}</button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Antippen, um den Schüler mit allen Noten und Einträgen wieder aufzunehmen.</p></div>` : ""}
     <div class="actions"><button class="btn left" data-x="list">📋 Aus Liste einfügen</button><button class="btn" data-x="close">Fertig</button><button class="btn primary" data-x="add">Hinzufügen</button></div>`,
     (m, close) => {
       const inp = $("#an", m); setTimeout(() => inp.focus(), 50);
+      m.querySelectorAll("[data-unarch-s]").forEach(b => b.addEventListener("click", () => {
+        const a = cls.archStudents.find(x => x.id === b.dataset.unarchS); if (!a) return;
+        cls.archStudents = cls.archStudents.filter(x => x !== a);
+        const { pos, seat, ad, ...s } = a;
+        cls.students.splice(Math.min(pos, cls.students.length), 0, s);
+        if (seat && !cls.seating.seats[seat]) cls.seating.seats[seat] = s.id;
+        store.save("c_" + cls.id); close(); render(); toast(`${s.name} wieder aufgenommen`);
+      }));
       const add = () => {
         const raw = inp.value.replace(/\s+/g, " ").trim(); if (!raw) { inp.focus(); return; }
         const { name: n, kl } = isSport(cls) ? splitTag(raw) : { name: raw, kl: "" };
@@ -1822,7 +1833,7 @@ function studentDialog(sid) {
 
     ${studentOverview(cls, s)}
     <div class="field"><label>Position in der Liste</label><div class="row"><button class="btn" data-x="up">▲ nach oben</button><button class="btn" data-x="down">▼ nach unten</button><span style="color:var(--muted);font-size:13px">Nr. <b id="spos">${idx + 1}</b></span></div></div>
-    <div class="actions"><button class="btn danger left" data-x="del">Schüler entfernen</button><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
+    <div class="actions"><button class="btn danger left" data-x="del">Schüler entfernen</button><button class="btn left" data-x="sarch">Archivieren</button><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
     (m, close) => {
       const inp = $("#sn", m);
       const ok = () => {
@@ -1840,6 +1851,18 @@ function studentDialog(sid) {
         if (x === "up" || x === "down") {
           const i = cls.students.indexOf(s), j = i + (x === "up" ? -1 : 1);
           if (j >= 0 && j < cls.students.length) { [cls.students[i], cls.students[j]] = [cls.students[j], cls.students[i]]; $("#spos", m).textContent = j + 1; store.save("c_" + cls.id); render(); }
+        }
+        if (x === "sarch") {
+          close();
+          const seat = Object.keys(cls.seating.seats).find(k => cls.seating.seats[k] === s.id) || "";
+          if (seat) delete cls.seating.seats[seat];
+          if (cls.groups) { cls.groups.list = cls.groups.list.map(g => g.filter(id => id !== s.id)); cls.groups.absent = (cls.groups.absent || []).filter(id => id !== s.id); }
+          cls.students = cls.students.filter(x => x !== s);
+          cls.archStudents = cls.archStudents || [];
+          cls.archStudents.push({ ...s, pos: idx, seat, ad: todayISO() });
+          store.save("c_" + cls.id); render();
+          toast(`${s.name} archiviert – über „+“ bei den Namen wieder aufnehmen`);
+          return;
         }
         if (x === "del") {
           close();
