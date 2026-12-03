@@ -470,7 +470,7 @@ th.c-col{position:relative}
 .upchips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:560px}
 .upchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--paper);border-radius:99px;padding:2px 8px;font-size:12px;max-width:220px;min-height:0} .upchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .upchip i{font-style:normal;color:var(--muted);padding-left:3px}
 .btn.sm{padding:4px 9px;font-size:13px;min-height:0}
-.upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)}
+.upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)} a.upfold{text-decoration:none;color:var(--ink)} .upfoldc{background:color-mix(in srgb,var(--mc,var(--accent)) 10%,var(--paper));border-color:color-mix(in srgb,var(--mc,var(--accent)) 40%,var(--line2))}
 .upgen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px} .upgen>span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
 .upempty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);margin-top:6px} .upempty h3{color:var(--ink);margin:0 0 6px}
 .upwp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .upwp label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -3022,6 +3022,23 @@ function upOdParse(raw, dir) {
   } catch (e) { return null; }
 }
 const upOdUrl = (od, rel) => /^https:/.test(rel) ? rel : od.o + encodeURI(od.p + "/" + rel).replace(/#/g, "%23") + (/\.(docx|pptx)$/i.test(rel) ? "?web=1" : "");
+// Link auf einen Ordner in OneDrive (zeigt immer den aktuellen Inhalt)
+function upOdFolder(od, rel) {
+  const full = od.p + (rel ? "/" + rel : ""), pm = od.p.match(/^\/personal\/[^/]+/);
+  return pm ? od.o + pm[0] + "/_layouts/15/onedrive.aspx?id=" + encodeURIComponent(full) : od.o + encodeURI(full);
+}
+const upDirOf = rel => rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : "";
+function upLesDir(cat, l) {   // häufigster Ordner der Materialien eines Themas (Mathe)
+  const L = l.pid && cat?.m?.[l.pid]; if (!L) return null;
+  const cnt = {}; L.forEach(([, r]) => { if (/^https:/.test(r)) return; const d = upDirOf(r); cnt[d] = (cnt[d] || 0) + 1; });
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] ?? null;
+}
+function upModDir(cls, m) {   // Ordner eines Oberthemas (Mathe: Kapitel, IT: Modul)
+  const cat = upCatOf(cls); if (!cat) return null;
+  if (cls.it) { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], L = k && cat.u?.[k]; return L && L[0] ? L[0][2][0][1].split("/")[0] : null; }
+  for (const l of m.les) { const d = upLesDir(cat, l); if (d) return d.split("/")[0]; }
+  return null;
+}
 function upAttach(cls) {
   const u = upData(cls), c = upCatOf(cls); if (!c || !u.od || !c.m) return 0;
   let n = 0;
@@ -3067,7 +3084,7 @@ function upView(cls) {
   if (ed) h += `<button class="upmod upadd" data-u="modnew">＋ Modul</button>`;
   h += `</div>`;
   const m = a.ms.find(x => x.m.id === sel).m, hide = u.hide && !ed, mcol = UP_MC[a.ms.findIndex(x => x.m.id === sel) % UP_MC.length];
-  h += `<div class="uplh" style="--mc:${mcol}"><h3><i class="updot"></i>${esc(m.t)}${chInfo(m) ? ` <span class="upsm" style="font-weight:600">${chInfo(m)}</span>` : ""}</h3><div class="row" style="gap:10px;align-items:center"><label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div>${(() => {
+  h += `<div class="uplh" style="--mc:${mcol}"><h3><i class="updot"></i>${esc(m.t)}${chInfo(m) ? ` <span class="upsm" style="font-weight:600">${chInfo(m)}</span>` : ""}</h3><div class="row" style="gap:10px;align-items:center">${u.od && upModDir(cls, m) ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, upModDir(cls, m)))}" target="_blank" rel="noopener">📂 Ordner öffnen</a>` : ""}<label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div>${(() => {
     const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], L = cls.it && k && UP_CAT.IT.u[k];
     if (!L) return "";
     if (!u.od) return `<p class="hint" style="margin:0 0 8px">Für dieses Modul liegen ${L.length} Einheiten im OneDrive-Ordner „IT“. <a href="#" data-u="setup">Ordner verknüpfen</a>, dann erscheinen hier die Links.</p>`;
@@ -3082,7 +3099,7 @@ function upView(cls) {
     h += `<div class="uples${st ? " done" : ""}${isNext ? " next" : ""}">
       <button class="upck${st === "e" ? " on" : ""}${st === "u" ? " skip" : ""}" data-u="tick" data-l="${l.id}" aria-label="als unterrichtet abhaken">${st === "u" ? "–" : st ? "✓" : ""}</button>
       <div class="uplt"><b>${i + 1}. ${esc(l.t)}</b><span>${sub.join(" · ")}</span></div>
-      <div class="upchips">${l.mat.map(x => `<button class="upchip" data-u="open" data-l="${l.id}" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span>${ed ? `<i data-u="matdel" data-l="${l.id}" data-x="${x.id}" aria-label="entfernen">✕</i>` : ""}</button>`).join("")}${ed ? `<button class="btn sm" data-u="matnew" data-l="${l.id}">＋ Material</button>` : ""}</div>
+      <div class="upchips">${(() => { const d = u.od && !cls.it && upLesDir(upCatOf(cls), l); return d ? `<a class="upchip upfoldc" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂 <span>Ordner</span></a>` : ""; })()}${l.mat.map(x => `<button class="upchip" data-u="open" data-l="${l.id}" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span>${ed ? `<i data-u="matdel" data-l="${l.id}" data-x="${x.id}" aria-label="entfernen">✕</i>` : ""}</button>`).join("")}${ed ? `<button class="btn sm" data-u="matnew" data-l="${l.id}">＋ Material</button>` : ""}</div>
       ${ed ? `<div class="uptools wide"><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
   });
   if (!m.les.length) h += `<div class="upempty"><p>Noch keine Stunden in diesem Modul.</p><button class="btn primary" data-u="lesnew" data-m="${m.id}">＋ Stunde anlegen</button></div>`;
