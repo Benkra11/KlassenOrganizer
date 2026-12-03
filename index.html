@@ -476,6 +476,7 @@ th.c-col{position:relative}
 .uptab{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto} .uptab>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px} .uptab small{color:var(--muted);font-size:12px} .uptab input{max-width:160px}
 .modal.upwide{width:min(1000px,96vw);max-width:none} .upframe{width:100%;height:min(70vh,640px);border:1px solid var(--line);border-radius:10px;background:#fff}
 @media (max-width:700px){.uples{grid-template-columns:auto minmax(0,1fr)} .upchips{grid-column:1/-1;justify-content:flex-start} .upwp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.infosec{border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:0 0 14px;background:var(--bg)} .infosec h4,.infoh{margin:0 0 10px;font-size:15px}
 .planbtn{position:relative} .planbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--no);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .plnbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden} .plnbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .plnd{width:auto!important;min-height:34px!important;padding:4px 8px!important;font-size:14px!important}
@@ -533,7 +534,6 @@ th.c-col{position:relative}
   <span class="meta hidden" id="clsMeta"></span>
   <div class="vsw hidden" id="vsw" role="tablist" aria-label="Ansicht"><button data-view="noten">Noten</button><button data-view="unt">Unterricht</button></div>
   <button class="btn undobtn hidden" data-act="undo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button class="btn" data-act="info" title="Infos" aria-label="Infos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Infos</button>
   <button class="btn calbtn" data-act="cal" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
   <button class="btn primary" data-act="seats" title="Sitzplan" aria-label="Sitzplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>Sitzplan</button>
   <button class="btn grpbtn hidden" data-act="groups" title="Gruppen" aria-label="Gruppen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/></svg>Gruppen</button>
@@ -1111,7 +1111,7 @@ function planDialog(cls) {
   modal(`<h3>Stoffplan · ${esc(cls.name)}</h3><div id="pln"></div>
     <div class="actions"><button class="btn primary" data-x="ok">Fertig</button></div>`, (m, close) => {
     const draw = () => {
-      const st = planStats(cls); if (!st) { $("#pln", m).innerHTML = `<p class="hint">${jgstFromName(cls.name) ? "Wähle unter Infos zuerst die Wahlpflichtfächergruppe." : "Im Klassennamen wurde keine Jahrgangsstufe erkannt."}</p>`; return; }
+      const st = planStats(cls); if (!st) { $("#pln", m).innerHTML = `<p class="hint">${jgstFromName(cls.name) ? "Wähle unter ⋯ zuerst die Wahlpflichtfächergruppe." : "Im Klassennamen wurde keine Jahrgangsstufe erkannt."}</p>`; return; }
       const { m: md, all, done, late } = st, today = todayISO(), sy = m.querySelector(".plnlist")?.scrollTop || 0;
       $("#pln", m).innerHTML = `<p class="hint" style="margin:-6px 0 8px">${esc(md.src)}${md.book ? "" : " · für diese Klasse ist noch keine Arbeitsheft-Gliederung hinterlegt"}</p>
         <div class="plnbar"><i style="width:${all ? Math.round(done / all * 100) : 0}%"></i></div>
@@ -1366,7 +1366,7 @@ function render() {
         h += `<td class="${k || (leer ? "leer" : "")}${act}"><button class="cell ${k}" data-c="${c.id}" data-s="${s.id}">${k === "ok" ? "✓" : k === "no" ? "✗" : ""}</button></td>`;
       } else if (c.type === "grade" && c.sport) {
         const rawT = sportRawText(cls, c, s.id), noSex = !cls.sex && cls.raw?.[c.id]?.[s.id] && cls.raw[c.id][s.id] !== "f";
-        h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter Infos männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
+        h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter unter ⋯ männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
       } else if (c.type === "grade") {
         const nd = !v && needMap[c.id]?.has(s.id);   // fehlte in Stegreifaufgabe → ausfragen
         // Schulaufgabe, Kurzarbeit, Abschrift mit mindestens einer Note: leere Felder markieren (Stegreifaufgaben nicht)
@@ -1524,8 +1524,9 @@ const INFO_FIELDS = [
   ["kl", "Klassenleitung", ""],
   ["sprecher", "Klassensprecher/in", ""]
 ];
-function infoDialog() {
-  const cls = cur(); cls.info = cls.info || {};
+// Klasseninfos (früher eigener „Infos“-Button, jetzt im ⋯-Fenster) – ohne Lehrplaninhalte
+function infoHtml(cls) {
+  cls.info = cls.info || {};
   const n = cls.students.length;
   const avgs = cls.students.map(s => studentAvg(cls, s.id)).filter(a => a != null);
   const klAvg = avgs.length ? fmtNum(avgs.reduce((a, b) => a + b, 0) / avgs.length) : "–";
@@ -1533,36 +1534,29 @@ function infoDialog() {
   const seated = new Set(Object.values(cls.seating.seats)).size;
   const nextEv = (cls.events || []).filter(e => e.date >= todayISO()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
   const stat = (v, l) => `<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center"><b style="display:block;font-size:20px">${v}</b><span style="font-size:12px;color:var(--muted)">${l}</span></div>`;
-  modal(`<h3>Infos · ${esc(cls.name)}</h3>
+  return `<div class="infosec"><h4>Klasse ${esc(cls.name)}</h4>
     ${isSport(cls) ? `<div class="field"><label>Sport (Bewertungstabellen) · Jgst. ${cls.jgst}</label><div class="seg" id="msx"><button data-v="w" class="${cls.sex === "w" ? "on" : ""}">weiblich</button><button data-v="m" class="${cls.sex === "m" ? "on" : ""}">männlich</button></div></div>` : ""}
-    ${isMathe(cls) ? `<div class="field"><label>Lehrplan Mathematik · Jgst. ${jgstFromName(cls.name) || "?"}${jgstFromName(cls.name) >= 7 ? " · Wahlpflichtfächergruppe" : ""}</label>${jgstFromName(cls.name) >= 7 ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}<div id="mlbs" style="margin-top:10px">${mathLbHtml(cls)}</div></div>` : ""}
+    ${isMathe(cls) ? `<div class="field"><label>Mathematik · Jgst. ${jgstFromName(cls.name) || "?"}${jgstFromName(cls.name) >= 7 ? " · Wahlpflichtfächergruppe" : ""}</label>${jgstFromName(cls.name) >= 7 ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>` : ""}
     ${cls.it ? (() => { const a = ANSCHLAEGE[jgstFromName(cls.name)]; return `<div class="field"><label>Anschlagszahlen Abschrift · Jgst. ${jgstFromName(cls.name) || "?"}</label>${a ? `<div class="anschbox"><div><small>1. Halbjahr</small><b>${a[0].toLocaleString("de-DE")}</b><small>Anschläge</small></div><div><small>2. Halbjahr</small><b>${a[1].toLocaleString("de-DE")}</b><small>Anschläge</small></div></div>` : `<p class="hint">Keine Jahrgangsstufe 5–10 im Klassennamen erkannt.</p>`}</div>`; })() : ""}
-    ${cls.it ? `<div class="field"><label>IT-Module · Jgst. ${jgstFromName(cls.name) || "?"} · Wahlpflichtfächergruppe</label><div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="itmods" style="margin-top:10px">${itModulesHtml(cls)}</div></div>` : ""}
-    ${isSport(cls) ? `<div class="field"><label>Lehrplaninhalte Sport · Jgst. ${cls.jgst || jgstFromName(cls.name) || "?"}</label><div id="sportlp">${sportPlanHtml(cls)}</div></div>` : ""}
+    ${cls.it ? `<div class="field"><label>IT · Jgst. ${jgstFromName(cls.name) || "?"} · Wahlpflichtfächergruppe</label><div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div></div>` : ""}
     ${isSport(cls) ? `<div class="field"><label>Bewertungstabellen</label><div class="tabthumbs" id="tabth"></div></div>` : ""}
-    ${(() => { const cats = reqCats(cls).filter(c => reqOf(cls, c) > 0); return `<p class="hint" style="margin:-4px 0 12px;font-size:12px">✓ Notenvollständigkeit pro Halbjahr: ${cats.length ? cats.map(c => `${reqOf(cls, c)}× ${c.l}`).join(", ") : "nicht festgelegt (unter ⋯ einstellbar)"}</p>`; })()}
     ${nextEv ? `<p class="hint" style="margin:-4px 0 14px">📅 Nächster Termin: <b>${esc(nextEv.title || EV_TYPES[nextEv.type]?.l)}</b> am ${fmtDate(nextEv.date)}${nextEv.time ? ", " + esc(nextEv.time) : ""}</p>` : ""}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px">
       ${INFO_FIELDS.map(([k, l, ph]) => `<div class="field"><label>${l}</label><input class="inp" data-info="${k}" value="${esc(cls.info[k] || "")}" placeholder="${esc(ph)}"></div>`).join("")}
     </div>
     <div class="field"><label>Notizen zur Klasse</label><textarea class="inp" data-info="notizen" style="min-height:130px" placeholder="Besonderheiten, Absprachen, Termine …">${esc(cls.info.notizen || "")}</textarea></div>
     <div class="field"><label>Fotos</label><div class="iphotos" id="iph"></div></div>
-    <div class="actions"><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
-    (m, close) => {
-      m.addEventListener("click", e => { const b = e.target.closest("[data-itmod]"); if (b) itLpDialog(b.dataset.itmod); });
-      m.addEventListener("click", e => { const b = e.target.closest("[data-mlb]"); if (b) mathLpDialog(cls, b.dataset.mlb);
-        const sc = e.target.closest("[data-spck]");
-        if (sc) { const id = sc.dataset.spck; cls.plan = cls.plan || {}; cls.plan.done = cls.plan.done || {}; if (cls.plan.done[id]) delete cls.plan.done[id]; else cls.plan.done[id] = todayISO(); store.save("c_" + cls.id);
-          const box = $("#sportlp", m), open = [...box.querySelectorAll("details")].map(d => d.open); box.innerHTML = sportPlanHtml(cls); box.querySelectorAll("details").forEach((d, i) => { d.open = !!open[i]; }); } });
-      if ($("#wpf", m)) seg(m, "#wpf", v => { cls.wpf = v; store.save("c_" + cls.id); if ($("#itmods", m)) $("#itmods", m).innerHTML = itModulesHtml(cls); if ($("#mlbs", m)) $("#mlbs", m).innerHTML = mathLbHtml(cls); });
+</div>`;
+}
+function infoMount(m, cls) {
+      if ($("#wpf", m)) seg(m, "#wpf", v => { cls.wpf = v; store.save("c_" + cls.id); render(); });
       if ($("#msx", m)) seg(m, "#msx", v => { cls.sex = v; drawTabs(); recomputeAllSport(cls); store.save("c_" + cls.id); render(); toast("Sportnoten nach Tabelle " + (v === "w" ? "Mädchen" : "Jungen") + " berechnet"); });
-      // nur die Tabellen für das eingestellte Geschlecht (ohne Einstellung: alle)
       const drawTabs = () => { const t = $("#tabth", m); if (t) t.innerHTML = TAB_LIST.filter(x => !cls.sex || x.sex === cls.sex).map(x => `<button class="tabthumb" data-showtab="${x.k}"><img src="${TAB_IMGS[x.k]}" alt=""><span>${x.l}</span></button>`).join(""); };
       drawTabs();
-      m.addEventListener("click", e => { const b = e.target.closest("[data-showtab]"); if (b) showTable(b.dataset.showtab); });
+      m.querySelectorAll("[data-info]").forEach(i => i.addEventListener("change", () => { const v = i.value.trim(); if (v) cls.info[i.dataset.info] = v; else delete cls.info[i.dataset.info]; store.save("c_" + cls.id); render(); }));
       cls.infoPhotos = cls.infoPhotos || [];
       const draw = () => {
-        $("#iph", m).innerHTML = cls.infoPhotos.map(id => `<button class="iphoto" data-iph="${id}">${photos.get(id) ? `<img src="${photos.get(id)}" alt="">` : "Lädt…"}</button>`).join("") + `<button class="iphoto add" data-x="addph">📷 Foto hinzufügen</button>`;
+        $("#iph", m).innerHTML = cls.infoPhotos.map(id => `<button class="iphoto" data-iph="${id}">${photos.get(id) ? `<img src="${photos.get(id)}" alt="">` : "Lädt…"}</button>`).join("") + `<button class="iphoto add" data-iadd="1">📷 Foto hinzufügen</button>`;
       };
       draw();
       Promise.all(cls.infoPhotos.map(id => store.loadPhoto(id))).then(draw);
@@ -1575,18 +1569,12 @@ function infoDialog() {
         inp.value = ""; draw();
       });
       m.addEventListener("click", e => {
-      const ip = e.target.closest("[data-iph]");
-      if (ip) { viewPhoto(cls, ip.dataset.iph, draw); return; }
-      const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
-      if (x === "addph") { inp.click(); return; }
-      if (x === "ok") {
-        m.querySelectorAll("[data-info]").forEach(i => { const v = i.value.trim(); if (v) cls.info[i.dataset.info] = v; else delete cls.info[i.dataset.info]; });
-        store.save("c_" + cls.id); render();
-      }
-      close();
-    });
-    });
+        const st = e.target.closest("[data-showtab]"); if (st) { showTable(st.dataset.showtab); return; }
+        const ip = e.target.closest("[data-iph]"); if (ip) { viewPhoto(cls, ip.dataset.iph, draw); return; }
+        if (e.target.closest("[data-iadd]")) inp.click();
+      });
 }
+
 function resizeBig(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -2276,7 +2264,7 @@ function sportDialog(colId, sid) {
   const val0 = k => raw0 === "f" || raw0 == null ? "" : fit ? (raw0[k] || "") : raw0;
   const idx = cls.students.indexOf(stu);
   modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)} · Jgst. ${cls.jgst}${cls.sex ? " · " + (cls.sex === "w" ? "weiblich" : "männlich") : ""} · Nr. ${idx + 1} von ${cls.students.length}</p>
-    ${cls.sex ? "" : `<p class="hint" style="color:var(--no);margin-top:-4px">Noten werden erst berechnet, wenn unter „Infos“ männlich oder weiblich gewählt ist.</p>`}
+    ${cls.sex ? "" : `<p class="hint" style="color:var(--no);margin-top:-4px">Noten werden erst berechnet, wenn unter ⋯ männlich oder weiblich gewählt ist.</p>`}
     ${fields.map(k => `<div class="field"><label>${meta(k).l}<span id="spec_${k}" style="text-transform:none;letter-spacing:0;font-weight:500"></span> – Wert in ${meta(k).u}</label>
       <div class="svrow">${(() => { const ck = (fit || fitd) && meta(k).fmt === "num"; return `<div class="svwrap" style="grid-column:span ${ck ? 2 : 3}"><input class="inp" data-sv="${k}" data-fmt="${meta(k).fmt}" inputmode="none" autocomplete="off" style="font-size:22px;text-align:center;font-variant-numeric:tabular-nums" value="${esc(String(val0(k)).replace(".", ","))}" placeholder="${meta(k).fmt === "time" ? "z. B. 1:20" : "z. B. " + (meta(k).u === "m" ? "4,12" : meta(k).u === "s" ? "8,4" : "25")}"><span class="svg" id="sg_${k}"></span></div>
       ${ck ? `<button class="btn" data-clk="${k}" aria-label="Klicker zum Zählen">👆 Klicker</button>` : ""}`; })()}</div></div>`).join("")}
@@ -2531,7 +2519,7 @@ function stopwatch(colId, onlySids) {
   const draw = () => {
     const e = elapsed(), left = list.filter(s => !st[s.id]).length;
     el.classList.toggle("big", run);
-    el.innerHTML = `<div class="clk-head"><div><b>${esc(col.title)}${fit ? " – Planks" : ""}</b><div class="hint" style="margin:2px 0 0">${target ? `Note 1 ab ${kind === "aus" ? target / 60 + " min" : clock(target)} – wer so lange durchhält, bekommt Note 1` : "Unter „Infos“ männlich/weiblich wählen, damit Noten berechnet werden."}</div></div>
+    el.innerHTML = `<div class="clk-head"><div><b>${esc(col.title)}${fit ? " – Planks" : ""}</b><div class="hint" style="margin:2px 0 0">${target ? `Note 1 ab ${kind === "aus" ? target / 60 + " min" : clock(target)} – wer so lange durchhält, bekommt Note 1` : "Unter ⋯ männlich/weiblich wählen, damit Noten berechnet werden."}</div></div>
       <div class="row" style="gap:8px"><button class="btn${ntMode ? " primary" : ""}" data-sw="nt">${ntMode ? "✓ " : ""}Nicht-Teilnehmer markieren</button>
       <button class="btn" data-sw="cancel">Abbrechen</button><button class="btn primary" data-sw="ok">${run || done ? "Beenden & übernehmen" : "Übernehmen"}</button></div></div>
       <div class="sw-bar"><span class="sw-time${clock(e).length > 4 ? " long" : ""}">${clock(e)}</span>${run ? `<span class="sw-live">${liveNote(e)}</span>` : ""}${!run && !done ? `<button class="btn primary sw-start" data-sw="start">▶ Start</button>` : done ? `<b style="color:var(--ok)">Zeit erreicht – alle Übrigen haben Note 1</b>` : `<span class="hint" style="margin:0">Noch ${left} dabei – Schüler antippen, sobald er aufhört</span>`}</div>
@@ -3053,7 +3041,7 @@ function upView(cls) {
   }
   if (!u.mods.length) {
     const can = !!upSeed(cls);
-    return h + `<div class="upempty"><h3>Noch keine Module</h3><p>${can ? "Die Themen bzw. Module aus dem hinterlegten Lehrplan dieser Klasse lassen sich mit einem Tipp übernehmen. Jedes Thema wird eine Stunde, die geschätzten Stunden des Lehrplans werden verteilt." : isMathe(cls) || cls.it ? "Wähle unter Infos zuerst die Wahlpflichtfächergruppe, dann lassen sich die Themen aus dem Lehrplan übernehmen." : "Für dieses Fach ist kein Lehrplan hinterlegt. Lege die Module selbst an."}</p>
+    return h + `<div class="upempty"><h3>Noch keine Module</h3><p>${can ? "Die Themen bzw. Module aus dem hinterlegten Lehrplan dieser Klasse lassen sich mit einem Tipp übernehmen. Jedes Thema wird eine Stunde, die geschätzten Stunden des Lehrplans werden verteilt." : isMathe(cls) || cls.it ? "Wähle unter ⋯ zuerst die Wahlpflichtfächergruppe, dann lassen sich die Themen aus dem Lehrplan übernehmen." : "Für dieses Fach ist kein Lehrplan hinterlegt. Lege die Module selbst an."}</p>
       <div class="row" style="justify-content:center;gap:8px">${can ? `<button class="btn primary" data-u="seed">Aus Lehrplan übernehmen</button>` : ""}<button class="btn${can ? "" : " primary"}" data-u="modnew">＋ Modul anlegen</button></div></div></div>`;
   }
   // Datums- und Stundenangaben aus dem Stoffplan (Mathe/IT) übernehmen
@@ -3209,7 +3197,6 @@ document.addEventListener("click", e => {
     if (act === "voll") return checkComplete();
     if (act === "undo") return doUndo();
     if (act === "plan") return planDialog(cur());
-    if (act === "info") return infoDialog();
     if (act === "addcol") return columnDialog(null);
     if (act === "seats") return openSeats();
     if (act === "tour") return openTour();
@@ -3286,7 +3273,9 @@ function classCSV(cls) {
 }
 async function moreDialog() {
   const cls = cur();
-  modal(`<h3>Daten & Sicherung</h3>
+  modal(`<h3>${esc(cls.name)} · Infos und Einstellungen</h3>
+    ${infoHtml(cls)}
+    <h4 class="infoh">Daten und Sicherung</h4>
     <p class="hint">Die Daten liegen nur in der App, mit der du diese Datei geöffnet hast. Speichere regelmäßig eine Sicherung in „Dateien“ oder iCloud.<br><b>Letzte Sicherung:</b> ${lsGet("ko_lastBackup") ? new Date(lsGet("ko_lastBackup")).toLocaleString("de-DE", {dateStyle: "medium", timeStyle: "short"}) : "noch keine"}</p>
     <div class="field"><label>Halbjahreszeugnis (gilt für alle Klassen)</label>
       <div class="row"><input class="inp" type="date" id="hjd" value="${esc(S.hjDate || "")}" style="max-width:200px"><span class="hint" style="margin:0">${S.hjDate ? "" : "Ohne Datum gilt der 15. Februar."}</span></div>
@@ -3305,6 +3294,7 @@ async function moreDialog() {
     <p class="hint" id="bpwh" style="margin:6px 0 0">Ohne dieses Passwort lässt sich die Sicherung nicht mehr öffnen – gut merken!</p></div>
     <div class="actions"><button class="btn primary" data-x="close">Schließen</button></div>`,
     (m, close) => {
+      infoMount(m, cls);
       $("#hjd", m).addEventListener("change", e => { S.hjDate = e.target.value || ""; store.save("meta"); render(); toast(S.hjDate ? "Halbjahreszeugnis am " + fmtDate(S.hjDate) : "Halbjahresgrenze: 15. Februar"); });
       m.querySelectorAll("[data-req]").forEach(b => b.addEventListener("click", () => {
         const k = b.dataset.req; cls.req = cls.req || {};
