@@ -470,7 +470,7 @@ th.c-col{position:relative}
 .upchips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:560px}
 .upchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--paper);border-radius:99px;padding:2px 8px;font-size:12px;max-width:220px;min-height:0} .upchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .upchip i{font-style:normal;color:var(--muted);padding-left:3px}
 .btn.sm{padding:4px 9px;font-size:13px;min-height:0}
-.upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)} a.upfold{text-decoration:none;color:var(--ink)} .upfoldc{background:color-mix(in srgb,var(--mc,var(--accent)) 10%,var(--paper));border-color:color-mix(in srgb,var(--mc,var(--accent)) 40%,var(--line2))}
+.upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)} a.upfold{text-decoration:none;color:var(--ink)} a.btn{text-decoration:none} .upfoldc{background:color-mix(in srgb,var(--mc,var(--accent)) 10%,var(--paper));border-color:color-mix(in srgb,var(--mc,var(--accent)) 40%,var(--line2))}
 .upgen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px} .upgen>span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
 .upempty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);margin-top:6px} .upempty h3{color:var(--ink);margin:0 0 6px}
 .upwp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .upwp label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -3054,6 +3054,7 @@ function upView(cls) {
   const wp = [1, 2, 3, 4, 5].filter(i => +u.wp[i]).map(i => `${UP_WT[i]} ${u.wp[i]}`).join(", ");
   let h = `<div class="unt"><div class="uphead"><div><div class="upmeta">${a.ist} von ${upStd(a.gesamt)} unterrichtet${a.soll != null ? ` · Soll bis gestern: ${upStd(a.soll)}` : ""} · ${wp ? `Stundenplan: ${esc(wp)}` : `<a href="#" data-u="setup">Stundenplan eintragen</a>, damit Soll und Rückstand berechnet werden`}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
+      <button class="btn" data-u="refresh" title="Material-Ordner von Claude neu einlesen lassen">⟳ Aktualisieren</button>
       <button class="btn" data-u="ausfall">Stunde fiel aus</button>
       <button class="btn${ed ? " primary" : ""}" data-u="edit">${ed ? "Fertig" : "✎ Plan bearbeiten"}</button>
       <button class="btn" data-u="setup">⚙︎ Einrichten</button></div></div>`;
@@ -3205,6 +3206,17 @@ async function upClick(e) {
     l.mat.push(x); upSave(cls); toast("Material hinzugefügt"); });
   if (a === "matdel") { e.stopPropagation(); const x = l.mat.find(y => y.id === el.dataset.x); if (await confirmDlg(`„${x.t}“ wird aus der Stunde entfernt.`, "Entfernen")) { delete u.html[x.id]; l.mat = l.mat.filter(y => y !== x); upSave(cls); } return; }
   if (a === "open" && !e.target.closest("[data-u='matdel']")) upMatOpen(cls, l, l.mat.find(y => y.id === el.dataset.x));
+  if (a === "refresh") {
+    // Die App kann Claude nicht direkt erreichen: Befehl kopieren und den Chat öffnen, dort einfügen und senden
+    const cmd = "Bitte lies die OneDrive-Ordner „Mathe 10II-III“ und „IT“ neu ein und aktualisiere die Materialien im Klassen-Organizer für alle Klassen (lokale Datei, Web-App, Artefakt und GitHub).";
+    try { await navigator.clipboard.writeText(cmd); } catch (er) {}
+    modal(`<h3>⟳ Material aktualisieren</h3><p>Der Befehl an Claude ist kopiert. Öffne den Chat, füge ihn ins Eingabefeld ein und tippe auf Senden. Claude liest dann über deinen PC alle Material-Ordner neu ein und aktualisiert die App.</p>
+      <textarea class="inp" readonly style="min-height:90px;font-size:13px">${esc(cmd)}</textarea><p class="hint" style="margin:6px 0 0">Dein PC muss dafür eingeschaltet sein.</p>
+      <div class="actions"><button class="btn" data-x="no">Schließen</button><a class="btn primary" href="https://claude.ai/code/session_01WfoVoeSagyGanTaHyAH4Tq" target="_blank" rel="noopener" data-x="go">Chat öffnen</a></div>`, (mm, close) => {
+      mm.addEventListener("click", ev => { const t = ev.target.closest("[data-x]"); if (!t) return; if (t.dataset.x === "no") close(); else setTimeout(close, 300); });
+      const ta = $("textarea", mm); ta.addEventListener("focus", () => ta.select());
+    });
+  }
   if (a === "ausfall") upForm("Stunde fiel aus", [{ k: "d", l: "Datum", type: "date", v: todayISO(), req: 1 }, { k: "n", l: "Ausgefallene Stunden", type: "number", v: upPlanStd(cls, todayISO()) || 1, min: 1 }, { k: "g", l: "Grund (optional)", ph: "z. B. Wandertag, Krankheit, Probealarm" }], "Eintragen", v => {
     u.ausf.push({ id: rid(), d: v.d, n: Math.max(1, +v.n || 1), g: v.g }); upSave(cls); toast(Object.keys(u.wp).length ? "Ausfall eingetragen, das Soll ist neu berechnet" : "Ausfall eingetragen"); });
 }
