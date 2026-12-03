@@ -444,6 +444,35 @@ th.c-col{position:relative}
 .spch{border-bottom:1px solid var(--line)} .spch summary{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;cursor:pointer;list-style:none;font-size:15px} .spch summary::-webkit-details-marker{display:none}
 .spch summary::before{content:"›";display:inline-block;width:14px;color:var(--muted);transition:transform .15s} .spch[open] summary::before{transform:rotate(90deg)} .spch summary b{flex:1;font-weight:600} .spch summary span{color:var(--muted);font-size:13px;white-space:nowrap}
 .spch .plnit{padding-left:14px} .spch .plnit:last-child{border-bottom:0}
+.vsw{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:11px;border:1px solid var(--line);margin-right:auto}
+.vsw button{padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);background:transparent}
+.vsw button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.unt{padding:4px 2px 40px;max-width:1100px}
+.uphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.upmeta{font-size:13px;color:var(--muted)} .upmeta a{color:var(--accent)}
+.uppill{padding:5px 11px;border-radius:99px;font-size:13px;font-weight:700} .uppill.gruen{background:var(--ok-soft);color:var(--ok)} .uppill.gelb{background:#fcf1d8;color:#9a6a00} .uppill.rot{background:var(--no-soft);color:var(--no)}
+.upbanner{padding:10px 14px;border-radius:12px;margin-bottom:12px;font-size:14px} .upbanner.gelb{background:#fcf1d8;border:1px solid #efd9a6} .upbanner.rot{background:var(--no-soft);border:1px solid #efc0c0}
+.upmods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.upmod{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;cursor:pointer;text-align:left}
+.upmod.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)} .upmod.fertig .upmn{color:var(--muted)} .upmod.upadd{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);font-weight:600}
+.upmn{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere} .upsm{font-size:12px;color:var(--muted)}
+.upbar{height:7px;border-radius:4px;background:var(--bg);position:relative;overflow:hidden} .upbar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px} .upbar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.uptools{display:flex;gap:4px;flex-wrap:wrap} .uptools button{padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-size:13px} .uptools button:disabled{opacity:.35} .uptools.wide{grid-column:1/-1}
+.uplh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 10px} .uplh h3{margin:0;font-size:18px}
+.upless{display:flex;flex-direction:column;gap:8px}
+.uples{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.uples.next{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)} .uples.done{background:var(--bg);border-color:transparent} .uples.done .uplt b{color:var(--muted)}
+.upck{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line2);background:var(--paper);font-weight:800;color:#fff;display:grid;place-items:center}
+.upck.on{background:var(--ok);border-color:var(--ok)} .upck.skip{background:var(--bg);border-style:dashed;color:var(--muted)}
+.uplt{display:flex;flex-direction:column;gap:2px;min-width:0} .uplt span{font-size:12px;color:var(--muted)}
+.upchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.upchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--paper);border-radius:99px;padding:4px 10px;font-size:13px;max-width:240px} .upchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .upchip i{font-style:normal;color:var(--muted);padding-left:3px}
+.btn.sm{padding:4px 9px;font-size:13px;min-height:0}
+.upempty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);margin-top:6px} .upempty h3{color:var(--ink);margin:0 0 6px}
+.upwp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .upwp label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.uptab{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto} .uptab>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px} .uptab small{color:var(--muted);font-size:12px} .uptab input{max-width:160px}
+.modal.upwide{width:min(1000px,96vw);max-width:none} .upframe{width:100%;height:min(70vh,640px);border:1px solid var(--line);border-radius:10px;background:#fff}
+@media (max-width:700px){.uples{grid-template-columns:auto minmax(0,1fr)} .upchips{grid-column:1/-1;justify-content:flex-start} .upwp{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .planbtn{position:relative} .planbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--no);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .plnbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden} .plnbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .plnd{width:auto!important;min-height:34px!important;padding:4px 8px!important;font-size:14px!important}
@@ -499,6 +528,7 @@ th.c-col{position:relative}
 <div class="bar hidden" id="bar">
   <h1 id="clsName" class="hidden"></h1>
   <span class="meta hidden" id="clsMeta"></span>
+  <div class="vsw hidden" id="vsw" role="tablist" aria-label="Ansicht"><button data-view="noten">Noten</button><button data-view="unt">Unterricht</button></div>
   <button class="btn undobtn hidden" data-act="undo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="btn planbtn hidden" data-act="plan" title="Stoffplan" aria-label="Stoffplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8"/></svg>Stoffplan<span class="planbadge hidden"></span></button>
   <button class="btn" data-act="info" title="Infos" aria-label="Infos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Infos</button>
@@ -607,7 +637,8 @@ function cleanClass(d) {
     sport: !!d.sport, it: !!d.it && !d.sport, wpf: ["I","II","IIIa","IIIb"].includes(d.wpf) ? d.wpf : "", jgst: Number(d.jgst) || 0, sex: d.sex === "m" || d.sex === "w" ? d.sex : "",
     raw: d.raw && typeof d.raw === "object" ? JSON.parse(JSON.stringify(d.raw)) : {},
     plan: d.plan && typeof d.plan === "object" ? JSON.parse(JSON.stringify(d.plan)) : {},
-    ab: d.ab && typeof d.ab === "object" ? JSON.parse(JSON.stringify(d.ab)) : {},   // Abschrift: {colId: {sid: {a: Anschläge, f: Fehler}}}   // Stoffplan: start, end, dates{}, done{}
+    ab: d.ab && typeof d.ab === "object" ? JSON.parse(JSON.stringify(d.ab)) : {},
+    unt: d.unt && typeof d.unt === "object" ? JSON.parse(JSON.stringify(d.unt)) : undefined,   // Unterrichtsplaner: Module, Stunden, Fortschritt, Stundenplan, Ausfälle   // Abschrift: {colId: {sid: {a: Anschläge, f: Fehler}}}   // Stoffplan: start, end, dates{}, done{}
     pts: d.pts && typeof d.pts === "object" ? JSON.parse(JSON.stringify(d.pts)) : {},   // Punkte bei Stegreif/Kurzarbeit/Schulaufgabe
     info: d.info && typeof d.info === "object" ? Object.fromEntries(Object.entries(d.info).map(([k, v]) => [k, String(v ?? "")])) : {}
   };
@@ -1277,6 +1308,10 @@ function render() {
   const gradeCols = cls.columns.filter(c => c.type === "grade").length;
   const inf = cls.info || {};
   $("#clsMeta").textContent = `${[inf.zweig && "Zweig " + inf.zweig, inf.raum && "Feuerplatz " + inf.raum].filter(Boolean).map(x => x + " · ").join("")}${cls.students.length} Schüler · ${cls.columns.filter(c => !c.arch).length} ${cls.columns.filter(c => !c.arch).length === 1 ? "Spalte" : "Spalten"}${cls.columns.some(c => c.arch) ? ` (+${cls.columns.filter(c => c.arch).length} archiviert)` : ""}${gradeCols ? ` · ${gradeCols} mit Noten` : ""}`;
+  $("#vsw").classList.remove("hidden");
+  const view = VIEW[cls.id] === "unt" ? "unt" : "noten";
+  $("#vsw").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  if (view === "unt") { if (activeCell) { activeCell = null; $("#pad").classList.add("hidden"); } main.innerHTML = upView(cls); return; }
   if (!cls.students.length) {
     main.innerHTML = `<div class="empty"><div class="card"><h2>Noch keine Schüler</h2><p>Kopiere die Namensliste (z. B. aus Excel, ASV oder einer E-Mail) und füge sie ein – ein Name pro Zeile.</p><button class="btn primary" data-act="names">Namensliste einfügen</button></div></div>`;
     return;
@@ -2911,8 +2946,219 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("resize", () => { if (activeCell) positionPad(); });
 
+/* ---------- Unterrichtsplaner (je Klasse, Schalter „Noten | Unterricht“) ---------- */
+// Module und Stunden je Klasse; Fortschritt, Soll aus Stundenplan, Ferien und Ausfällen; Materialien als Link oder HTML-Übung.
+const UP_FERIEN = [["Herbstferien","2026-11-02","2026-11-06"],["Buß- und Bettag","2026-11-18","2026-11-18"],["Weihnachtsferien","2026-12-24","2027-01-08"],["Frühjahrsferien","2027-02-08","2027-02-12"],["Osterferien","2027-03-22","2027-04-02"],["Pfingstferien","2027-05-18","2027-05-28"],["Sommerferien","2027-08-02","2027-09-13"]];
+const UP_FT = ["2026-10-03","2026-12-25","2026-12-26","2027-01-01","2027-01-06","2027-03-26","2027-03-29","2027-05-01","2027-05-06","2027-05-17","2027-05-27"];
+const UP_WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const VIEW = {}; const UPUI = { edit: false, mod: {} };
+try { Object.assign(VIEW, JSON.parse(localStorage.getItem("ko_view") || "{}")); } catch (e) {}
+const upD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const upIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const upAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const upStd = n => `${n} Std.`;
+function upData(cls) {
+  const u = cls.unt = cls.unt && typeof cls.unt === "object" ? cls.unt : {};
+  u.mods = Array.isArray(u.mods) ? u.mods : []; u.prog = u.prog || {}; u.wp = u.wp || {}; u.ausf = u.ausf || []; u.term = u.term || {}; u.html = u.html || {};
+  u.mods.forEach(m => { m.les = m.les || []; m.les.forEach(l => { l.mat = l.mat || []; l.d = +l.d || 1; }); });
+  return u;
+}
+// Module aus dem gespeicherten Lehrplan: Mathe (Arbeitsheft bzw. Lernbereiche), IT (Module der Wahlpflichtfächergruppe), Sport (Lernbereiche)
+function upSeed(cls) {
+  let md = null, sport = false;
+  if (isSport(cls)) { md = sportPlanModel(cls); sport = true; }
+  else if (cls.it || isMathe(cls)) md = planModel(cls);
+  if (!md) return null;
+  return md.chs.map(c => {
+    const its = c.items.filter(x => !x.sub), n = its.length || 1;
+    const h = sport ? n * 2 : Math.max(n, c.h || n), base = Math.floor(h / n), ex = h - base * n;
+    return { id: rid(), t: c.t, les: its.map((x, j) => ({ id: rid(), t: x.t, d: sport ? 2 : base + (j >= n - ex ? 1 : 0), pid: x.id, mat: [] })) };
+  });
+}
+const upSt = (cls, l) => cls.unt.prog[l.id]?.s || (l.pid && cls.plan?.done?.[l.pid] ? "e" : null);
+function upFrei(cls, s) {
+  if (UP_FT.includes(s) || UP_FERIEN.some(f => s >= f[1] && s <= f[2])) return true;
+  return (cls.events || []).some(e => e.type === "ferien" && e.date && s >= e.date && s <= (e.end || e.date));
+}
+function upPlanStd(cls, s) { const n = +(cls.unt.wp[upD(s).getDay()] || 0); return n && !upFrei(cls, s) ? n : 0; }
+const upAusfAm = (cls, s) => cls.unt.ausf.filter(a => a.d === s).reduce((a, b) => a + (+b.n || 0), 0);
+const upStart = cls => cls.unt.start || planDefaults(cls).start;
+function upVerf(cls, bis) {
+  const st = upStart(cls); if (bis < st) return 0; let sum = 0;
+  for (let d = upD(st), i = 0; upIso(d) <= bis && i < 800; d = upAdd(d, 1), i++) { const s = upIso(d); sum += Math.max(0, upPlanStd(cls, s) - upAusfAm(cls, s)); }
+  return sum;
+}
+function upDatumNach(cls, abEx, std) {
+  if (std <= 0) return abEx; let sum = 0, d = upD(abEx);
+  for (let i = 0; i < 800; i++) { d = upAdd(d, 1); const s = upIso(d); sum += Math.max(0, upPlanStd(cls, s) - upAusfAm(cls, s)); if (sum >= std) return s; }
+  return null;
+}
+function upAnalyse(cls) {
+  const u = upData(cls), heute = todayISO(), gestern = upIso(upAdd(new Date(), -1)), hatWp = Object.values(u.wp).some(n => +n > 0);
+  let cum = 0, ist = 0;
+  const ms = u.mods.map(m => { const tot = m.les.reduce((a, l) => a + l.d, 0), i = m.les.filter(l => upSt(cls, l)).reduce((a, l) => a + l.d, 0); const o = { m, a: cum, b: cum + tot, tot, ist: i }; cum += tot; ist += i; return o; });
+  const soll = hatWp ? Math.min(upVerf(cls, gestern), cum) : null;
+  const amp = (r, v) => v || r >= 3 ? "rot" : r >= 1 ? "gelb" : "gruen";
+  ms.forEach(x => {
+    x.soll = soll == null ? null : Math.max(0, Math.min(soll - x.a, x.tot)); x.rueck = x.soll == null ? 0 : x.soll - x.ist;
+    x.termin = u.term[x.m.id] || null; x.verpasst = !!(x.termin && x.termin < heute && x.ist < x.tot);
+    x.fertig = x.tot > 0 && x.ist >= x.tot; x.ampel = x.tot === 0 ? "grau" : amp(x.rueck, x.verpasst);
+  });
+  const rueck = soll == null ? 0 : soll - ist, verpasst = ms.some(x => x.verpasst);
+  const aktuell = ms.find(x => !x.fertig && x.tot > 0) || null;
+  if (aktuell && hatWp) { aktuell.planEnde = aktuell.termin || upDatumNach(cls, upIso(upAdd(upD(upStart(cls)), -1)), aktuell.b); aktuell.prognose = upDatumNach(cls, gestern, Math.max(0, aktuell.b - ist)); }
+  let next = null; for (const x of ms) { const l = x.m.les.find(l => !upSt(cls, l)); if (l) { next = { m: x.m, l }; break; } }
+  return { ms, gesamt: cum, soll, ist, rueck, hatWp, ampel: cum && hatWp ? amp(rueck, verpasst) : "grau", aktuell, next };
+}
+const upRueckTxt = r => r > 0 ? `${upStd(r)} hinter Plan` : r < 0 ? `${upStd(-r)} voraus` : "im Plan";
+const upBar = (ist, tot, soll, col) => `<div class="upbar"><i style="width:${tot ? Math.min(100, ist / tot * 100) : 0}%;${col ? `background:${col}` : ""}"></i>${soll != null && tot ? `<s style="left:calc(${Math.min(100, soll / tot * 100)}% - 1px)"></s>` : ""}</div>`;
+const UP_AMP = { gruen: "var(--ok)", gelb: "#c58a00", rot: "var(--no)", grau: "var(--muted)" };
+const UP_TYP = { ab: "📄", video: "🎬", praesentation: "📊", html: "🧩", bild: "🖼️", link: "🔗" };
+function upTyp(u) { u = (u || "").toLowerCase(); if (/youtu\.?be|vimeo|\.(mp4|webm|mov)(\?|$)/.test(u)) return "video"; if (/\.(pptx?|odp|key)(\?|$)/.test(u)) return "praesentation"; if (/\.(png|jpe?g|gif|webp|svg)(\?|$)/.test(u)) return "bild"; if (/\.(pdf|docx?|odt)(\?|$)/.test(u)) return "ab"; return "link"; }
+
+function upView(cls) {
+  const u = upData(cls), a = upAnalyse(cls), ed = UPUI.edit;
+  const wp = [1, 2, 3, 4, 5].filter(i => +u.wp[i]).map(i => `${UP_WT[i]} ${u.wp[i]}`).join(", ");
+  let h = `<div class="unt"><div class="uphead"><div><div class="upmeta">${a.ist} von ${upStd(a.gesamt)} unterrichtet${a.soll != null ? ` · Soll bis gestern: ${upStd(a.soll)}` : ""} · ${wp ? `Stundenplan: ${esc(wp)}` : `<a href="#" data-u="setup">Stundenplan eintragen</a>, damit Soll und Rückstand berechnet werden`}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
+      <button class="btn" data-u="ausfall">Stunde fiel aus</button>
+      <button class="btn${ed ? " primary" : ""}" data-u="edit">${ed ? "Fertig" : "✎ Plan bearbeiten"}</button>
+      <button class="btn" data-u="setup">⚙︎ Einrichten</button></div></div>`;
+  if (a.ampel === "rot" || a.ampel === "gelb") {
+    let t = `<b>${upRueckTxt(a.rueck)}</b>`;
+    if (a.aktuell?.prognose && a.aktuell.planEnde && a.aktuell.prognose > a.aktuell.planEnde) t += ` · ${esc(a.aktuell.m.t)} vsl. fertig am ${fmtDate(a.aktuell.prognose)} (Plan: ${fmtDate(a.aktuell.planEnde)})`;
+    const v = a.ms.filter(x => x.verpasst).map(x => `${esc(x.m.t)} sollte bis ${fmtDate(x.termin)} fertig sein`); if (v.length) t += ` · ${v.join(", ")}`;
+    h += `<div class="upbanner ${a.ampel}">${t}</div>`;
+  }
+  if (!u.mods.length) {
+    const can = !!upSeed(cls);
+    return h + `<div class="upempty"><h3>Noch keine Module</h3><p>${can ? "Die Themen bzw. Module aus dem hinterlegten Lehrplan dieser Klasse lassen sich mit einem Tipp übernehmen. Jedes Thema wird eine Stunde, die geschätzten Stunden des Lehrplans werden verteilt." : isMathe(cls) || cls.it ? "Wähle unter Infos zuerst die Wahlpflichtfächergruppe, dann lassen sich die Themen aus dem Lehrplan übernehmen." : "Für dieses Fach ist kein Lehrplan hinterlegt. Lege die Module selbst an."}</p>
+      <div class="row" style="justify-content:center;gap:8px">${can ? `<button class="btn primary" data-u="seed">Aus Lehrplan übernehmen</button>` : ""}<button class="btn${can ? "" : " primary"}" data-u="modnew">＋ Modul anlegen</button></div></div></div>`;
+  }
+  let sel = UPUI.mod[cls.id]; if (!a.ms.some(x => x.m.id === sel)) sel = UPUI.mod[cls.id] = (a.aktuell || a.ms[0]).m.id;
+  h += `<div class="upmods">`;
+  a.ms.forEach((x, i) => {
+    const info = x.fertig ? "fertig" : x.soll == null ? (x.ist ? "begonnen" : "offen") : x.ist === 0 && x.soll === 0 ? "noch nicht begonnen" : x.rueck > 0 ? `${x.rueck} zurück` : x.rueck < 0 ? `${-x.rueck} voraus` : "im Plan";
+    h += `<div class="upmod${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}">
+      <div class="upmn">${esc(x.m.t)}${x.fertig ? " ✓" : ""}</div>${upBar(x.ist, x.tot, x.fertig ? null : x.soll, x.fertig ? "var(--muted)" : UP_AMP[x.ampel])}
+      <div class="upsm">${x.ist} von ${upStd(x.tot)} · ${info}${x.termin ? ` · bis ${fmtDate(x.termin)}` : ""}</div>
+      ${ed ? `<div class="uptools"><button data-u="modup" data-m="${x.m.id}" ${i ? "" : "disabled"} aria-label="nach vorne">↑</button><button data-u="moddown" data-m="${x.m.id}" ${i < a.ms.length - 1 ? "" : "disabled"} aria-label="nach hinten">↓</button><button data-u="modren" data-m="${x.m.id}" aria-label="umbenennen">✎</button><button data-u="moddel" data-m="${x.m.id}" aria-label="löschen" style="color:var(--no)">🗑</button></div>` : ""}</div>`;
+  });
+  if (ed) h += `<button class="upmod upadd" data-u="modnew">＋ Modul</button>`;
+  h += `</div>`;
+  const m = a.ms.find(x => x.m.id === sel).m, hide = u.hide && !ed;
+  h += `<div class="uplh"><h3>${esc(m.t)}</h3><div class="row" style="gap:10px;align-items:center"><label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div><div class="upless">`;
+  let shown = 0, versteckt = 0;
+  m.les.forEach((l, i) => {
+    const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
+    const isNext = a.next?.l.id === l.id, p = u.prog[l.id], sub = [upStd(l.d)];
+    if (st === "e") sub.push(p?.d ? `unterrichtet am ${fmtDate(p.d)}` : "unterrichtet"); if (st === "u") sub.push("übersprungen"); if (isNext) sub.push("nächste Stunde"); if (l.n) sub.push(esc(l.n));
+    h += `<div class="uples${st ? " done" : ""}${isNext ? " next" : ""}">
+      <button class="upck${st === "e" ? " on" : ""}${st === "u" ? " skip" : ""}" data-u="tick" data-l="${l.id}" aria-label="als unterrichtet abhaken">${st === "u" ? "–" : st ? "✓" : ""}</button>
+      <div class="uplt"><b>${i + 1}. ${esc(l.t)}</b><span>${sub.join(" · ")}</span></div>
+      <div class="upchips">${l.mat.map(x => `<button class="upchip" data-u="open" data-l="${l.id}" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span>${ed ? `<i data-u="matdel" data-l="${l.id}" data-x="${x.id}" aria-label="entfernen">✕</i>` : ""}</button>`).join("")}${ed ? `<button class="btn sm" data-u="matnew" data-l="${l.id}">＋ Material</button>` : ""}</div>
+      ${ed ? `<div class="uptools wide"><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
+  });
+  if (!m.les.length) h += `<div class="upempty"><p>Noch keine Stunden in diesem Modul.</p><button class="btn primary" data-u="lesnew" data-m="${m.id}">＋ Stunde anlegen</button></div>`;
+  else if (!shown) h += `<div class="upempty"><p>Alle Stunden dieses Moduls sind unterrichtet.</p></div>`;
+  h += `</div>`;
+  if (versteckt) h += `<p class="hint" style="margin-top:8px">${versteckt} unterrichtete ${versteckt === 1 ? "Stunde ist" : "Stunden sind"} ausgeblendet.</p>`;
+  return h + `</div>`;
+}
+const upFind = (cls, lid) => { for (const m of cls.unt.mods) { const l = m.les.find(x => x.id === lid); if (l) return { m, l }; } return {}; };
+const upSave = cls => { store.save("c_" + cls.id); render(); };
+function upForm(title, fields, ok, cb) {
+  modal(`<h3>${esc(title)}</h3>${fields.map(f => `<div class="field" data-k="${f.k}"${f.show === false ? " hidden" : ""}><label>${esc(f.l)}</label>${f.type === "area" ? `<textarea class="inp" id="uf_${f.k}" rows="6" placeholder="${esc(f.ph || "")}" style="font-family:ui-monospace,monospace;font-size:12px">${esc(f.v || "")}</textarea>` : f.type === "sel" ? `<select class="inp" id="uf_${f.k}">${f.o.map(([v, t]) => `<option value="${v}"${v === f.v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>` : `<input class="inp" id="uf_${f.k}" type="${f.type || "text"}" value="${esc(f.v ?? "")}" placeholder="${esc(f.ph || "")}"${f.type === "number" ? ` min="${f.min ?? 0}"` : ""}>`}${f.hint ? `<p class="hint" style="margin:4px 0 0">${esc(f.hint)}</p>` : ""}</div>`).join("")}<p class="hint" id="uf_err" style="color:var(--no)"></p>
+    <div class="actions"><button class="btn" data-x="no">Abbrechen</button><button class="btn primary" data-x="ok">${esc(ok)}</button></div>`, (mm, close) => {
+    const rd = () => Object.fromEntries(fields.map(f => [f.k, $("#uf_" + f.k, mm).value.trim()]));
+    const vis = () => { const v = rd(); fields.forEach(f => { if (f.when) mm.querySelector(`[data-k="${f.k}"]`).hidden = !f.when(v); }); };
+    mm.addEventListener("input", vis); mm.addEventListener("change", vis); vis();
+    setTimeout(() => mm.querySelector("input,textarea")?.focus(), 50);
+    mm.addEventListener("click", e => { const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return; if (x === "no") return close();
+      const v = rd(), miss = fields.find(f => f.req && !v[f.k] && (!f.when || f.when(v))); if (miss) { $("#uf_err", mm).textContent = `Bitte „${miss.l}“ ausfüllen.`; return; }
+      const err = cb(v); if (err) { $("#uf_err", mm).textContent = err; return; } close(); });
+  });
+}
+function upSetup(cls) {
+  const u = upData(cls), a = upAnalyse(cls);
+  modal(`<h3>Unterricht einrichten · ${esc(cls.name)}</h3>
+    <div class="field"><label>Erster Unterrichtstag (ab dann zählt der Plan)</label><input class="inp" type="date" id="ups" value="${upStart(cls)}" style="max-width:200px"></div>
+    <div class="field"><label>Unterrichtsstunden pro Wochentag</label><div class="upwp">${[1, 2, 3, 4, 5].map(i => `<label>${UP_WT[i]}<input class="inp" type="number" min="0" max="8" data-wp="${i}" value="${+u.wp[i] || 0}"></label>`).join("")}</div>
+      <p class="hint" style="margin:4px 0 0">Bayerische Ferien 2026/27 und Feiertage sind berücksichtigt, ebenso Ferien aus dem Kalender der Klasse.</p></div>
+    <div class="field"><label>Termine je Modul (optional)</label><div class="uptab">${a.ms.map(x => `<div><span>${esc(x.m.t)}</span><small>${x.tot} Std.${a.hatWp ? ` · laut Plan ${fmtDate(upDatumNach(cls, upIso(upAdd(upD(upStart(cls)), -1)), x.b) || "")}` : ""}</small><input class="inp" type="date" data-term="${x.m.id}" value="${u.term[x.m.id] || ""}"></div>`).join("") || `<p class="hint">Noch keine Module.</p>`}</div></div>
+    <div class="field"><label>Ausgefallene Stunden</label>${u.ausf.length ? `<div class="uptab">${[...u.ausf].sort((x, y) => y.d.localeCompare(x.d)).map(x => `<div><span>${UP_WT[upD(x.d).getDay()]} ${fmtDate(x.d)} · ${x.n} Std.</span><small>${esc(x.g || "")}</small><button class="btn sm" data-ausdel="${x.id}">🗑</button></div>`).join("")}</div>` : `<p class="hint">Noch keine Ausfälle eingetragen.</p>`}</div>
+    <div class="field"><label>Plan</label><div class="row" style="gap:8px;flex-wrap:wrap">${upSeed(cls) ? `<button class="btn" data-x="reseed">Module neu aus Lehrplan übernehmen</button>` : ""}<button class="btn" data-x="reset">Fortschritt zurücksetzen</button></div></div>
+    <div class="actions"><button class="btn primary" data-x="ok">Fertig</button></div>`, (m, close) => {
+    m.addEventListener("change", e => {
+      const t = e.target;
+      if (t.id === "ups") { if (t.value) u.start = t.value; }
+      if (t.dataset.wp) { const n = Math.max(0, Math.min(8, +t.value || 0)); if (n) u.wp[t.dataset.wp] = n; else delete u.wp[t.dataset.wp]; }
+      if (t.dataset.term) { if (t.value) u.term[t.dataset.term] = t.value; else delete u.term[t.dataset.term]; }
+      store.save("c_" + cls.id);
+    });
+    m.addEventListener("click", async e => {
+      const ad = e.target.closest("[data-ausdel]"); if (ad) { u.ausf = u.ausf.filter(x => x.id !== ad.dataset.ausdel); store.save("c_" + cls.id); close(); render(); upSetup(cls); return; }
+      const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
+      if (x === "ok") { close(); render(); }
+      if (x === "reset") { close(); if (await confirmDlg(`Alle Häkchen und Ausfälle von ${cls.name} werden entfernt. Module und Materialien bleiben.`, "Zurücksetzen")) { u.prog = {}; u.ausf = []; u.mods.forEach(md => md.les.forEach(l => { if (l.pid && cls.plan?.done) delete cls.plan.done[l.pid]; })); upSave(cls); } }
+      if (x === "reseed") { close(); if (await confirmDlg(`Alle Module, Stunden und Materialien von ${cls.name} werden durch die Themen aus dem Lehrplan ersetzt.`, "Ersetzen")) { u.mods = upSeed(cls) || []; u.prog = {}; u.term = {}; upSave(cls); } }
+    });
+  });
+}
+function upMatOpen(cls, l, x) {
+  if (x.url) { window.open(x.url, "_blank", "noopener"); return; }
+  modal(`<h3>${UP_TYP.html} ${esc(x.t)}</h3><iframe sandbox="allow-scripts allow-forms allow-modals" class="upframe" title="${esc(x.t)}"></iframe><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (m, close) => {
+    m.classList.add("upwide"); m.querySelector("iframe").srcdoc = cls.unt.html[x.id] || "<p style='font-family:sans-serif'>Kein Inhalt gespeichert.</p>";
+    m.addEventListener("click", e => { if (e.target.closest("[data-x]")) close(); });
+  });
+}
+async function upClick(e) {
+  const el = e.target.closest("[data-u]"); if (!el) return;
+  const cls = cur(); if (!cls) return; const u = upData(cls), a = el.dataset.u;
+  if (el.tagName !== "INPUT") e.preventDefault();
+  const lid = el.dataset.l, mid = el.dataset.m;
+  if (a === "edit") { UPUI.edit = !UPUI.edit; render(); }
+  if (a === "setup") upSetup(cls);
+  if (a === "hide") { u.hide = el.checked; upSave(cls); }
+  if (a === "seed") { u.mods = upSeed(cls) || []; upSave(cls); toast(`${u.mods.length} Module aus dem Lehrplan übernommen`); }
+  if (a === "mod") { if (e.target.closest("[data-u]") !== el) return; UPUI.mod[cls.id] = mid; render(); }
+  if (a === "modnew") upForm("Modul anlegen", [{ k: "t", l: "Titel", ph: "z. B. Bruchrechnung", req: 1 }, { k: "n", l: "Gleich Stunden anlegen (Anzahl, optional)", type: "number" }], "Anlegen", v => {
+    const m = { id: rid(), t: v.t, les: [] }; for (let i = 1; i <= Math.min(+v.n || 0, 60); i++) m.les.push({ id: rid(), t: `Stunde ${i}`, d: 1, mat: [] });
+    u.mods.push(m); UPUI.mod[cls.id] = m.id; UPUI.edit = true; upSave(cls); });
+  if (a === "modren") { const m = u.mods.find(x => x.id === mid); upForm("Modul umbenennen", [{ k: "t", l: "Titel", v: m.t, req: 1 }], "Speichern", v => { m.t = v.t; upSave(cls); }); }
+  if (a === "moddel") { const m = u.mods.find(x => x.id === mid); if (await confirmDlg(`„${m.t}“ mit ${m.les.length} Stunden und allen Materialien wird gelöscht.`)) { m.les.forEach(l => l.mat.forEach(x => delete u.html[x.id])); u.mods = u.mods.filter(x => x !== m); upSave(cls); } }
+  if (a === "modup" || a === "moddown") { const i = u.mods.findIndex(x => x.id === mid), j = i + (a === "modup" ? -1 : 1); if (j >= 0 && j < u.mods.length) { [u.mods[i], u.mods[j]] = [u.mods[j], u.mods[i]]; upSave(cls); } }
+  if (a === "lesnew") { const m = u.mods.find(x => x.id === mid); upForm("Stunde anlegen", [{ k: "t", l: "Thema der Stunde", req: 1 }, { k: "d", l: "Dauer in Unterrichtsstunden", type: "number", v: 1, min: 1 }, { k: "n", l: "Notiz (optional)" }], "Anlegen", v => { m.les.push({ id: rid(), t: v.t, d: Math.max(1, +v.d || 1), n: v.n, mat: [] }); upSave(cls); }); }
+  const { m: lm, l } = lid ? upFind(cls, lid) : {};
+  if (a === "lesedit") upForm("Stunde bearbeiten", [{ k: "t", l: "Thema der Stunde", v: l.t, req: 1 }, { k: "d", l: "Dauer in Unterrichtsstunden", type: "number", v: l.d, min: 1 }, { k: "n", l: "Notiz", v: l.n || "", ph: "z. B. nächstes Mal mehr Zeit für die Übung" }], "Speichern", v => { Object.assign(l, { t: v.t, d: Math.max(1, +v.d || 1), n: v.n }); upSave(cls); });
+  if (a === "lesdel" && await confirmDlg(`„${l.t}“ und ihre Materialien werden gelöscht.`)) { l.mat.forEach(x => delete u.html[x.id]); lm.les = lm.les.filter(x => x !== l); delete u.prog[l.id]; upSave(cls); }
+  if (a === "lesup" || a === "lesdown") { const i = lm.les.indexOf(l), j = i + (a === "lesup" ? -1 : 1); if (j >= 0 && j < lm.les.length) { [lm.les[i], lm.les[j]] = [lm.les[j], lm.les[i]]; upSave(cls); } }
+  if (a === "tick") {
+    const st = upSt(cls, l); cls.plan = cls.plan || {}; cls.plan.done = cls.plan.done || {};
+    if (st) { delete u.prog[l.id]; if (l.pid) delete cls.plan.done[l.pid]; } else { u.prog[l.id] = { s: "e", d: todayISO() }; if (l.pid) cls.plan.done[l.pid] = todayISO(); }
+    upSave(cls);
+  }
+  if (a === "skip") { if (u.prog[l.id]?.s === "u") delete u.prog[l.id]; else u.prog[l.id] = { s: "u", d: todayISO() }; if (l.pid && cls.plan?.done) delete cls.plan.done[l.pid]; upSave(cls); }
+  if (a === "matnew") upForm("Material hinzufügen", [
+    { k: "q", l: "Was möchtest du hinzufügen?", type: "sel", v: "link", o: [["link", "Link (OneDrive, YouTube, Webseite, PDF in der Cloud)"], ["html", "HTML-Code einfügen (interaktive Übung)"]] },
+    { k: "url", l: "Adresse (https://…)", ph: "https://", when: v => v.q === "link" },
+    { k: "html", l: "HTML-Code", type: "area", ph: "<!doctype html> …", when: v => v.q === "html" },
+    { k: "t", l: "Titel", ph: "z. B. AB Brüche kürzen", req: 1 }], "Hinzufügen", v => {
+    const x = { id: rid(), t: v.t };
+    if (v.q === "link") { if (!/^https:\/\//i.test(v.url)) return "Bitte eine vollständige Adresse mit https:// angeben."; x.url = v.url; x.typ = upTyp(v.url); }
+    else { if (!v.html) return "Kein HTML-Code eingefügt."; x.typ = "html"; u.html[x.id] = v.html; }
+    l.mat.push(x); upSave(cls); toast("Material hinzugefügt"); });
+  if (a === "matdel") { e.stopPropagation(); const x = l.mat.find(y => y.id === el.dataset.x); if (await confirmDlg(`„${x.t}“ wird aus der Stunde entfernt.`, "Entfernen")) { delete u.html[x.id]; l.mat = l.mat.filter(y => y !== x); upSave(cls); } return; }
+  if (a === "open" && !e.target.closest("[data-u='matdel']")) upMatOpen(cls, l, l.mat.find(y => y.id === el.dataset.x));
+  if (a === "ausfall") upForm("Stunde fiel aus", [{ k: "d", l: "Datum", type: "date", v: todayISO(), req: 1 }, { k: "n", l: "Ausgefallene Stunden", type: "number", v: upPlanStd(cls, todayISO()) || 1, min: 1 }, { k: "g", l: "Grund (optional)", ph: "z. B. Wandertag, Krankheit, Probealarm" }], "Eintragen", v => {
+    u.ausf.push({ id: rid(), d: v.d, n: Math.max(1, +v.n || 1), g: v.g }); upSave(cls); toast(Object.keys(u.wp).length ? "Ausfall eingetragen, das Soll ist neu berechnet" : "Ausfall eingetragen"); });
+}
+
 /* ---------- main interactions ---------- */
 document.addEventListener("click", e => {
+  const vs = e.target.closest("[data-view]");
+  if (vs) { const c = cur(); if (c) { VIEW[c.id] = vs.dataset.view; try { localStorage.setItem("ko_view", JSON.stringify(VIEW)); } catch (er) {} if (activeCell) closePad(); UPUI.edit = false; render(); } return; }
+  if (e.target.closest("[data-u]")) { upClick(e); return; }
   // Offenes Notenfenster: Tippen in die Tabelle außerhalb der aktuellen Spalte schließt es nur
   if (activeCell && !$("#pad").classList.contains("hidden") && e.target.closest("#main") && !e.target.closest("#pad")) {
     const cl = e.target.closest(".cell[data-c]");
