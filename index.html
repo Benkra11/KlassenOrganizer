@@ -3640,7 +3640,6 @@ seatsEl.className = "seats hidden"; seatsEl.id = "seats";
 seatsEl.innerHTML = `
   <div class="seats-head">
     <h2 id="seatTitle">Sitzplan</h2>
-    <button class="btn" data-s="shuffle">🎲 Zufällig</button>
     <button class="btn" data-s="settings" id="seatSetBtn" aria-label="Einstellungen">⋯</button>
     <button class="btn primary" data-s="close">Fertig</button>
   </div>
@@ -3653,6 +3652,7 @@ seatsEl.innerHTML = `
     <div class="seg snm" id="snm"><button data-s="nm-first">Vorname</button><button data-s="nm-full">Vor- und Nachname</button></div>
     <div class="seg snm" id="slow" title="Schüler mit wenigen Mitarbeits-Einträgen hervorheben"><button data-s="low-on">Wenig +/− markieren</button><button data-s="low-off">Aus</button></div>
     <div class="seg snm" id="srg" title="Abstand zwischen den Reihen"><button data-s="rg-0">Reihen eng</button><button data-s="rg-1">mit Abstand</button><button data-s="rg-2">großer Abstand</button></div>
+    <button class="btn" data-s="shuffle" title="Schüler zufällig auf die Plätze verteilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff" stroke="#22252a" stroke-width="1.6"/><circle cx="8" cy="8" r="1.7" fill="#000"/><circle cx="16" cy="8" r="1.7" fill="#000"/><circle cx="12" cy="12" r="1.7" fill="#000"/><circle cx="8" cy="16" r="1.7" fill="#000"/><circle cx="16" cy="16" r="1.7" fill="#000"/></svg>Zufällig</button>
     <button class="btn" data-s="flip" title="Ansicht drehen">⇅ Drehen</button>
     <button class="btn danger" data-s="clear">Leeren</button>
   </div>
