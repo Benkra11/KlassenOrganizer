@@ -3258,19 +3258,19 @@ function upStudentHtml(cls) {
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:18px 18px 48px}
 h1{font-size:22px;margin:0}.stand{color:var(--muted);font-size:13px;margin:2px 0 18px}
-.tl{position:relative;margin:22px 0 6px}.bar{position:relative;height:50px}
-.seg{position:absolute;top:0;height:50px;border:0;border-right:2px solid var(--bg);padding:0 0 0 8px;background:color-mix(in srgb,var(--mc) 22%,#fff);color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font:inherit}
+.tl{position:relative;margin:24px 0 6px}.bar{position:relative;height:62px}
+.seg{position:absolute;top:0;height:62px;border:0;border-right:2px solid var(--bg);padding:0 0 0 8px;background:color-mix(in srgb,var(--mc) 22%,#fff);color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font:inherit}
 .seg:first-child{border-radius:10px 0 0 10px}.seg:last-of-type{border-radius:0 10px 10px 0;border-right:0}
-.seg b{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}.seg small{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap}
+.seg b{font-size:15.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}.seg small{font-size:12px;font-weight:600;opacity:.85;white-space:nowrap}
 .seg i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--mc)}
 .seg.sel{background:var(--mc);color:#fff}.seg.sel b{font-weight:800}.seg.sel i{background:rgba(255,255,255,.55)}
 .arr{position:absolute;top:100%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--mc)}
 .now{position:absolute;bottom:100%;transform:translateX(-50%);color:#c0392b;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1}
 .now:after{content:"";border:5px solid transparent;border-bottom:0;border-top:6px solid #c0392b;margin-top:1px}
 .mo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}.mo span{position:absolute;border-left:1px solid var(--line);padding-left:3px}
-.mod{margin-top:22px;scroll-margin-top:12px}.mh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:2.5px solid var(--mc);padding-top:8px;margin-bottom:8px}
-.mh h2{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}.mh h2:before{content:"";width:11px;height:11px;border-radius:3px;background:var(--mc)}
-.mh span{color:var(--muted);font-size:13px;font-weight:600}
+.mod{margin-top:12px}.mh{width:100%;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--mc) 12%,#fff);border:1.5px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:7px solid var(--mc);border-radius:14px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;text-align:left}.mod.open .mh{border-radius:14px 14px 6px 6px}.mh .tx{flex:1;min-width:0}.mh .pr{height:6px;border-radius:3px;background:color-mix(in srgb,var(--mc) 20%,#fff);margin-top:8px;overflow:hidden}.mh .pr i{display:block;height:6px;background:var(--mc)}.mh .chev{font-size:22px;color:var(--mc);transition:transform .2s}.mod.open .chev{transform:rotate(90deg)}.body{display:none;padding:8px 0 4px 10px}.mod.open .body{display:block}
+.mh h2{font-size:21px;margin:0;line-height:1.25}
+.mh .meta{color:var(--muted);font-size:14px;font-weight:600;margin-top:3px}
 .les{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:5px}
 .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid #c9c6bd;display:grid;place-items:center;font-size:13px;color:#fff}
 .les.ok .ck{background:var(--ok);border-color:var(--ok)}.les.ok .t{color:var(--muted)}.les.cur{box-shadow:inset 3px 0 0 var(--mc);border-color:color-mix(in srgb,var(--mc) 45%,var(--line))}
@@ -3297,9 +3297,11 @@ function tl(){let h='<div class="bar">'+seg.map(s=>{const p=s.m.h?Math.round(s.m
  if(byDate){const mo=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],d=new Date(T0);d.setDate(1);d.setMonth(d.getMonth()+1);let t="";for(;d.getTime()<T1;d.setMonth(d.getMonth()+1))t+='<span style="left:'+pct(d.getTime())+'%">'+mo[d.getMonth()]+'</span>';h+='<div class="mo">'+t+'</div>'}
  $("#tl").innerHTML=h}
 function list(){let nx=null;for(const m of D.mods){const l=m.les.find(l=>!l.ok&&!l.skip);if(l){nx=l;break}}
- $("#list").innerHTML=D.mods.map((m,i)=>'<section class="mod" id="m'+i+'" style="--mc:'+m.col+'"><div class="mh"><h2>'+esc(m.t)+'</h2><span>'+(m.h?'ca. '+m.h+' Std.':'')+(m.end?' · bis '+fd(m.end):'')+'</span></div>'+
-  m.les.map((l,j)=>'<div class="les'+(l.ok?' ok':'')+(l===nx?' cur':'')+'"><span class="ck">'+(l.ok?'✓':l.skip?'–':'')+'</span><span class="t">'+(j+1)+'. '+esc(l.t)+(l===nx?'<span class="tag">als Nächstes</span>':'')+'</span><span class="sub">'+(l.d?l.d+' Std.':'')+(l.bis&&!l.ok?' · bis '+fd(l.bis):'')+'</span></div>').join("")+'</section>').join("")}
-$("#tl").addEventListener("click",e=>{const b=e.target.closest(".seg");if(!b)return;sel=+b.dataset.i;tl();document.getElementById("m"+sel).scrollIntoView({behavior:"smooth"})});
+ $("#list").innerHTML=D.mods.map((m,i)=>'<section class="mod'+(open.has(i)?' open':'')+'" id="m'+i+'" style="--mc:'+m.col+'"><button class="mh" data-m="'+i+'"><span class="tx"><h2>'+esc(m.t)+'</h2><div class="meta">'+m.les.filter(l=>l.ok).length+' von '+m.les.length+' Themen'+(m.h?' · ca. '+m.h+' Std.':'')+(m.end?' · bis '+fd(m.end):'')+'</div><div class="pr"><i style="width:'+(m.les.length?Math.round(m.les.filter(l=>l.ok).length/m.les.length*100):0)+'%"></i></div></span><span class="chev">›</span></button><div class="body">'+
+  m.les.map((l,j)=>'<div class="les'+(l.ok?' ok':'')+(l===nx?' cur':'')+'"><span class="ck">'+(l.ok?'✓':l.skip?'–':'')+'</span><span class="t">'+(j+1)+'. '+esc(l.t)+(l===nx?'<span class="tag">als Nächstes</span>':'')+'</span><span class="sub">'+(l.d?l.d+' Std.':'')+(l.bis&&!l.ok?' · bis '+fd(l.bis):'')+'</span></div>').join("")+'</div></section>').join("")}
+const open=new Set([cur]);
+$("#tl").addEventListener("click",e=>{const b=e.target.closest(".seg");if(!b)return;sel=+b.dataset.i;open.clear();open.add(sel);tl();list()});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".mh");if(!b)return;const i=+b.dataset.m;if(open.has(i))open.delete(i);else{open.add(i);sel=i;tl()}list()});
 tl();list();
 <\/script></body></html>`;
 }
