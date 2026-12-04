@@ -3176,6 +3176,9 @@ function upView(cls) {
     let n = f.replace(/\b(Arbeitsblatt|AB)\b/gi, " ").replace(/^[\s\-–.]*((\d+[a-z]?(\.\d+)*|[A-Z]\d+)[\s\-–.]+)*/, "").replace(/\s*[-–]\s*$/, "").replace(/\s+[-–]\s+[-–]\s+/g, " – ").replace(/\s{2,}/g, " ").trim();
     return n || String(lb).replace(/^(ab|arbeitsblatt)\s*:?\s*/i, "").trim() || "Arbeitsblatt"; };
   const upAbA = (url, lb, ic = UP_AB) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${ic}<span>${esc(upAbName(lb, url))}</span></a>`;
+  // HTML-Apps: kurze Beschriftung aus dem Katalog-Titel („Quiz interaktiv: X“ → „Quiz: X“)
+  const upHtmlName = lb => { const s = String(lb || "").replace(/\s*\((app|html)\)\s*/gi, " ").trim(), q = s.match(/^quiz(?:\s+interaktiv)?\s*:?\s*(.*)$/i); return q ? (q[1] ? "Quiz: " + q[1] : "Quiz") : s || "App"; };
+  const upHtmlA = (url, lb) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${UP_TYP.html}<span>${esc(upHtmlName(lb))}</span></a>`;
   // Dateiname → Nummer vorne (z. B. „07“, „07a“, „1.5_E05“) und Kernwörter ohne AB/Lösung/Folien – zum Zuordnen von Folien, AB und Lösung
   const upFn = u => { let f = String(u || ""); try { f = decodeURIComponent(f); } catch (er) {} return f.split(/[?#]/)[0].split("/").pop().replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " "); };
   const upKey = u => { const f = upFn(u), lead = (f.match(/^\s*(\d+[a-z]?(?:[. ]+[A-Z]?\d+)*)/) || [, ""])[1].replace(/\s+/g, "").toLowerCase();
@@ -3209,7 +3212,7 @@ function upView(cls) {
     const setsHtml = sets.map(s => `<div class="upcell">${s.fol.map(f => icA(f, UP_PPT)).join("")}</div><div class="upcell">${s.ab.map(f => upAbA(f.url, f.lb)).join("")}</div><div class="upcell">${s.sol.map(f => icA(f, UP_SOL)).join("")}</div>`).join("");
     const mk = f => upAbName(f.lb, f.url).toLowerCase().replace(/lösung|loesung/g, "").replace(/[^a-zäöüß0-9]+/g, ""), isS = f => sol0(f.lb + " " + upFn(f.url)) ? 1 : 0;
     cells.mehr = A.filter(f => f.k === "mehr").map((f, j) => ({ f, j, k: mk(f), s: isS(f) })).map((o, _, all) => ({ ...o, g: all.find(z => z.k === o.k).j })).sort((x, y) => x.g - y.g || x.s - y.s || x.j - y.j)
-      .map(({ f, s }) => s ? icA(f, UP_SOL) : f.typ === "ab" ? upAbA(f.url, f.lb) : icA(f, UP_TYP[f.typ] || UP_TYP.link)).concat(cells.mehr);
+      .map(({ f, s }) => s ? icA(f, UP_SOL) : f.typ === "ab" ? upAbA(f.url, f.lb) : f.typ === "html" ? upHtmlA(f.url, f.lb) : icA(f, UP_TYP[f.typ] || UP_TYP.link)).concat(cells.mehr);
     const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l));
     const dirHtml = d ? `<a class="upic upicf" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">${UP_DIR}</a>` : "";
     h += `<div class="uptr${st ? " done" : ""}${isNext ? " next" : ""}">
