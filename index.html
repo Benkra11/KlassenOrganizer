@@ -484,15 +484,21 @@ th.c-col{position:relative}
 .upmct small{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .upmct small.late{color:var(--no)}
 .upmain{min-width:0}
-@media (min-width:900px){
-.uplay{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
-.uplay .upmbar{flex-direction:column;overflow:visible;gap:3px;padding:0;margin:0;position:sticky;top:8px}
-.uplay .upmchip,.uplay .upmchip.sel{white-space:normal;width:100%;border:0;border-left:4px solid var(--mc,var(--accent));border-radius:0;background:transparent;padding:8px 10px;font-size:14.5px;font-weight:600;color:var(--muted);text-align:left;justify-content:flex-start}
-.uplay .upmchip.sel{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line),1px 0 0 var(--line)}
-.uplay .upmchip .upring,.uplay .upmchip .upamp{display:none}
-.uplay .upmchip.upmadd{border-left-style:dashed;padding-left:10px}
-.uplay .upmct small{font-weight:600}
-}
+.uptl{margin:2px 0 12px}
+.uptlbar{position:relative;height:46px}
+.uptls{position:absolute;top:0;height:46px;padding:0 0 0 7px;border:0;border-right:2px solid var(--paper);background:color-mix(in srgb,var(--mc) 22%,var(--paper));color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;min-width:0}
+.uptls:first-child{border-radius:9px 0 0 9px} .uptls:last-of-type{border-radius:0 9px 9px 0;border-right:0}
+.uptlp{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--mc)}
+.uptls.sel{background:var(--mc);color:#fff;z-index:1;box-shadow:0 0 0 2px var(--ink)}
+.uptls.sel .uptlp{background:rgba(255,255,255,.55)}
+.uptln{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.uptld{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden}
+.uptld.late{color:var(--no);opacity:1} .uptls.sel .uptld.late{color:#fff;text-decoration:underline}
+.uptlnow{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--no);border-radius:2px;z-index:2;pointer-events:none}
+.uptlmo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}
+.uptlmo span,.uptlmo b{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.uptlmo span{border-left:1px solid var(--line);padding-left:3px;transform:none}
+.uptlmo b{color:var(--no);font-weight:700;top:0;background:var(--bg);padding:0 3px}
 .upmchip .upring{width:22px;height:22px;-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px)}
 .upring{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(var(--mc) var(--p),color-mix(in srgb,var(--mc) 20%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px)}
 .upamp{width:7px;height:7px;border-radius:50%;background:#c58a00} .upamp.rot{background:var(--no)}
@@ -505,6 +511,8 @@ th.c-col{position:relative}
 .upcell{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .upcell.upmehr{justify-content:flex-start}
 .upic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--mc) 22%,var(--line));font-size:15px;text-decoration:none;color:var(--ink);padding:0}
 .upic:active{transform:scale(.94)} .upicf{background:var(--bg)}
+.upsets .upcell:nth-child(3n+2){justify-content:flex-start}
+.uptbl .upic{background:none;border:0;width:30px;height:30px;font-size:19px} .uptbl .upic .upppt{width:22px;height:22px} .uptbl .upic.upab{width:auto;height:auto;padding:3px 4px;gap:6px;color:var(--accent);font-size:17px} .uptbl .upab span{font-size:12.5px;font-weight:600;color:var(--ink)} .uptbl .upic.upab:active span{text-decoration:underline}
 .upppt{width:19px;height:19px;display:inline-block;vertical-align:-4px;flex:none}
 .upic.upab{width:auto;height:auto;min-height:28px;max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 5px;font-size:15px;text-align:left}
 .upsets{grid-column:3/6;display:grid;grid-template-columns:subgrid;row-gap:4px;align-items:center}
@@ -3120,13 +3128,23 @@ function upView(cls) {
   const chInfo = m => { const c = chOf(m); return c ? `ca. ${c.h} Std. · bis ${fmtDate(c.endAuto)}` : ""; };
   let sel = UPUI.mod[cls.id]; if (!a.ms.some(x => x.m.id === sel)) sel = UPUI.mod[cls.id] = (a.aktuell || a.ms[0]).m.id;
   if ((u.gen || []).length) h += `<div class="upgen"><span>Allgemein</span>${u.gen.map(x => `<button class="upchip" data-u="opengen" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span></button>`).join("")}</div>`;
-  // Oberthemen: im Querformat als Seitenleiste links, schmal als Leiste mit Chips
-  h += `<div class="uplay"><div class="upmbar">`;
-  a.ms.forEach((x, i) => {
-    const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0;
-    h += `<button class="upmchip${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="upring"></i><span class="upmct">${esc(x.m.t)}${(() => { const c = chOf(x.m); return c && c.endAuto ? `<small class="${!x.fertig && c.endAuto < today ? "late" : ""}">bis ca. ${fmtDate(c.endAuto)}</small>` : ""; })()}</span>${x.ampel === "rot" || x.ampel === "gelb" ? `<i class="upamp ${x.ampel}"></i>` : ""}</button>`;
-  });
-  if (ed) h += `<button class="upmchip upmadd" data-u="modnew">＋ Modul</button>`;
+  // Oberthemen als Zeitstrahl über das Schuljahr: Abschnitte nach Datum (Stoffplan), sonst nach Stunden; rote Marke = heute
+  const DAY = 864e5, tms = s => new Date(s + "T12:00").getTime();
+  const seg = a.ms.map((x, i) => ({ x, i, c: chOf(x.m) }));
+  const byDate = pm && pm.start && pm.end && seg.every(s => s.c && s.c.endAuto);
+  let T0 = 0, T1 = 1;
+  if (byDate) { T0 = tms(pm.start); T1 = Math.max(tms(pm.end), ...seg.map(s => tms(s.c.endAuto))); let prev = T0; seg.forEach(s => { s.a = prev; s.b = Math.max(prev + DAY, tms(s.c.endAuto)); prev = s.b; }); }
+  else { const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)); let cum = 0; T1 = W.reduce((p, q) => p + q, 0) || 1; seg.forEach((s, k) => { s.a = cum; cum += W[k]; s.b = cum; }); }
+  const pct = t => Math.max(0, Math.min(100, (t - T0) / (T1 - T0) * 100));
+  h += `<div class="uplay"><div class="uptl">`;
+  h += `<div class="uptlbar">${seg.map(({ x, i, c, a: s0, b: s1 }) => {
+    const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && c && c.endAuto < today;
+    return `<button class="uptls${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="left:${pct(s0)}%;width:${pct(s1) - pct(s0)}%;--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="uptlp"></i><span class="uptln">${esc(x.m.t)}</span><small class="uptld${late ? " late" : ""}">${c && c.endAuto ? "bis " + fmtDate(c.endAuto).replace(/\.\d{2}$/, ".") : `${x.ist}/${x.tot || x.m.les.length}`}</small></button>`; }).join("")}
+    ${byDate && tms(today) >= T0 && tms(today) <= T1 ? `<i class="uptlnow" style="left:${pct(tms(today))}%" title="heute"></i>` : ""}</div>`;
+  if (byDate) { const mo = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], d = new Date(T0); d.setDate(1); d.setMonth(d.getMonth() + 1); let ticks = "";
+    for (; d.getTime() < T1; d.setMonth(d.getMonth() + 1)) ticks += `<span style="left:${pct(d.getTime())}%">${mo[d.getMonth()]}</span>`;
+    h += `<div class="uptlmo">${ticks}${tms(today) >= T0 && tms(today) <= T1 ? `<b style="left:${pct(tms(today))}%">heute</b>` : ""}</div>`; }
+  if (ed) h += `<button class="btn" data-u="modnew" style="margin-top:6px">＋ Modul</button>`;
   h += `</div><div class="upmain">`;
   const mi = a.ms.findIndex(x => x.m.id === sel), m = a.ms[mi].m, hide = u.hide && !ed, mcol = UP_MC[mi % UP_MC.length];
   h += `<div class="uplh" style="--mc:${mcol}"><h3><i class="updot"></i>${esc(m.t)}${chInfo(m) ? ` <span class="upsm" style="font-weight:600">${chInfo(m)}</span>` : ""}</h3><div class="row" style="gap:10px;align-items:center">${ed ? `<span class="uptools"><button data-u="modup" data-m="${m.id}" ${mi ? "" : "disabled"} aria-label="nach vorne">↑</button><button data-u="moddown" data-m="${m.id}" ${mi < a.ms.length - 1 ? "" : "disabled"} aria-label="nach hinten">↓</button><button data-u="modren" data-m="${m.id}">✎ Umbenennen</button><button data-u="moddel" data-m="${m.id}" style="color:var(--no)">🗑</button></span>` : ""}${u.od && upModDir(cls, m) ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, upModDir(cls, m)))}" target="_blank" rel="noopener">📂 Ordner öffnen</a>` : ""}<label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div>${(() => {
@@ -3176,7 +3194,7 @@ function upView(cls) {
     const setsHtml = sets.map(s => `<div class="upcell">${s.fol.map(f => icA(f, UP_PPT)).join("")}</div><div class="upcell">${s.ab.map(f => upAbA(f.url, f.lb)).join("")}</div><div class="upcell">${s.sol.map(f => icA(f, `<span class="upsol">📄</span>`)).join("")}</div>`).join("");
     const mk = f => upAbName(f.lb, f.url).toLowerCase().replace(/lösung|loesung/g, "").replace(/[^a-zäöüß0-9]+/g, ""), isS = f => sol0(f.lb + " " + upFn(f.url)) ? 1 : 0;
     cells.mehr = A.filter(f => f.k === "mehr").map((f, j) => ({ f, j, k: mk(f), s: isS(f) })).map((o, _, all) => ({ ...o, g: all.find(z => z.k === o.k).j })).sort((x, y) => x.g - y.g || x.s - y.s || x.j - y.j)
-      .map(({ f, s }) => f.typ === "ab" ? upAbA(f.url, f.lb, s ? `<span class="upsol">📄</span>` : "📄") : icA(f, UP_TYP[f.typ] || "🔗")).concat(cells.mehr);
+      .map(({ f, s }) => s ? icA(f, `<span class="upsol">📄</span>`) : f.typ === "ab" ? upAbA(f.url, f.lb) : icA(f, UP_TYP[f.typ] || "🔗")).concat(cells.mehr);
     const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l));
     if (d) cells.mehr.push(`<a class="upic upicf" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂</a>`);
     h += `<div class="uptr${st ? " done" : ""}${isNext ? " next" : ""}">
