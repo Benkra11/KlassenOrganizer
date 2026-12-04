@@ -447,7 +447,7 @@ th.c-col{position:relative}
 .vsw{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:11px;border:1px solid var(--line);margin-right:auto}
 .vsw button{padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);background:transparent}
 .vsw button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.unt{padding:4px 2px 40px;max-width:1100px}
+.unt{padding:4px 16px 40px 18px;max-width:1120px}
 .upiconbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:0} .upiconbtn svg{width:18px;height:18px} .upiconbtn:active{transform:scale(.94)}
 .uphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .upmeta{font-size:13px;color:var(--muted)} .upmeta a{color:var(--accent)}
@@ -489,9 +489,12 @@ th.c-col{position:relative}
 .uptls{position:absolute;top:0;height:46px;padding:0 0 0 7px;border:0;border-right:2px solid var(--paper);background:color-mix(in srgb,var(--mc) 22%,var(--paper));color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;min-width:0}
 .uptls:first-child{border-radius:9px 0 0 9px} .uptls:last-of-type{border-radius:0 9px 9px 0;border-right:0}
 .uptlp{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--mc)}
-.uptls.sel{background:var(--mc);color:#fff;z-index:1;box-shadow:0 0 0 2px var(--ink)}
+.uptls.sel{background:var(--mc);color:#fff;z-index:1}
+.uptls.sel .uptln{font-weight:800}
+.uptlarr{position:absolute;top:100%;width:0;height:0;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:9px solid var(--mc);z-index:3;pointer-events:none}
+.uplh{border-top:2.5px solid var(--mc);padding-top:8px}
 .uptls.sel .uptlp{background:rgba(255,255,255,.55)}
-.uptln{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.uptln{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
 .uptld{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden}
 .uptld.late{color:var(--no);opacity:1} .uptls.sel .uptld.late{color:#fff;text-decoration:underline}
 .uptlnow{position:absolute;top:0;bottom:0;width:0;margin-left:-.5px;border-left:1.5px dashed color-mix(in srgb,var(--no) 55%,transparent);z-index:2;pointer-events:none}
@@ -3146,6 +3149,7 @@ function upView(cls) {
   h += `<div class="uptlbar">${seg.map(({ x, i, c, a: s0, b: s1 }) => {
     const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && c && c.endAuto < today;
     return `<button class="uptls${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="left:${pct(s0)}%;width:${pct(s1) - pct(s0)}%;--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="uptlp"></i><span class="uptln">${esc(x.m.t)}</span><small class="uptld${late ? " late" : ""}">${c && c.endAuto ? "bis " + fmtDate(c.endAuto).replace(/\.\d{2}$/, ".") : `${x.ist}/${x.tot || x.m.les.length}`}</small></button>`; }).join("")}
+    ${(() => { const s = seg.find(z => z.x.m.id === sel); return s ? `<i class="uptlarr" style="left:${(pct(s.a) + pct(s.b)) / 2}%;--mc:${UP_MC[s.i % UP_MC.length]}"></i>` : ""; })()}
     ${byDate && tms(today) >= T0 && tms(today) <= T1 ? `<i class="uptlnow" style="left:${pct(tms(today))}%" title="heute"></i>` : ""}</div>`;
   if (byDate) { const mo = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], d = new Date(T0); d.setDate(1); d.setMonth(d.getMonth() + 1); let ticks = "";
     for (; d.getTime() < T1; d.setMonth(d.getMonth() + 1)) ticks += `<span style="left:${pct(d.getTime())}%">${mo[d.getMonth()]}</span>`;
@@ -3153,7 +3157,7 @@ function upView(cls) {
   if (ed) h += `<button class="btn" data-u="modnew" style="margin-top:6px">＋ Modul</button>`;
   h += `</div><div class="upmain">`;
   const mi = a.ms.findIndex(x => x.m.id === sel), m = a.ms[mi].m, hide = u.hide && !ed, mcol = UP_MC[mi % UP_MC.length];
-  h += `<div class="uplh" style="--mc:${mcol}"><h3><i class="updot"></i>${esc(m.t)}${chInfo(m) ? ` <span class="upsm" style="font-weight:600">${chInfo(m)}</span>` : ""}</h3><div class="row" style="gap:10px;align-items:center">${ed ? `<span class="uptools"><button data-u="modup" data-m="${m.id}" ${mi ? "" : "disabled"} aria-label="nach vorne">↑</button><button data-u="moddown" data-m="${m.id}" ${mi < a.ms.length - 1 ? "" : "disabled"} aria-label="nach hinten">↓</button><button data-u="modren" data-m="${m.id}">✎ Umbenennen</button><button data-u="moddel" data-m="${m.id}" style="color:var(--no)">🗑</button></span>` : ""}${u.od && upModDir(cls, m) ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, upModDir(cls, m)))}" target="_blank" rel="noopener">📂 Ordner öffnen</a>` : ""}<label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div>${(() => {
+  h += `<div class="uplh" style="--mc:${mcol}"><h3><i class="updot"></i>${esc(m.t)}${chInfo(m) ? ` <span class="upsm" style="font-weight:600">${chInfo(m)}</span>` : ""}</h3><div class="row" style="gap:10px;align-items:center">${ed ? `<span class="uptools"><button data-u="modup" data-m="${m.id}" ${mi ? "" : "disabled"} aria-label="nach vorne">↑</button><button data-u="moddown" data-m="${m.id}" ${mi < a.ms.length - 1 ? "" : "disabled"} aria-label="nach hinten">↓</button><button data-u="modren" data-m="${m.id}">✎ Umbenennen</button><button data-u="moddel" data-m="${m.id}" style="color:var(--no)">🗑</button></span>` : ""}${u.od && upModDir(cls, m) ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, upModDir(cls, m)))}" target="_blank" rel="noopener">${UP_DIR} Ordner öffnen</a>` : ""}<label class="check" style="margin:0"><input type="checkbox" data-u="hide" ${u.hide ? "checked" : ""}> Unterrichtetes ausblenden</label>${ed ? `<button class="btn" data-u="lesnew" data-m="${m.id}">＋ Stunde</button>` : ""}</div></div>${(() => {
     const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], L = cls.it && k && UP_CAT.IT.u[k];
     if (!L) return "";
     if (!u.od) return `<p class="hint" style="margin:0 0 8px">Für dieses Modul liegen ${L.length} Einheiten im OneDrive-Ordner „IT“. <a href="#" data-u="setup">Ordner verknüpfen</a>, dann erscheinen hier die Links.</p>`;
