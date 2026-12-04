@@ -494,23 +494,24 @@ th.c-col{position:relative}
 .uptln{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
 .uptld{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden}
 .uptld.late{color:var(--no);opacity:1} .uptls.sel .uptld.late{color:#fff;text-decoration:underline}
-.uptlnow{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--no);border-radius:2px;z-index:2;pointer-events:none}
+.uptlnow{position:absolute;top:0;bottom:0;width:0;margin-left:-.5px;border-left:1.5px dashed color-mix(in srgb,var(--no) 55%,transparent);z-index:2;pointer-events:none}
 .uptlmo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}
 .uptlmo span,.uptlmo b{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .uptlmo span{border-left:1px solid var(--line);padding-left:3px;transform:none}
-.uptlmo b{color:var(--no);font-weight:700;top:0;background:var(--bg);padding:0 3px}
+.uptlmo b{color:color-mix(in srgb,var(--no) 70%,var(--muted));font-weight:600;font-size:10.5px;top:0;background:var(--bg);padding:0 3px}
 .upmchip .upring{width:22px;height:22px;-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px)}
 .upring{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(var(--mc) var(--p),color-mix(in srgb,var(--mc) 20%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px)}
 .upamp{width:7px;height:7px;border-radius:50%;background:#c58a00} .upamp.rot{background:var(--no)}
-.uptbl{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.uptbl{background:none;border:0;border-radius:0;overflow:visible}
 .upth,.uptr{display:grid;grid-template-columns:32px minmax(0,1fr) 62px minmax(76px,170px) 62px minmax(104px,180px);gap:4px 6px;align-items:center;padding:5px 10px}
-.upth{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:color-mix(in srgb,var(--mc) 8%,var(--paper));border-bottom:1px solid var(--line)} .upth span:nth-child(n+3){text-align:center}
-.uptr{border-bottom:1px solid var(--line)} .uptr:last-child{border-bottom:0}
-.uptr.next{background:color-mix(in srgb,var(--mc) 10%,var(--paper));box-shadow:inset 3px 0 0 var(--mc)}
+.upth{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:none;border:0;border-left:1px solid transparent;border-right:1px solid transparent} .upth span:nth-child(n+3){text-align:center}
+.uptr{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;background:var(--paper);margin-bottom:5px} .uptr:last-child{border-bottom:0}
+.uptr.next{background:color-mix(in srgb,var(--mc) 9%,var(--paper));border-color:color-mix(in srgb,var(--mc) 45%,var(--line));box-shadow:inset 3px 0 0 var(--mc)}
 .uptr.done .uplt b{color:var(--muted)} .uptr.done .upcell{opacity:.55}
 .upcell{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .upcell.upmehr{justify-content:flex-start}
 .upic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--mc) 22%,var(--line));font-size:15px;text-decoration:none;color:var(--ink);padding:0}
 .upic:active{transform:scale(.94)} .upicf{background:var(--bg)}
+.upsv{width:20px;height:20px;display:inline-block;vertical-align:-4px;flex:none} .uptbl .upsv{width:22px;height:22px}
 .upsets .upcell:nth-child(3n+2){justify-content:flex-start}
 .uptbl .upic{background:none;border:0;width:30px;height:30px;font-size:19px} .uptbl .upic .upppt{width:22px;height:22px} .uptbl .upic.upab{width:auto;height:auto;padding:3px 4px;gap:6px;color:var(--accent);font-size:17px} .uptbl .upab span{font-size:12.5px;font-weight:600;color:var(--ink)} .uptbl .upic.upab:active span{text-decoration:underline}
 .upppt{width:19px;height:19px;display:inline-block;vertical-align:-4px;flex:none}
@@ -3051,8 +3052,13 @@ const upRueckTxt = r => r > 0 ? `${upStd(r)} hinter Plan` : r < 0 ? `${upStd(-r)
 const upBar = (ist, tot, soll, col) => `<div class="upbar"><i style="width:${tot ? Math.min(100, ist / tot * 100) : 0}%;${col ? `background:${col}` : ""}"></i>${soll != null && tot ? `<s style="left:calc(${Math.min(100, soll / tot * 100)}% - 1px)"></s>` : ""}</div>`;
 const UP_MC = ["#3b7fc4", "#7b4fd6", "#1d8f6a", "#d4692a", "#c43f7f", "#2a8fae", "#a07a12", "#b23b32"];
 const UP_AMP = { gruen: "var(--ok)", gelb: "#c58a00", rot: "var(--no)", grau: "var(--muted)" };
-const UP_PPT = '<svg class="upppt" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="19" height="13" rx="2" fill="#fff" stroke="#c9532c" stroke-width="1.6"/><rect x="2.5" y="3" width="19" height="3.2" rx="1.5" fill="#e0703f"/><rect x="6" y="10" width="2.4" height="3.6" rx=".5" fill="#e0703f"/><rect x="10.3" y="8.2" width="2.4" height="5.4" rx=".5" fill="#f0a072"/><rect x="14.6" y="9.4" width="2.4" height="4.2" rx=".5" fill="#c9532c"/><path d="M12 16v3.2M8.5 21l3.5-1.8 3.5 1.8" stroke="#8a8f98" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
-const UP_TYP = { ab: "📄", video: "🎬", praesentation: UP_PPT, html: "🧩", bild: "🖼️", link: "🔗" };
+// Material-Symbole (Linien-Stil, Farbe je Art)
+const upSv = (c, d) => `<svg class="upsv" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const UP_PPT = upSv("#D85A30", '<path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-10"/><path d="M12 16v4"/><path d="M9 20h6"/><path d="M8 12l3-3l2 2l3-3"/>');
+const UP_AB = upSv("#185FA5", '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1"/><path d="M9 13h6"/><path d="M9 17h6"/>');
+const UP_SOL = upSv("#3B6D11", '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 15l2 2l4-4"/>');
+const UP_DIR = upSv("#BA7517", '<path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2"/>');
+const UP_TYP = { ab: UP_AB, video: upSv("#993556", '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M10 9l5 3l-5 3z"/>'), praesentation: UP_PPT, html: upSv("#534AB7", '<path d="M7 8l-4 4l4 4"/><path d="M17 8l4 4l-4 4"/><path d="M14 4l-4 16"/>'), bild: upSv("#0F6E56", '<path d="M15 8h.01"/><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5c.93-.9 2.07-.9 3 0l5 5"/><path d="M14 14l1-1c.93-.9 2.07-.9 3 0l3 3"/>'), link: upSv("#5F5E5A", '<path d="M9 15l6-6"/><path d="M11 6l.46-.54a5 5 0 0 1 7.07 7.07l-.53.47"/><path d="M13 18l-.4.53a5.07 5.07 0 0 1-7.13 0a4.97 4.97 0 0 1 0-7.07l.53-.46"/>') };
 function upTyp(u) { u = (u || "").toLowerCase(); if (/\.html?(\?|$)/.test(u)) return "html"; if (/youtu\.?be|vimeo|\.(mp4|webm|mov)(\?|$)/.test(u)) return "video"; if (/\.(pptx?|odp|key)(\?|$)/.test(u)) return "praesentation"; if (/\.(png|jpe?g|gif|webp|svg)(\?|$)/.test(u)) return "bild"; if (/\.(pdf|docx?|odt)(\?|$)/.test(u)) return "ab"; return "link"; }
 
 
@@ -3127,7 +3133,7 @@ function upView(cls) {
   const chOf = m => { const l = m.les.find(l => l.pid && pIt[l.pid]); return l ? pIt[l.pid].c : null; };
   const chInfo = m => { const c = chOf(m); return c ? `ca. ${c.h} Std. · bis ${fmtDate(c.endAuto)}` : ""; };
   let sel = UPUI.mod[cls.id]; if (!a.ms.some(x => x.m.id === sel)) sel = UPUI.mod[cls.id] = (a.aktuell || a.ms[0]).m.id;
-  if ((u.gen || []).length) h += `<div class="upgen"><span>Allgemein</span>${u.gen.map(x => `<button class="upchip" data-u="opengen" data-x="${x.id}">${UP_TYP[x.typ] || "🔗"} <span>${esc(x.t)}</span></button>`).join("")}</div>`;
+  if ((u.gen || []).length) h += `<div class="upgen"><span>Allgemein</span>${u.gen.map(x => `<button class="upchip" data-u="opengen" data-x="${x.id}">${UP_TYP[x.typ] || UP_TYP.link} <span>${esc(x.t)}</span></button>`).join("")}</div>`;
   // Oberthemen als Zeitstrahl über das Schuljahr: Abschnitte nach Datum (Stoffplan), sonst nach Stunden; rote Marke = heute
   const DAY = 864e5, tms = s => new Date(s + "T12:00").getTime();
   const seg = a.ms.map((x, i) => ({ x, i, c: chOf(x.m) }));
@@ -3154,13 +3160,13 @@ function upView(cls) {
     return "";
   })()}<div class="uptbl" style="--mc:${mcol}"><div class="upth"><span></span><span>Thema</span><span>Folien</span><span>AB</span><span>Lösung</span><span>Mehr</span></div>`;
   // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit grünem „L“
-  const upIcon = (col, typ) => col === "sol" ? `<span class="upsol">📄</span>` : col === "fol" ? UP_PPT : col === "ab" ? "📄" : (UP_TYP[typ] || "🔗");
+  const upIcon = (col, typ) => col === "sol" ? UP_SOL : col === "fol" ? UP_PPT : col === "ab" ? UP_AB : (UP_TYP[typ] || UP_TYP.link);
   const upCol = (lb, typ) => { const s = String(lb).toLowerCase(); if (/lösung/.test(s)) return /quiz|stegreif|merk/.test(s) ? "mehr" : "sol"; if (/^(einführung|folien)(\b|:|$)/.test(s) && typ !== "html") return "fol"; if (/^(ab|arbeitsblatt)(\b|:|$)/.test(s)) return "ab"; return "mehr"; };
   // AB-Beschriftung aus dem Dateinamen: ohne führende Nummern, ohne „AB“/„Arbeitsblatt“
   const upAbName = (lb, path) => { let f = String(path || ""); try { f = decodeURIComponent(f); } catch (er) {} f = f.split(/[?#]/)[0].split("/").pop().replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " ");
     let n = f.replace(/\b(Arbeitsblatt|AB)\b/gi, " ").replace(/^[\s\-–.]*((\d+[a-z]?(\.\d+)*|[A-Z]\d+)[\s\-–.]+)*/, "").replace(/\s*[-–]\s*$/, "").replace(/\s+[-–]\s+[-–]\s+/g, " – ").replace(/\s{2,}/g, " ").trim();
     return n || String(lb).replace(/^(ab|arbeitsblatt)\s*:?\s*/i, "").trim() || "Arbeitsblatt"; };
-  const upAbA = (url, lb, ic = "📄") => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${ic}<span>${esc(upAbName(lb, url))}</span></a>`;
+  const upAbA = (url, lb, ic = UP_AB) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${ic}<span>${esc(upAbName(lb, url))}</span></a>`;
   // Dateiname → Nummer vorne (z. B. „07“, „07a“, „1.5_E05“) und Kernwörter ohne AB/Lösung/Folien – zum Zuordnen von Folien, AB und Lösung
   const upFn = u => { let f = String(u || ""); try { f = decodeURIComponent(f); } catch (er) {} return f.split(/[?#]/)[0].split("/").pop().replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " "); };
   const upKey = u => { const f = upFn(u), lead = (f.match(/^\s*(\d+[a-z]?(?:[. ]+[A-Z]?\d+)*)/) || [, ""])[1].replace(/\s+/g, "").toLowerCase();
@@ -3180,7 +3186,7 @@ function upView(cls) {
     const cells = { mehr: [] }, sol0 = s => /lösung|loesung/i.test(s), F = [];
     const it = u.od && upItUnit(cls, m, l);
     if (it) it.items.filter(([, rel]) => upShowFile(rel)).forEach(([lb, rel]) => { const url = upOdUrl(u.od, rel); F.push({ lb, url, typ: upTyp(url) }); });
-    l.mat.forEach(x => { if (x.cat && !upShowFile(x.url)) return; if (x.cat) F.push({ lb: x.t, url: x.url, typ: x.typ }); else cells.mehr.push(`<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || "🔗"}</button>`); });
+    l.mat.forEach(x => { if (x.cat && !upShowFile(x.url)) return; if (x.cat) F.push({ lb: x.t, url: x.url, typ: x.typ }); else cells.mehr.push(`<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || UP_TYP.link}</button>`); });
     // Sätze bilden: je AB eine Zeile, Folien und Lösungen der passenden Zeile zuordnen
     const sets = [], A = F.map(f => ({ ...f, k: upKind(f.lb, f.url, f.typ), key: upKey(f.url) }));
     A.filter(f => f.k === "ab").forEach(f => sets.push({ key: f.key, fol: [], ab: [f], sol: [] }));
@@ -3191,17 +3197,17 @@ function upView(cls) {
       if (!best) { best = sets.find(s => !s.ab.length && !s[f.k].length) || null; if (!best) { best = { key: f.key, fol: [], ab: [], sol: [] }; sets.push(best); } }
       best[f.k].push(f); });
     const icA = (f, ic) => `<a class="upic" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.lb)}">${ic}</a>`;
-    const setsHtml = sets.map(s => `<div class="upcell">${s.fol.map(f => icA(f, UP_PPT)).join("")}</div><div class="upcell">${s.ab.map(f => upAbA(f.url, f.lb)).join("")}</div><div class="upcell">${s.sol.map(f => icA(f, `<span class="upsol">📄</span>`)).join("")}</div>`).join("");
+    const setsHtml = sets.map(s => `<div class="upcell">${s.fol.map(f => icA(f, UP_PPT)).join("")}</div><div class="upcell">${s.ab.map(f => upAbA(f.url, f.lb)).join("")}</div><div class="upcell">${s.sol.map(f => icA(f, UP_SOL)).join("")}</div>`).join("");
     const mk = f => upAbName(f.lb, f.url).toLowerCase().replace(/lösung|loesung/g, "").replace(/[^a-zäöüß0-9]+/g, ""), isS = f => sol0(f.lb + " " + upFn(f.url)) ? 1 : 0;
     cells.mehr = A.filter(f => f.k === "mehr").map((f, j) => ({ f, j, k: mk(f), s: isS(f) })).map((o, _, all) => ({ ...o, g: all.find(z => z.k === o.k).j })).sort((x, y) => x.g - y.g || x.s - y.s || x.j - y.j)
-      .map(({ f, s }) => s ? icA(f, `<span class="upsol">📄</span>`) : f.typ === "ab" ? upAbA(f.url, f.lb) : icA(f, UP_TYP[f.typ] || "🔗")).concat(cells.mehr);
+      .map(({ f, s }) => s ? icA(f, UP_SOL) : f.typ === "ab" ? upAbA(f.url, f.lb) : icA(f, UP_TYP[f.typ] || UP_TYP.link)).concat(cells.mehr);
     const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l));
-    if (d) cells.mehr.push(`<a class="upic upicf" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂</a>`);
+    if (d) cells.mehr.push(`<a class="upic upicf" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">${UP_DIR}</a>`);
     h += `<div class="uptr${st ? " done" : ""}${isNext ? " next" : ""}">
       <button class="upck${st === "e" ? " on" : ""}${st === "u" ? " skip" : ""}" data-u="tick" data-l="${l.id}" aria-label="als unterrichtet abhaken">${st === "u" ? "–" : st ? "✓" : ""}</button>
       <div class="uplt"><b>${i + 1}. ${esc((upItUnit(cls, m, l) || {}).name || l.t)}</b><span>${sub.join(" · ")}</span></div>
       <div class="upsets">${setsHtml}</div><div class="upcell upmehr">${cells.mehr.join("")}</div>
-      ${ed ? `<div class="uptools wide">${l.mat.filter(x => !x.cat).map(x => `<button data-u="matdel" data-l="${l.id}" data-x="${x.id}" title="Material entfernen">${UP_TYP[x.typ] || "🔗"} ${esc(x.t)} ✕</button>`).join("")}<button data-u="matnew" data-l="${l.id}">＋ Material</button><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
+      ${ed ? `<div class="uptools wide">${l.mat.filter(x => !x.cat).map(x => `<button data-u="matdel" data-l="${l.id}" data-x="${x.id}" title="Material entfernen">${UP_TYP[x.typ] || UP_TYP.link} ${esc(x.t)} ✕</button>`).join("")}<button data-u="matnew" data-l="${l.id}">＋ Material</button><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
   });
   if (!m.les.length) h += `<div class="upempty"><p>Noch keine Stunden in diesem Modul.</p><button class="btn primary" data-u="lesnew" data-m="${m.id}">＋ Stunde anlegen</button></div>`;
   else if (!shown) h += `<div class="upempty"><p>Alle Stunden dieses Moduls sind unterrichtet.</p></div>`;
