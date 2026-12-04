@@ -1527,7 +1527,7 @@ function classDialog(cls) {
     ${isNew ? `<div class="field hidden" id="csxf"><label>Geschlecht der Sportgruppe <span style="color:var(--no)">*</span></label><div class="seg" id="csx"><button data-v="m">männlich</button><button data-v="w">weiblich</button></div>
       <p class="hint" style="margin:6px 0 0">Nötig für die Notentabellen (Leichtathletik, Fitnesstest).</p></div>` : ""}
     ${isNew ? `<div class="field hidden" id="cwpff"><label>Wahlpflichtfächergruppe <span style="color:var(--no)">*</span></label><div class="seg" id="cwpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}</div>
-      <p class="hint" style="margin:6px 0 0">Nötig für die IT-Module laut Lehrplan.</p></div>` : ""}
+      <p class="hint" style="margin:6px 0 0">Nötig für Lehrplan, Themen und Materialien.</p></div>` : ""}
     ${isNew ? `<div class="field"><label>Notenvollständigkeit · mindestens pro Halbjahr</label><div id="creq"></div></div>` : ""}
     ${isNew ? "" : `<div class="field"><label>Reihenfolge</label><div class="row"><button class="btn" data-x="left">◀ nach links</button><button class="btn" data-x="right">nach rechts ▶</button></div></div>`}
     <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Klasse löschen</button>`}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
@@ -1542,8 +1542,9 @@ function classDialog(cls) {
           : typ === "sport" ? (jg ? `Erkannt: <b>Sport</b>, Jahrgangsstufe <b>${jg}</b>.` : `Erkannt: <b>Sport</b> – <span style="color:var(--no)">der Name braucht noch die Jahrgangsstufe (5–11), z. B. „8b Sport“.</span>`)
           : typ === "it" ? "Erkannt: <b>IT</b>." : typ === "mathe" ? `Erkannt: <b>Mathe</b>${jg ? `, Jahrgangsstufe <b>${jg}</b>` : ""}.` : "Erkannt: allgemeines Fach.";
         $("#csxf", m)?.classList.toggle("hidden", typ !== "sport");
-        $("#cwpff", m)?.classList.toggle("hidden", typ !== "it");
-        if (isNew && typ === "it" && !wpfDraft) { const w = wpfFromName(inp.value); if (w) { wpfDraft = w; m.querySelectorAll("#cwpf [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === w)); } }
+        const needW = typ === "it" || (typ === "mathe" && jg >= 7);
+        $("#cwpff", m)?.classList.toggle("hidden", !needW);
+        if (isNew && needW && !wpfDraft) { const w = wpfFromName(inp.value); if (w) { wpfDraft = w; m.querySelectorAll("#cwpf [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === w)); } }
         const box = $("#creq", m); if (!box) return;
         const tmp = { name: inp.value, sport: typ === "sport", it: typ === "it", jgst: jg, req: reqDraft };
         box.innerHTML = tmp.sport ? `<p style="margin:0">Festgelegt für Sport: <b>1 FKO-Note</b> und <b>2 beliebige weitere Noten</b>.</p>`
@@ -1565,8 +1566,9 @@ function classDialog(cls) {
         const sp = typ === "sport", it = typ === "it";
         if (sp && !jg) { toast("Der Klassenname braucht die Jahrgangsstufe, z. B. „8b“."); inp.focus(); return; }
         if (isNew && sp && !sexDraft) { toast("Bitte männlich oder weiblich auswählen."); $("#csxf", m).classList.add("need"); return; }
-        if (isNew && it && !wpfDraft) { toast("Bitte die Wahlpflichtfächergruppe auswählen."); $("#cwpff", m).classList.add("need"); return; }
-        if (isNew) { const c = newClass(name); c.color = pickColor; c.sport = sp; c.it = it; c.jgst = sp ? jg : 0; c.sex = sp ? sexDraft : ""; if (it) c.wpf = wpfDraft; c.req = sp ? {} : { ...reqDraft }; autoColumns(c); S.classes[c.id] = c; S.order.push(c.id); S.active = c.id; lsSet("ko_active", c.id); store.save("c_" + c.id, "meta"); }
+        const needW = it || (typ === "mathe" && jg >= 7);
+        if (isNew && needW && !wpfDraft) { toast("Bitte die Wahlpflichtfächergruppe auswählen."); $("#cwpff", m).classList.add("need"); return; }
+        if (isNew) { const c = newClass(name); c.color = pickColor; c.sport = sp; c.it = it; c.jgst = sp ? jg : 0; c.sex = sp ? sexDraft : ""; if (needW) c.wpf = wpfDraft; c.req = sp ? {} : { ...reqDraft }; autoColumns(c); S.classes[c.id] = c; S.order.push(c.id); S.active = c.id; lsSet("ko_active", c.id); store.save("c_" + c.id, "meta"); }
         else { cls.name = name; cls.color = pickColor; cls.sport = sp; cls.it = it; if (sp) cls.jgst = jg; recomputeAllSport(cls); store.save("c_" + cls.id); }
         close(); render();
       };
@@ -3146,8 +3148,17 @@ function upAttach(cls) {
 }
 // Stand des Material-Katalogs: bei neuem Stand werden verknüpfte Klassen automatisch neu zugeordnet
 const UP_CAT_V = "2026-12-04b";
+// Neue Klassen übernehmen die OneDrive-Verknüpfung automatisch (aus einer anderen Klasse oder der zuletzt gespeicherten)
+function upOdInherit(cls) {
+  const u = upData(cls), ct = upCatOf(cls); if (u.od || !ct) return false;
+  let src = null;
+  for (const c2 of Object.values(S.classes)) { const u2 = c2 !== cls && c2.unt && c2.unt.od; if (u2 && u2.p) { src = { o: u2.o, root: u2.p.slice(0, u2.p.lastIndexOf("/")), raw: c2.unt.odRaw || "" }; break; } }
+  if (!src) src = lsGet("ko_odroot");
+  if (!src || !src.root) return false;
+  u.od = { o: src.o, p: src.root + "/" + ct.dir }; u.odRaw = src.raw || ""; return true;
+}
 function upView(cls) {
-  { const u0 = upData(cls); if (u0.od && upCatOf(cls)?.m && u0.catv !== UP_CAT_V) { upAttach(cls); u0.catv = UP_CAT_V; store.save("c_" + cls.id); } }
+  { const u0 = upData(cls); if (upOdInherit(cls)) { u0.catv = ""; store.save("c_" + cls.id); } if (u0.od && upCatOf(cls)?.m && u0.catv !== UP_CAT_V) { upAttach(cls); u0.catv = UP_CAT_V; store.save("c_" + cls.id); } }
   const u = upData(cls), a = upAnalyse(cls), ed = UPUI.edit;
   const wp = [1, 2, 3, 4, 5].filter(i => +u.wp[i]).map(i => `${UP_WT[i]} ${u.wp[i]}`).join(", ");
   let h = `<div class="unt"><div class="uphead"><div></div>
@@ -3367,7 +3378,7 @@ function upSetup(cls) {
       if (x === "odgo") {
         const raw = $("#upod", m).value, od = upOdParse(raw, upCatOf(cls).dir);
         if (!od) { toast("Link nicht erkannt – bitte einen Link aus deinem OneDrive (…sharepoint.com/…) einfügen"); return; }
-        const root = od.p.slice(0, od.p.lastIndexOf("/")); let n = 0, k = 0;
+        const root = od.p.slice(0, od.p.lastIndexOf("/")); let n = 0, k = 0; lsSet("ko_odroot", { o: od.o, root, raw: raw.trim() });
         Object.values(S.classes).forEach(c2 => { const ct = upCatOf(c2); if (!ct) return; const u2 = upData(c2); u2.od = { o: od.o, p: root + "/" + ct.dir }; u2.odRaw = raw.trim(); n += upAttach(c2); k++; store.save("c_" + c2.id); });
         close(); render(); toast(`OneDrive verknüpft${k > 1 ? ` (${k} Klassen)` : ""}${n ? ` · ${n} Materialien zugeordnet` : ""}`); return;
       }
@@ -3391,7 +3402,7 @@ async function upClick(e) {
   if (a === "edit") { UPUI.edit = !UPUI.edit; render(); }
   if (a === "setup") upSetup(cls);
   if (a === "hide") { u.hide = el.checked; upSave(cls); }
-  if (a === "seed") { u.mods = upSeed(cls) || []; const n = upAttach(cls); upSave(cls); toast(`${u.mods.length} Module aus dem Lehrplan übernommen${n ? ` · ${n} Materialien zugeordnet` : ""}`); }
+  if (a === "seed") { upOdInherit(cls); u.mods = upSeed(cls) || []; const n = upAttach(cls); upSave(cls); toast(`${u.mods.length} Module aus dem Lehrplan übernommen${n ? ` · ${n} Materialien zugeordnet` : ""}`); }
   if (a === "gen") { modal(`<h3>Sonstige Dateien</h3><div class="upgenlist">${(u.gen || []).map(x => `<a class="upgenit" href="${esc(x.url)}" target="_blank" rel="noopener">${UP_TYP[x.typ] || UP_TYP.link}<span>${esc(x.t)}</span></a>`).join("")}</div><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (mm, close) => mm.addEventListener("click", e => { if (e.target.closest("[data-x], .upgenit")) close(); })); return; }
   if (a === "opengen") { const x = (u.gen || []).find(y => y.id === el.dataset.x); if (x) window.open(x.url, "_blank", "noopener"); }
   if (a === "mod") { if (e.target.closest("[data-u]") !== el) return; UPUI.mod[cls.id] = mid; render(); }
