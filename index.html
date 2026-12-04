@@ -1526,6 +1526,8 @@ function classDialog(cls) {
     <p class="hint" id="cjw" style="margin:-6px 0 14px"></p>
     ${isNew ? `<div class="field hidden" id="csxf"><label>Geschlecht der Sportgruppe <span style="color:var(--no)">*</span></label><div class="seg" id="csx"><button data-v="m">männlich</button><button data-v="w">weiblich</button></div>
       <p class="hint" style="margin:6px 0 0">Nötig für die Notentabellen (Leichtathletik, Fitnesstest).</p></div>` : ""}
+    ${isNew ? `<div class="field hidden" id="cwpff"><label>Wahlpflichtfächergruppe <span style="color:var(--no)">*</span></label><div class="seg" id="cwpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="hint" style="margin:6px 0 0">Nötig für die IT-Module laut Lehrplan.</p></div>` : ""}
     ${isNew ? `<div class="field"><label>Notenvollständigkeit · mindestens pro Halbjahr</label><div id="creq"></div></div>` : ""}
     ${isNew ? "" : `<div class="field"><label>Reihenfolge</label><div class="row"><button class="btn" data-x="left">◀ nach links</button><button class="btn" data-x="right">nach rechts ▶</button></div></div>`}
     <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Klasse löschen</button>`}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
@@ -1540,14 +1542,17 @@ function classDialog(cls) {
           : typ === "sport" ? (jg ? `Erkannt: <b>Sport</b>, Jahrgangsstufe <b>${jg}</b>.` : `Erkannt: <b>Sport</b> – <span style="color:var(--no)">der Name braucht noch die Jahrgangsstufe (5–11), z. B. „8b Sport“.</span>`)
           : typ === "it" ? "Erkannt: <b>IT</b>." : typ === "mathe" ? `Erkannt: <b>Mathe</b>${jg ? `, Jahrgangsstufe <b>${jg}</b>` : ""}.` : "Erkannt: allgemeines Fach.";
         $("#csxf", m)?.classList.toggle("hidden", typ !== "sport");
+        $("#cwpff", m)?.classList.toggle("hidden", typ !== "it");
+        if (isNew && typ === "it" && !wpfDraft) { const w = wpfFromName(inp.value); if (w) { wpfDraft = w; m.querySelectorAll("#cwpf [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === w)); } }
         const box = $("#creq", m); if (!box) return;
         const tmp = { name: inp.value, sport: typ === "sport", it: typ === "it", jgst: jg, req: reqDraft };
         box.innerHTML = tmp.sport ? `<p style="margin:0">Festgelegt für Sport: <b>1 FKO-Note</b> und <b>2 beliebige weitere Noten</b>.</p>`
           : `<div style="display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center">${reqCats(tmp).map(c => `<span>${c.l}</span>${c.fix != null ? `<div class="stepper fixed" title="festgelegt"><button disabled>−</button><b>${c.fix}</b><button disabled>+</button></div>` : `<div class="stepper"><button data-creq="${c.k}" data-d="-1">−</button><b>${reqDraft[c.k] || 0}</b><button data-creq="${c.k}" data-d="1">+</button></div>`}`).join("")}</div>
              <p class="hint" style="margin:6px 0 0">0 = wird nicht geprüft. Später änderbar unter ⋯.</p>`;
       };
-      const reqDraft = {}; let sexDraft = "";
+      const reqDraft = {}; let sexDraft = "", wpfDraft = "";
       if (isNew) seg(m, "#csx", v => { sexDraft = v; $("#csxf", m).classList.remove("need"); });
+      if (isNew) seg(m, "#cwpf", v => { wpfDraft = v; $("#cwpff", m).classList.remove("need"); });
       m.addEventListener("click", e => {
         const b = e.target.closest("[data-creq]"); if (!b) return;
         const k = b.dataset.creq; reqDraft[k] = Math.max(0, Math.min(9, (reqDraft[k] || 0) + +b.dataset.d)); updJ();
@@ -1560,7 +1565,8 @@ function classDialog(cls) {
         const sp = typ === "sport", it = typ === "it";
         if (sp && !jg) { toast("Der Klassenname braucht die Jahrgangsstufe, z. B. „8b“."); inp.focus(); return; }
         if (isNew && sp && !sexDraft) { toast("Bitte männlich oder weiblich auswählen."); $("#csxf", m).classList.add("need"); return; }
-        if (isNew) { const c = newClass(name); c.color = pickColor; c.sport = sp; c.it = it; c.jgst = sp ? jg : 0; c.sex = sp ? sexDraft : ""; c.req = sp ? {} : { ...reqDraft }; autoColumns(c); S.classes[c.id] = c; S.order.push(c.id); S.active = c.id; lsSet("ko_active", c.id); store.save("c_" + c.id, "meta"); }
+        if (isNew && it && !wpfDraft) { toast("Bitte die Wahlpflichtfächergruppe auswählen."); $("#cwpff", m).classList.add("need"); return; }
+        if (isNew) { const c = newClass(name); c.color = pickColor; c.sport = sp; c.it = it; c.jgst = sp ? jg : 0; c.sex = sp ? sexDraft : ""; if (it) c.wpf = wpfDraft; c.req = sp ? {} : { ...reqDraft }; autoColumns(c); S.classes[c.id] = c; S.order.push(c.id); S.active = c.id; lsSet("ko_active", c.id); store.save("c_" + c.id, "meta"); }
         else { cls.name = name; cls.color = pickColor; cls.sport = sp; cls.it = it; if (sp) cls.jgst = jg; recomputeAllSport(cls); store.save("c_" + cls.id); }
         close(); render();
       };
