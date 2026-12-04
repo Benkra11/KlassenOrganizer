@@ -1165,7 +1165,7 @@ function planModelIT(cls) {
   const H = chs.reduce((a, c) => a + c.h, 0) || 1; let cum = 0;
   chs.forEach((c, ci) => { const a = s0 + (s1 - s0) * cum / H; cum += c.h; const b = s0 + (s1 - s0) * cum / H; c.endAuto = dISO(b);
     c.items.forEach((x, j) => { x.auto = dISO(a + (b - a) * (j + 1) / c.items.length); x.id = ci + "." + j; x.date = pl.dates?.[x.id] || x.auto; x.own = !!pl.dates?.[x.id]; x.done = pl.done?.[x.id] || ""; }); });
-  return { src: `IT-Module · Jgst. ${jg} · Wahlpflichtfächergruppe ${WPF_L[w]} – Inhalte laut LehrplanPLUS`, book: true, chs, start: pl.start || df.start, end: pl.end || df.end };
+  return { src: `IT-Module · Jgst. ${jg}${jg >= 7 ? ` · Wahlpflichtfächergruppe ${WPF_L[w]}` : ""} – Inhalte laut LehrplanPLUS`, book: true, chs, start: pl.start || df.start, end: pl.end || df.end };
 }
 function planStats(cls) {
   const m = planModel(cls); if (!m) return null; const today = todayISO();
@@ -1277,13 +1277,15 @@ function sportPlanHtml(cls) {
 }
 const WPF_L = { I: "I", II: "II", IIIa: "III a", IIIb: "III b (Kunst)" };
 const wpfFromName = name => { const m = String(name || "").match(/(?:^|[\s\-\/(])(III\s*[ab]|II|I)(?=$|[\s\-\/)])/i); if (!m) return ""; const v = m[1].replace(/\s/g, ""); return { iiia: "IIIa", iiib: "IIIb", ii: "II", i: "I" }[v.toLowerCase()] || ""; };
-const clsWpf = cls => cls.wpf || wpfFromName(cls.info?.zweig) || wpfFromName(cls.name);
+// Jgst. 5 und 6 haben keine Wahlpflichtfächergruppen – intern einheitlich wie Gruppe I behandelt
+const wpfNeeded = name => { const jg = jgstFromName(name); return !jg || jg >= 7; };
+const clsWpf = cls => !wpfNeeded(cls.name) ? "I" : (cls.wpf || wpfFromName(cls.info?.zweig) || wpfFromName(cls.name));
 function itModulesHtml(cls) {
   const jg = jgstFromName(cls.name), w = clsWpf(cls);
   if (!jg) return `<p class="hint">Keine Jahrgangsstufe im Klassennamen erkannt.</p>`;
   if (!w) return `<p class="hint">Wähle die Wahlpflichtfächergruppe, um die Module der ${jg}. Klasse zu sehen.</p>`;
   const ms = IT_MOD.filter(x => x[2][w]?.[0] === jg);
-  if (!ms.length) return `<p class="hint">In Jgst. ${jg} sind für Gruppe ${WPF_L[w]} keine Module vorgesehen.</p>`;
+  if (!ms.length) return `<p class="hint">In Jgst. ${jg}${jg >= 7 ? ` sind für Gruppe ${WPF_L[w]}` : " sind"} keine Module vorgesehen.</p>`;
   const li = x => `<button class="itmod" data-itmod="${x[0]}"><span class="nr">${x[0]}</span><span>${esc(x[1])}</span><span class="go">›</span></button>`;
   return `<div class="itgrp"><b>Module</b>${ms.map(li).join("")}</div>`;
 }
@@ -1542,7 +1544,7 @@ function classDialog(cls) {
           : typ === "sport" ? (jg ? `Erkannt: <b>Sport</b>, Jahrgangsstufe <b>${jg}</b>.` : `Erkannt: <b>Sport</b> – <span style="color:var(--no)">der Name braucht noch die Jahrgangsstufe (5–11), z. B. „8b Sport“.</span>`)
           : typ === "it" ? "Erkannt: <b>IT</b>." : typ === "mathe" ? `Erkannt: <b>Mathe</b>${jg ? `, Jahrgangsstufe <b>${jg}</b>` : ""}.` : "Erkannt: allgemeines Fach.";
         $("#csxf", m)?.classList.toggle("hidden", typ !== "sport");
-        const needW = typ === "it" || (typ === "mathe" && jg >= 7);
+        const needW = (typ === "it" || typ === "mathe") && jg >= 7;
         $("#cwpff", m)?.classList.toggle("hidden", !needW);
         if (isNew && needW && !wpfDraft) { const w = wpfFromName(inp.value); if (w) { wpfDraft = w; m.querySelectorAll("#cwpf [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === w)); } }
         const box = $("#creq", m); if (!box) return;
@@ -1566,7 +1568,7 @@ function classDialog(cls) {
         const sp = typ === "sport", it = typ === "it";
         if (sp && !jg) { toast("Der Klassenname braucht die Jahrgangsstufe, z. B. „8b“."); inp.focus(); return; }
         if (isNew && sp && !sexDraft) { toast("Bitte männlich oder weiblich auswählen."); $("#csxf", m).classList.add("need"); return; }
-        const needW = it || (typ === "mathe" && jg >= 7);
+        const needW = (it || typ === "mathe") && jg >= 7;
         if (isNew && needW && !wpfDraft) { toast("Bitte die Wahlpflichtfächergruppe auswählen."); $("#cwpff", m).classList.add("need"); return; }
         if (isNew) { const c = newClass(name); c.color = pickColor; c.sport = sp; c.it = it; c.jgst = sp ? jg : 0; c.sex = sp ? sexDraft : ""; if (needW) c.wpf = wpfDraft; c.req = sp ? {} : { ...reqDraft }; autoColumns(c); S.classes[c.id] = c; S.order.push(c.id); S.active = c.id; lsSet("ko_active", c.id); store.save("c_" + c.id, "meta"); }
         else { cls.name = name; cls.color = pickColor; cls.sport = sp; cls.it = it; if (sp) cls.jgst = jg; recomputeAllSport(cls); store.save("c_" + cls.id); }
@@ -1620,7 +1622,7 @@ function infoHtml(cls) {
     ${isSport(cls) ? `<div class="field"><label>Sport (Bewertungstabellen) · Jgst. ${cls.jgst}</label><div class="seg" id="msx"><button data-v="w" class="${cls.sex === "w" ? "on" : ""}">weiblich</button><button data-v="m" class="${cls.sex === "m" ? "on" : ""}">männlich</button></div></div>` : ""}
     ${isMathe(cls) ? `<div class="field"><label>Mathematik · Jgst. ${jgstFromName(cls.name) || "?"}${jgstFromName(cls.name) >= 7 ? " · Wahlpflichtfächergruppe" : ""}</label>${jgstFromName(cls.name) >= 7 ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>` : ""}
     ${cls.it ? (() => { const a = ANSCHLAEGE[jgstFromName(cls.name)]; return `<div class="field"><label>Anschlagszahlen Abschrift · Jgst. ${jgstFromName(cls.name) || "?"}</label>${a ? `<div class="anschbox"><div><small>1. Halbjahr</small><b>${a[0].toLocaleString("de-DE")}</b><small>Anschläge</small></div><div><small>2. Halbjahr</small><b>${a[1].toLocaleString("de-DE")}</b><small>Anschläge</small></div></div>` : `<p class="hint">Keine Jahrgangsstufe 5–10 im Klassennamen erkannt.</p>`}</div>`; })() : ""}
-    ${cls.it ? `<div class="field"><label>IT · Jgst. ${jgstFromName(cls.name) || "?"} · Wahlpflichtfächergruppe</label><div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div></div>` : ""}
+    ${cls.it ? `<div class="field"><label>IT · Jgst. ${jgstFromName(cls.name) || "?"}${wpfNeeded(cls.name) ? " · Wahlpflichtfächergruppe" : ""}</label>${wpfNeeded(cls.name) ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : `<p class="hint" style="margin:0">In Jgst. 5 und 6 gibt es noch keine Wahlpflichtfächergruppen.</p>`}</div>` : ""}
     ${isSport(cls) ? `<div class="field"><label>Bewertungstabellen</label><div class="tabthumbs" id="tabth"></div></div>` : ""}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
       ${INFO_FIELDS.map(([k, l, ph]) => `<div class="field"><label>${l}</label><input class="inp" data-info="${k}" value="${esc(cls.info[k] || "")}" placeholder="${esc(ph)}"></div>`).join("")}
