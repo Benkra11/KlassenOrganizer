@@ -484,7 +484,7 @@ th.c-col{position:relative}
 .upring{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(var(--mc) var(--p),color-mix(in srgb,var(--mc) 20%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px)}
 .upamp{width:7px;height:7px;border-radius:50%;background:#c58a00} .upamp.rot{background:var(--no)}
 .uptbl{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.upth,.uptr{display:grid;grid-template-columns:32px minmax(0,1fr) 62px 62px 62px 104px;gap:4px 6px;align-items:center;padding:5px 10px}
+.upth,.uptr{display:grid;grid-template-columns:32px minmax(0,1fr) 62px minmax(76px,170px) 62px 104px;gap:4px 6px;align-items:center;padding:5px 10px}
 .upth{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:color-mix(in srgb,var(--mc) 8%,var(--paper));border-bottom:1px solid var(--line)} .upth span:nth-child(n+3){text-align:center}
 .uptr{border-bottom:1px solid var(--line)} .uptr:last-child{border-bottom:0}
 .uptr.next{background:color-mix(in srgb,var(--mc) 10%,var(--paper));box-shadow:inset 3px 0 0 var(--mc)}
@@ -492,8 +492,10 @@ th.c-col{position:relative}
 .upcell{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .upcell.upmehr{justify-content:flex-start}
 .upic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--mc) 22%,var(--line));font-size:15px;text-decoration:none;color:var(--ink);padding:0}
 .upic:active{transform:scale(.94)} .upicf{background:var(--bg)}
+.upic.upab{width:auto;height:auto;min-height:28px;max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 5px;font-size:15px;text-align:left}
+.upab span{font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0;overflow-wrap:anywhere}
 .upsol{position:relative;display:inline-block;line-height:1} .upsol::after{content:"L";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);color:#1e8a3c;font-size:13px;font-weight:900;font-family:-apple-system,system-ui,sans-serif;line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
-@media (max-width:700px){.upth,.uptr{grid-template-columns:30px minmax(0,1fr) 62px 62px 62px} .upth span:last-child,.uptr .upmehr{grid-column:2/-1;justify-content:flex-start} .upth span:last-child{display:none}}
+@media (max-width:700px){.upth,.uptr{grid-template-columns:30px minmax(0,1fr) 62px minmax(76px,140px) 62px} .upth span:last-child,.uptr .upmehr{grid-column:2/-1;justify-content:flex-start} .upth span:last-child{display:none}}
 .upgen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px} .upgen>span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
 .upempty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);margin-top:6px} .upempty h3{color:var(--ink);margin:0 0 6px}
 .upwp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .upwp label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -3119,6 +3121,8 @@ function upView(cls) {
   // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit grünem „L“
   const upIcon = (col, typ) => col === "sol" ? `<span class="upsol">📄</span>` : col === "fol" ? "📊" : col === "ab" ? "📄" : (UP_TYP[typ] || "🔗");
   const upCol = (lb, typ) => { const s = String(lb).toLowerCase(); if (/lösung/.test(s)) return /quiz|stegreif|merk/.test(s) ? "mehr" : "sol"; if (/^(einführung|folien)(\b|:|$)/.test(s) && typ !== "html") return "fol"; if (/^(ab|arbeitsblatt)(\b|:|$)/.test(s)) return "ab"; return "mehr"; };
+  const upAbName = lb => String(lb).replace(/^(ab|arbeitsblatt)\s*:?\s*/i, "").trim() || "Arbeitsblatt";
+  const upAbA = (url, lb) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">📄<span>${esc(upAbName(lb))}</span></a>`;
   let shown = 0, versteckt = 0;
   m.les.forEach((l, i) => {
     const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
@@ -3127,8 +3131,8 @@ function upView(cls) {
     if (st === "e" && p?.d) sub.push(fmtDate(p.d)); if (st === "u") sub.push("übersprungen"); if (isNext) sub.push("nächste Stunde"); if (l.n) sub.push(esc(l.n));
     const cells = { fol: [], ab: [], sol: [], mehr: [] }, sol0 = s => /lösung/i.test(s);
     const it = u.od && upItUnit(cls, m, l);
-    if (it) it.items.filter(([, rel]) => upShowFile(rel)).forEach(([lb, rel]) => { const url = upOdUrl(u.od, rel), typ = upTyp(url), c = upCol(lb, typ); cells[c].push(`<a class="upic" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${c === "mehr" && sol0(lb) ? `<span class="upsol">${UP_TYP[typ] || "📄"}</span>` : upIcon(c, typ)}</a>`); });
-    l.mat.filter(x => !x.cat || upShowFile(x.url)).forEach(x => { const c = x.cat ? upCol(x.t, x.typ) : "mehr"; cells[c].push(x.cat ? `<a class="upic" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.t)}">${c === "mehr" && sol0(x.t) ? `<span class="upsol">${UP_TYP[x.typ] || "📄"}</span>` : upIcon(c, x.typ)}</a>` : `<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || "🔗"}</button>`); });
+    if (it) it.items.filter(([, rel]) => upShowFile(rel)).forEach(([lb, rel]) => { const url = upOdUrl(u.od, rel), typ = upTyp(url), c = upCol(lb, typ); cells[c].push(c === "ab" ? upAbA(url, lb) : `<a class="upic" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">${c === "mehr" && sol0(lb) ? `<span class="upsol">${UP_TYP[typ] || "📄"}</span>` : upIcon(c, typ)}</a>`); });
+    l.mat.filter(x => !x.cat || upShowFile(x.url)).forEach(x => { const c = x.cat ? upCol(x.t, x.typ) : "mehr"; cells[c].push(x.cat && c === "ab" ? upAbA(x.url, x.t) : x.cat ? `<a class="upic" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.t)}">${c === "mehr" && sol0(x.t) ? `<span class="upsol">${UP_TYP[x.typ] || "📄"}</span>` : upIcon(c, x.typ)}</a>` : `<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || "🔗"}</button>`); });
     const d = u.od && (cls.it ? (() => { const k = (m.t.match(/^(\d\.\d(?:\.\d)?)\s/) || [])[1], F = k && UP_CAT.IT.f[k], j = l.pid ? +l.pid.split(".")[1] : -1; return F && F[j] ? `${UP_CAT.IT.u[k][0][2][0][1].split("/")[0]}/${F[j]}` : null; })() : upLesDir(upCatOf(cls), l));
     if (d) cells.mehr.push(`<a class="upic upicf" href="${esc(upOdFolder(u.od, d))}" target="_blank" rel="noopener" title="Ordner in OneDrive öffnen">📂</a>`);
     h += `<div class="uptr${st ? " done" : ""}${isNext ? " next" : ""}">
