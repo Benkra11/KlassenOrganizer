@@ -3182,7 +3182,8 @@ function upView(cls) {
   const pm = !isSport(cls) && (cls.it || isMathe(cls)) ? planModel(cls) : null, pIt = {}, today = todayISO();
   if (pm) pm.chs.forEach(c => c.items.forEach(x => { pIt[x.id] = { x, c }; }));
   const chOf = m => { const l = m.les.find(l => l.pid && pIt[l.pid]); return l ? pIt[l.pid].c : null; };
-  const chInfo = m => { const c = chOf(m); return c ? `ca. ${c.h} Std. · bis ${fmtDate(c.endAuto)}` : ""; };
+  const segEnd = {}, lesEnd = {}; // bei eigener Reihenfolge: neu berechnete Enddaten je Oberthema bzw. Stunde
+  const chInfo = m => { const c = chOf(m), e = segEnd[m.id] || c?.endAuto; return c ? `ca. ${c.h} Std.${e ? " · bis " + fmtDate(e) : ""}` : (e ? "bis " + fmtDate(e) : ""); };
   let sel = UPUI.mod[cls.id]; if (!a.ms.some(x => x.m.id === sel)) sel = UPUI.mod[cls.id] = (a.aktuell || a.ms[0]).m.id;
   // Oberthemen als Zeitstrahl über das Schuljahr: Abschnitte nach Datum (Stoffplan), sonst nach Stunden; rote Marke = heute
   const DAY = 864e5, tms = s => new Date(s + "T12:00").getTime();
@@ -3193,7 +3194,8 @@ function upView(cls) {
   let T0 = 0, T1 = 1;
   if (hasPm && !asc) { // eigene Reihenfolge: Zeitraum nach Stunden auf das Schuljahr verteilen
     T0 = tms(pm.start); T1 = tms(pm.end); const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)), S = W.reduce((p, q) => p + q, 0) || 1; let cum = 0;
-    seg.forEach((s, k) => { s.a = T0 + (T1 - T0) * cum / S; cum += W[k]; s.b = T0 + (T1 - T0) * cum / S; s.end = dISO(s.b); }); }
+    seg.forEach((s, k) => { s.a = T0 + (T1 - T0) * cum / S; cum += W[k]; s.b = T0 + (T1 - T0) * cum / S; s.end = dISO(s.b); segEnd[s.x.m.id] = s.end;
+      const L = s.x.m.les, HL = L.reduce((p, l) => p + (l.d || 1), 0) || 1; let c2 = 0; L.forEach(l => { c2 += l.d || 1; lesEnd[l.id] = dISO(s.a + (s.b - s.a) * c2 / HL); }); }); }
   else if (byDate) { seg.forEach(s => { s.end = s.c.endAuto; }); T0 = tms(pm.start); T1 = Math.max(tms(pm.end), ...seg.map(s => tms(s.c.endAuto))); let prev = T0; seg.forEach(s => { s.a = prev; s.b = Math.max(prev + DAY, tms(s.c.endAuto)); prev = s.b; }); }
   else { const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)); let cum = 0; T1 = W.reduce((p, q) => p + q, 0) || 1; seg.forEach((s, k) => { s.a = cum; cum += W[k]; s.b = cum; }); }
   const pct = t => Math.max(0, Math.min(100, (t - T0) / (T1 - T0) * 100));
@@ -3239,8 +3241,8 @@ function upView(cls) {
   let shown = 0, versteckt = 0, anyMehr = false;
   m.les.forEach((l, i) => {
     const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
-    const isNext = a.next?.l.id === l.id, p = u.prog[l.id], sub = [upStd(l.d)], pd = l.pid && pIt[l.pid]?.x;
-    if (pd && pd.date && !st) sub.push(pd.date < today ? `<b style="color:var(--no)">bis ${fmtDate(pd.date)}</b>` : `bis ${fmtDate(pd.date)}`);
+    const isNext = a.next?.l.id === l.id, p = u.prog[l.id], sub = [upStd(l.d)], pd = l.pid && pIt[l.pid]?.x, bis = pd && pd.own ? pd.date : (lesEnd[l.id] || pd?.date);
+    if (bis && !st) sub.push(bis < today ? `<b style="color:var(--no)">bis ${fmtDate(bis)}</b>` : `bis ${fmtDate(bis)}`);
     if (st === "e" && p?.d) sub.push(fmtDate(p.d)); if (st === "u") sub.push("übersprungen"); if (l.n) sub.push(esc(l.n));
     const cells = { mehr: [] }, sol0 = s => /lösung|loesung/i.test(s), F = [];
     const it = u.od && upItUnit(cls, m, l);
@@ -3297,6 +3299,13 @@ function upStudentData(cls) {
   const mods = a.ms.map((x, i) => { const c = chOf(x.m); return {
     t: x.m.t, col: UP_MC[i % UP_MC.length], end: c && c.endAuto || null, h: x.tot, ist: x.ist,
     les: x.m.les.map(l => ({ t: (upItUnit(cls, x.m, l) || {}).name || l.t, d: l.d, bis: (l.pid && pIt[l.pid]?.x.date) || null, ok: upSt(cls, l) === "e", skip: upSt(cls, l) === "u" })) }; });
+  // eigene Reihenfolge der Oberthemen: Daten wie in der App nach Stunden neu verteilen
+  const asc = mods.every((m, k) => m.end && (!k || mods[k - 1].end <= m.end));
+  if (pm && pm.start && pm.end && !asc) {
+    const t = s => new Date(s + "T12:00").getTime(), T0 = t(pm.start), T1 = t(pm.end), W = mods.map(m => Math.max(1, m.h || m.les.length || 1)), S = W.reduce((p, q) => p + q, 0) || 1; let cum = 0;
+    mods.forEach((m, k) => { const a0 = T0 + (T1 - T0) * cum / S; cum += W[k]; const b0 = T0 + (T1 - T0) * cum / S; m.end = dISO(b0);
+      const HL = m.les.reduce((p, l) => p + (l.d || 1), 0) || 1; let c2 = 0; m.les.forEach(l => { c2 += l.d || 1; l.bis = dISO(a0 + (b0 - a0) * c2 / HL); }); });
+  }
   return { name: cls.name, start: pm?.start || null, end: pm?.end || null, stand: todayISO(), mods };
 }
 function upStudentHtml(cls) {
