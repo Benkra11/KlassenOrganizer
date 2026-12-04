@@ -3187,7 +3187,7 @@ function upView(cls) {
     const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
     const isNext = a.next?.l.id === l.id, p = u.prog[l.id], sub = [upStd(l.d)], pd = l.pid && pIt[l.pid]?.x;
     if (pd && pd.date && !st) sub.push(pd.date < today ? `<b style="color:var(--no)">bis ${fmtDate(pd.date)}</b>` : `bis ${fmtDate(pd.date)}`);
-    if (st === "e" && p?.d) sub.push(fmtDate(p.d)); if (st === "u") sub.push("übersprungen"); if (isNext) sub.push("nächste Stunde"); if (l.n) sub.push(esc(l.n));
+    if (st === "e" && p?.d) sub.push(fmtDate(p.d)); if (st === "u") sub.push("übersprungen"); if (l.n) sub.push(esc(l.n));
     const cells = { mehr: [] }, sol0 = s => /lösung|loesung/i.test(s), F = [];
     const it = u.od && upItUnit(cls, m, l);
     if (it) it.items.filter(([, rel]) => upShowFile(rel)).forEach(([lb, rel]) => { const url = upOdUrl(u.od, rel); F.push({ lb, url, typ: upTyp(url) }); });
