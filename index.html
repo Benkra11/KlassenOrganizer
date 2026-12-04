@@ -3121,8 +3121,11 @@ function upView(cls) {
   // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit grünem „L“
   const upIcon = (col, typ) => col === "sol" ? `<span class="upsol">📄</span>` : col === "fol" ? "📊" : col === "ab" ? "📄" : (UP_TYP[typ] || "🔗");
   const upCol = (lb, typ) => { const s = String(lb).toLowerCase(); if (/lösung/.test(s)) return /quiz|stegreif|merk/.test(s) ? "mehr" : "sol"; if (/^(einführung|folien)(\b|:|$)/.test(s) && typ !== "html") return "fol"; if (/^(ab|arbeitsblatt)(\b|:|$)/.test(s)) return "ab"; return "mehr"; };
-  const upAbName = lb => String(lb).replace(/^(ab|arbeitsblatt)\s*:?\s*/i, "").trim() || "Arbeitsblatt";
-  const upAbA = (url, lb) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">📄<span>${esc(upAbName(lb))}</span></a>`;
+  // AB-Beschriftung aus dem Dateinamen: ohne führende Nummern, ohne „AB“/„Arbeitsblatt“
+  const upAbName = (lb, path) => { let f = String(path || ""); try { f = decodeURIComponent(f); } catch (er) {} f = f.split(/[?#]/)[0].split("/").pop().replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " ");
+    let n = f.replace(/\b(Arbeitsblatt|AB)\b/gi, " ").replace(/^[\s\-–.]*((\d+(\.\d+)*|[A-Z]\d+)[\s\-–.]+)*/, "").replace(/\s*[-–]\s*$/, "").replace(/\s+[-–]\s+[-–]\s+/g, " – ").replace(/\s{2,}/g, " ").trim();
+    return n || String(lb).replace(/^(ab|arbeitsblatt)\s*:?\s*/i, "").trim() || "Arbeitsblatt"; };
+  const upAbA = (url, lb) => `<a class="upic upab" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(lb)}">📄<span>${esc(upAbName(lb, url))}</span></a>`;
   let shown = 0, versteckt = 0;
   m.les.forEach((l, i) => {
     const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
@@ -3354,7 +3357,7 @@ function classCSV(cls) {
 }
 async function moreDialog() {
   const cls = cur();
-  modal(`<h3>${esc(cls.name)} · Infos und Einstellungen</h3>
+  modal(`<h3 style="display:flex;align-items:center;gap:8px">${esc(cls.name)} · Infos und Einstellungen<button class="upiconbtn" data-x="close" title="Schließen" aria-label="Schließen" style="margin-left:auto;font-size:17px">✕</button></h3>
     ${infoHtml(cls)}
     <h4 class="infoh">Daten und Sicherung</h4>
     <p class="hint">Die Daten liegen nur in der App, mit der du diese Datei geöffnet hast. Speichere regelmäßig eine Sicherung in „Dateien“ oder iCloud.<br><b>Letzte Sicherung:</b> ${lsGet("ko_lastBackup") ? new Date(lsGet("ko_lastBackup")).toLocaleString("de-DE", {dateStyle: "medium", timeStyle: "short"}) : "noch keine"}</p>
@@ -3367,13 +3370,13 @@ async function moreDialog() {
       <p class="hint" style="margin:6px 0 0">${isSport(cls) ? "" : "0 = wird nicht geprüft. "}Geprüft wird mit „✓ Vollständigkeit prüfen“ unten links in der Tabelle.</p></div>
     <div class="field"><label>Schüler</label><div class="row"><button class="btn primary" data-x="names">Namensliste einfügen</button><button class="btn" data-x="sort">Liste alphabetisch sortieren</button><button class="btn" data-x="pdf">📄 Notenliste als PDF</button></div></div>
     <div class="field"><label>Aktuelle Klasse</label><div class="row"><button class="btn" data-x="csv">Als Tabelle kopieren (Excel)</button></div></div>
-    <div class="field"><label>Sicherung</label><div class="row"><button class="btn primary" data-x="file">Sicherung als Datei speichern</button><button class="btn" data-x="backup">Sicherung kopieren</button><button class="btn" data-x="import">Sicherung importieren…</button></div>
+    <div class="field"><label>Sicherung</label><div class="row"><button class="btn" data-x="backup">Sicherung kopieren</button><button class="btn" data-x="import">Sicherung importieren…</button></div>
       <button class="btn danger" data-x="wipe" style="margin-top:8px">Alle Daten auf diesem Gerät löschen…</button>
     <label class="check"><input type="checkbox" id="bph"> Fotos in die Sicherung aufnehmen (größer)</label>
     <label class="check"><input type="checkbox" id="benc" ${canEncrypt() ? "checked" : "disabled"}> Mit Passwort verschlüsseln${canEncrypt() ? "" : " (in dieser App nicht verfügbar)"}</label>
     <div id="bpw" class="row" style="gap:8px;margin-top:4px"><input class="inp" type="password" id="bpw1" placeholder="Passwort" autocomplete="new-password" style="flex:1;min-width:140px"><input class="inp" type="password" id="bpw2" placeholder="Passwort wiederholen" autocomplete="new-password" style="flex:1;min-width:140px"></div>
     <p class="hint" id="bpwh" style="margin:6px 0 0">Ohne dieses Passwort lässt sich die Sicherung nicht mehr öffnen – gut merken!</p></div>
-    <div class="actions"><button class="btn primary" data-x="close">Schließen</button></div>`,
+    <div class="actions"><button class="btn primary" data-x="file">💾 Sicherung speichern</button></div>`,
     (m, close) => {
       infoMount(m, cls);
       $("#hjd", m).addEventListener("change", e => { S.hjDate = e.target.value || ""; store.save("meta"); render(); toast(S.hjDate ? "Halbjahreszeugnis am " + fmtDate(S.hjDate) : "Halbjahresgrenze: 15. Februar"); });
