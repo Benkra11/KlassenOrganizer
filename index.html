@@ -536,6 +536,11 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .modal.upwide{width:min(1000px,96vw);max-width:none} .upframe{width:100%;height:min(70vh,640px);border:1px solid var(--line);border-radius:10px;background:#fff}
 @media (max-width:700px){.uples{grid-template-columns:auto minmax(0,1fr)} .upchips{grid-column:1/-1;justify-content:flex-start} .upwp{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .infosec{border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:0 0 14px;background:var(--bg)} .infosec h4,.infoh{margin:0 0 10px;font-size:15px}
+.ievl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.ievr{display:grid;grid-template-columns:92px 22px minmax(0,1fr) auto;align-items:center;gap:6px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;color:var(--ink);cursor:pointer}
+.ievr.past{opacity:.6} .ievd{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap} .ievt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ievz{font-size:12.5px;color:var(--muted)}
+.ievpast summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 8px}
+.infocomp{padding:10px 12px 2px} .infocomp .field{margin-bottom:8px} .infocomp .field label{font-size:11px;margin-bottom:3px} .infocomp .inp{padding:7px 10px;font-size:14px} .infocomp .iphotos{gap:6px} .infocomp .iphoto{width:58px;height:58px} .infocomp .iphoto.add{width:auto;padding:0 12px;font-size:13px} .infocomp .seg button{padding:6px 10px;font-size:14px}
 .planbtn{position:relative} .planbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--no);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .plnbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden} .plnbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .plnd{width:auto!important;min-height:34px!important;padding:4px 8px!important;font-size:14px!important}
@@ -1594,21 +1599,30 @@ function infoHtml(cls) {
   const seated = new Set(Object.values(cls.seating.seats)).size;
   const nextEv = (cls.events || []).filter(e => e.date >= todayISO()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
   const stat = (v, l) => `<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center"><b style="display:block;font-size:20px">${v}</b><span style="font-size:12px;color:var(--muted)">${l}</span></div>`;
-  return `<div class="infosec"><h4>Klasse ${esc(cls.name)}</h4>
+  // Kalendereinträge dieser Klasse: kommende zuerst, vergangene eingeklappt
+  const evs = (cls.events || []).slice().sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))), td = todayISO();
+  const evRow = e => { const [y, mo, d] = e.date.split("-").map(Number), wd = WDS[(new Date(y, mo - 1, d).getDay() + 6) % 7];
+    return `<button class="ievr${e.date < td ? " past" : ""}" data-iev="${e.id}"><span class="ievd">${wd} ${fmtDate(e.date).slice(0, 6)}${e.end && e.end !== e.date ? "–" + fmtDate(e.end).slice(0, 6) : ""}</span><span class="ievi">${EV_TYPES[e.type]?.i || "•"}</span><span class="ievt">${esc(e.title || EV_TYPES[e.type]?.l || "Termin")}</span>${e.time ? `<span class="ievz">${esc(e.time)}</span>` : ""}</button>`; };
+  const fut = evs.filter(e => (e.end || e.date) >= td), past = evs.filter(e => (e.end || e.date) < td);
+  const calSec = `<div class="infosec"><h4 style="display:flex;align-items:center;gap:8px">📅 Termine<span class="hint" style="margin:0;font-weight:500">${fut.length ? fut.length + " anstehend" : "keine anstehenden"}</span><button class="btn" data-iev="new" style="margin-left:auto;padding:4px 10px;font-size:13px">＋ Termin</button></h4>
+    <div class="ievl">${fut.map(evRow).join("") || `<p class="hint" style="margin:0 0 8px">Für diese Klasse sind keine kommenden Termine eingetragen.</p>`}</div>
+    ${past.length ? `<details class="ievpast"><summary>${past.length} vergangene${past.length === 1 ? "r Termin" : " Termine"}</summary><div class="ievl">${past.reverse().map(evRow).join("")}</div></details>` : ""}</div>`;
+  return calSec + `<div class="infosec infocomp"><h4>Klasse ${esc(cls.name)}</h4>
     ${isSport(cls) ? `<div class="field"><label>Sport (Bewertungstabellen) · Jgst. ${cls.jgst}</label><div class="seg" id="msx"><button data-v="w" class="${cls.sex === "w" ? "on" : ""}">weiblich</button><button data-v="m" class="${cls.sex === "m" ? "on" : ""}">männlich</button></div></div>` : ""}
     ${isMathe(cls) ? `<div class="field"><label>Mathematik · Jgst. ${jgstFromName(cls.name) || "?"}${jgstFromName(cls.name) >= 7 ? " · Wahlpflichtfächergruppe" : ""}</label>${jgstFromName(cls.name) >= 7 ? `<div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>` : ""}
     ${cls.it ? (() => { const a = ANSCHLAEGE[jgstFromName(cls.name)]; return `<div class="field"><label>Anschlagszahlen Abschrift · Jgst. ${jgstFromName(cls.name) || "?"}</label>${a ? `<div class="anschbox"><div><small>1. Halbjahr</small><b>${a[0].toLocaleString("de-DE")}</b><small>Anschläge</small></div><div><small>2. Halbjahr</small><b>${a[1].toLocaleString("de-DE")}</b><small>Anschläge</small></div></div>` : `<p class="hint">Keine Jahrgangsstufe 5–10 im Klassennamen erkannt.</p>`}</div>`; })() : ""}
     ${cls.it ? `<div class="field"><label>IT · Jgst. ${jgstFromName(cls.name) || "?"} · Wahlpflichtfächergruppe</label><div class="seg" id="wpf">${Object.entries(WPF_L).map(([k, l]) => `<button data-v="${k}" class="${clsWpf(cls) === k ? "on" : ""}">${l}</button>`).join("")}</div></div>` : ""}
     ${isSport(cls) ? `<div class="field"><label>Bewertungstabellen</label><div class="tabthumbs" id="tabth"></div></div>` : ""}
-    ${nextEv ? `<p class="hint" style="margin:-4px 0 14px">📅 Nächster Termin: <b>${esc(nextEv.title || EV_TYPES[nextEv.type]?.l)}</b> am ${fmtDate(nextEv.date)}${nextEv.time ? ", " + esc(nextEv.time) : ""}</p>` : ""}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
       ${INFO_FIELDS.map(([k, l, ph]) => `<div class="field"><label>${l}</label><input class="inp" data-info="${k}" value="${esc(cls.info[k] || "")}" placeholder="${esc(ph)}"></div>`).join("")}
     </div>
-    <div class="field"><label>Notizen zur Klasse</label><textarea class="inp" data-info="notizen" style="min-height:130px" placeholder="Besonderheiten, Absprachen, Termine …">${esc(cls.info.notizen || "")}</textarea></div>
+    <div class="field"><label>Notizen zur Klasse</label><textarea class="inp" data-info="notizen" style="min-height:64px" placeholder="Besonderheiten, Absprachen, Termine …">${esc(cls.info.notizen || "")}</textarea></div>
     <div class="field"><label>Fotos</label><div class="iphotos" id="iph"></div></div>
 </div>`;
 }
 function infoMount(m, cls) {
+      m.addEventListener("click", e => { const b = e.target.closest("[data-iev]"); if (!b) return; const id = b.dataset.iev, ev = (cls.events || []).find(x => x.id === id);
+        m.querySelector('[data-x="close"]')?.click(); setTimeout(() => eventDialog(id === "new" ? null : ev, cls.id, todayISO()), 60); });
       if ($("#wpf", m)) seg(m, "#wpf", v => { cls.wpf = v; store.save("c_" + cls.id); render(); });
       if ($("#msx", m)) seg(m, "#msx", v => { cls.sex = v; drawTabs(); recomputeAllSport(cls); store.save("c_" + cls.id); render(); toast("Sportnoten nach Tabelle " + (v === "w" ? "Mädchen" : "Jungen") + " berechnet"); });
       const drawTabs = () => { const t = $("#tabth", m); if (t) t.innerHTML = TAB_LIST.filter(x => !cls.sex || x.sex === cls.sex).map(x => `<button class="tabthumb" data-showtab="${x.k}"><img src="${TAB_IMGS[x.k]}" alt=""><span>${x.l}</span></button>`).join(""); };
