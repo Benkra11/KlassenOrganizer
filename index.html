@@ -448,6 +448,8 @@ th.c-col{position:relative}
 .vsw button{padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);background:transparent}
 .vsw button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .unt{padding:4px 16px 40px 18px;max-width:1120px}
+.upgenbtn{display:inline-flex;align-items:center;gap:6px;height:34px} .upgenbtn .upsv{width:18px;height:18px}
+.upgenlist{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px} .upgenit{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600} .upgenit:active{transform:scale(.99)}
 .upiconbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:0} .upiconbtn svg{width:18px;height:18px} .upiconbtn:active{transform:scale(.94)}
 .uphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .upmeta{font-size:13px;color:var(--muted)} .upmeta a{color:var(--accent)}
@@ -3124,6 +3126,7 @@ function upView(cls) {
   let h = `<div class="unt"><div class="uphead"><div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
       ${ed ? `<button class="btn primary" data-u="edit">Bearbeiten beenden</button>` : ""}
+      ${(u.gen || []).length ? `<button class="btn upgenbtn" data-u="gen">${UP_DIR} Sonstige Dateien</button>` : ""}
       <button class="upiconbtn" data-u="refresh" title="Material aktualisieren" aria-label="Material aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
       <button class="upiconbtn" data-u="setup" title="Einrichten" aria-label="Einrichten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>`;
   if (!u.mods.length) {
@@ -3137,7 +3140,6 @@ function upView(cls) {
   const chOf = m => { const l = m.les.find(l => l.pid && pIt[l.pid]); return l ? pIt[l.pid].c : null; };
   const chInfo = m => { const c = chOf(m); return c ? `ca. ${c.h} Std. · bis ${fmtDate(c.endAuto)}` : ""; };
   let sel = UPUI.mod[cls.id]; if (!a.ms.some(x => x.m.id === sel)) sel = UPUI.mod[cls.id] = (a.aktuell || a.ms[0]).m.id;
-  if ((u.gen || []).length) h += `<div class="upgen"><span>Allgemein</span>${u.gen.map(x => `<button class="upchip" data-u="opengen" data-x="${x.id}">${UP_TYP[x.typ] || UP_TYP.link} <span>${esc(x.t)}</span></button>`).join("")}</div>`;
   // Oberthemen als Zeitstrahl über das Schuljahr: Abschnitte nach Datum (Stoffplan), sonst nach Stunden; rote Marke = heute
   const DAY = 864e5, tms = s => new Date(s + "T12:00").getTime();
   const seg = a.ms.map((x, i) => ({ x, i, c: chOf(x.m) }));
@@ -3287,6 +3289,7 @@ async function upClick(e) {
   if (a === "setup") upSetup(cls);
   if (a === "hide") { u.hide = el.checked; upSave(cls); }
   if (a === "seed") { u.mods = upSeed(cls) || []; const n = upAttach(cls); upSave(cls); toast(`${u.mods.length} Module aus dem Lehrplan übernommen${n ? ` · ${n} Materialien zugeordnet` : ""}`); }
+  if (a === "gen") { modal(`<h3>Sonstige Dateien</h3><div class="upgenlist">${(u.gen || []).map(x => `<a class="upgenit" href="${esc(x.url)}" target="_blank" rel="noopener">${UP_TYP[x.typ] || UP_TYP.link}<span>${esc(x.t)}</span></a>`).join("")}</div><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (mm, close) => mm.addEventListener("click", e => { if (e.target.closest("[data-x], .upgenit")) close(); })); return; }
   if (a === "opengen") { const x = (u.gen || []).find(y => y.id === el.dataset.x); if (x) window.open(x.url, "_blank", "noopener"); }
   if (a === "mod") { if (e.target.closest("[data-u]") !== el) return; UPUI.mod[cls.id] = mid; render(); }
   if (a === "modnew") upForm("Modul anlegen", [{ k: "t", l: "Titel", ph: "z. B. Bruchrechnung", req: 1 }, { k: "n", l: "Gleich Stunden anlegen (Anzahl, optional)", type: "number" }], "Anlegen", v => {
