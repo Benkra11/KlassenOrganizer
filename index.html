@@ -499,6 +499,10 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .uptln{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
 .uptld{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden}
 .uptld.late{color:var(--no);opacity:1} .uptls.sel .uptld.late{color:#fff;text-decoration:underline}
+.uptls{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.uptls.drag{z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25);transform-origin:center;opacity:.95;transition:none}
+.uptlbar.dragging .uptls:not(.drag){opacity:.7}
+.uptlins{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;z-index:6;pointer-events:none}
 .uptlnow{position:absolute;bottom:100%;margin-bottom:1px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-style:normal;font-size:10.5px;font-weight:700;color:var(--no);line-height:1;pointer-events:none;z-index:2}
 .uptlnow::after{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--no);margin-top:1px}
 .uptlmo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}
@@ -3183,15 +3187,20 @@ function upView(cls) {
   // Oberthemen als Zeitstrahl über das Schuljahr: Abschnitte nach Datum (Stoffplan), sonst nach Stunden; rote Marke = heute
   const DAY = 864e5, tms = s => new Date(s + "T12:00").getTime();
   const seg = a.ms.map((x, i) => ({ x, i, c: chOf(x.m) }));
-  const byDate = pm && pm.start && pm.end && seg.every(s => s.c && s.c.endAuto);
+  const hasPm = !!(pm && pm.start && pm.end);
+  const asc = seg.every((s, k) => s.c && s.c.endAuto && (!k || seg[k - 1].c.endAuto <= s.c.endAuto));
+  const byDate = hasPm && (asc || seg.length > 0);
   let T0 = 0, T1 = 1;
-  if (byDate) { T0 = tms(pm.start); T1 = Math.max(tms(pm.end), ...seg.map(s => tms(s.c.endAuto))); let prev = T0; seg.forEach(s => { s.a = prev; s.b = Math.max(prev + DAY, tms(s.c.endAuto)); prev = s.b; }); }
+  if (hasPm && !asc) { // eigene Reihenfolge: Zeitraum nach Stunden auf das Schuljahr verteilen
+    T0 = tms(pm.start); T1 = tms(pm.end); const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)), S = W.reduce((p, q) => p + q, 0) || 1; let cum = 0;
+    seg.forEach((s, k) => { s.a = T0 + (T1 - T0) * cum / S; cum += W[k]; s.b = T0 + (T1 - T0) * cum / S; s.end = dISO(s.b); }); }
+  else if (byDate) { seg.forEach(s => { s.end = s.c.endAuto; }); T0 = tms(pm.start); T1 = Math.max(tms(pm.end), ...seg.map(s => tms(s.c.endAuto))); let prev = T0; seg.forEach(s => { s.a = prev; s.b = Math.max(prev + DAY, tms(s.c.endAuto)); prev = s.b; }); }
   else { const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)); let cum = 0; T1 = W.reduce((p, q) => p + q, 0) || 1; seg.forEach((s, k) => { s.a = cum; cum += W[k]; s.b = cum; }); }
   const pct = t => Math.max(0, Math.min(100, (t - T0) / (T1 - T0) * 100));
   h += `<div class="uplay"><div class="uptl">`;
-  h += `<div class="uptlbar">${seg.map(({ x, i, c, a: s0, b: s1 }) => {
-    const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && c && c.endAuto < today;
-    return `<button class="uptls${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="left:${pct(s0)}%;width:${pct(s1) - pct(s0)}%;--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="uptlp"></i><span class="uptln">${esc(x.m.t)}</span><small class="uptld${late ? " late" : ""}">${c && c.endAuto ? "bis " + fmtDate(c.endAuto).replace(/\.\d{2}$/, ".") : `${x.ist}/${x.tot || x.m.les.length}`}</small></button>`; }).join("")}
+  h += `<div class="uptlbar">${seg.map(({ x, i, c, a: s0, b: s1, end }) => {
+    const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && end && end < today;
+    return `<button class="uptls${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="left:${pct(s0)}%;width:${pct(s1) - pct(s0)}%;--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="uptlp"></i><span class="uptln">${esc(x.m.t)}</span><small class="uptld${late ? " late" : ""}">${end ? "bis " + fmtDate(end).replace(/\.\d{2}$/, ".") : `${x.ist}/${x.tot || x.m.les.length}`}</small></button>`; }).join("")}
     ${(() => { const s = seg.find(z => z.x.m.id === sel); return s ? `<i class="uptlarr" style="left:${(pct(s.a) + pct(s.b)) / 2}%;--mc:${UP_MC[s.i % UP_MC.length]}"></i>` : ""; })()}
     ${byDate && tms(today) >= T0 && tms(today) <= T1 ? `<i class="uptlnow" style="left:${pct(tms(today))}%" title="heute">heute</i>` : ""}</div>`;
   if (byDate) { const mo = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], d = new Date(T0); d.setDate(1); d.setMonth(d.getMonth() + 1); let ticks = "";
@@ -3452,6 +3461,40 @@ async function upClick(e) {
 }
 
 /* ---------- main interactions ---------- */
+// Oberthemen im Zeitstrahl: lange drücken (ca. 0,5 s), dann nach links/rechts ziehen, loslassen → neue Reihenfolge
+const UPDRAG = { t: 0, on: false, el: null, x0: 0, y0: 0, to: -1, pid: null, block: false };
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".uptls"); if (!el || e.button > 0) return;
+  clearTimeout(UPDRAG.t); Object.assign(UPDRAG, { el, x0: e.clientX, y0: e.clientY, on: false, to: -1, pid: e.pointerId });
+  UPDRAG.t = setTimeout(() => {
+    if (UPDRAG.el !== el) return; UPDRAG.on = true; el.classList.add("drag"); el.parentElement.classList.add("dragging");
+    try { el.setPointerCapture(UPDRAG.pid); } catch (er) {} try { navigator.vibrate?.(15); } catch (er) {}
+  }, 450);
+});
+document.addEventListener("pointermove", e => {
+  const d = UPDRAG; if (!d.el) return;
+  if (!d.on) { if (Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0) > 10) { clearTimeout(d.t); d.el = null; } return; }
+  e.preventDefault();
+  d.el.style.transform = `translateX(${e.clientX - d.x0}px)`;
+  const bar = d.el.parentElement, segs = [...bar.querySelectorAll(".uptls")], me = segs.indexOf(d.el);
+  let to = 0; segs.forEach((s, k) => { if (k === me) return; const r = s.getBoundingClientRect(); if (e.clientX > r.left + r.width / 2) to = k + (k < me ? 1 : 0); });
+  if (e.clientX < segs[0].getBoundingClientRect().left) to = 0;
+  d.to = Math.max(0, Math.min(segs.length - 1, to));
+  let mk = bar.querySelector(".uptlins"); if (!mk) { mk = document.createElement("i"); mk.className = "uptlins"; bar.appendChild(mk); }
+  const tgt = segs.filter((s, k) => k !== me)[d.to], br = bar.getBoundingClientRect();
+  mk.style.left = ((tgt ? tgt.getBoundingClientRect().left : segs[segs.length - 1].getBoundingClientRect().right) - br.left) + "px";
+}, { passive: false });
+const upDragEnd = e => {
+  const d = UPDRAG; clearTimeout(d.t); if (!d.el) return;
+  const el = d.el; d.el = null; if (!d.on) return;
+  d.on = false; d.block = true; setTimeout(() => { d.block = false; }, 400);
+  const cls = cur(), u = cls && upData(cls), id = el.dataset.m, i = u ? u.mods.findIndex(m => m.id === id) : -1;
+  if (e.type === "pointerup" && i >= 0 && d.to >= 0 && d.to !== i) { const [m] = u.mods.splice(i, 1); u.mods.splice(d.to, 0, m); UPUI.mod[cls.id] = id; upSave(cls); toast("Reihenfolge geändert"); return; }
+  render();
+};
+document.addEventListener("pointerup", upDragEnd); document.addEventListener("pointercancel", upDragEnd);
+document.addEventListener("click", e => { if (UPDRAG.block && e.target.closest(".uptls")) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("contextmenu", e => { if (e.target.closest(".uptls")) e.preventDefault(); });
 document.addEventListener("click", e => {
   // Schalter Noten | Unterricht: jeder Tipp auf den Schalter wechselt die Ansicht
   const vs = e.target.closest("#vsw");
