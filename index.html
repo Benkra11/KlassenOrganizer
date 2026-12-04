@@ -3415,8 +3415,9 @@ async function upClick(e) {
 
 /* ---------- main interactions ---------- */
 document.addEventListener("click", e => {
-  const vs = e.target.closest("[data-view]");
-  if (vs) { const c = cur(); if (c) { VIEW[c.id] = vs.dataset.view; try { localStorage.setItem("ko_view", JSON.stringify(VIEW)); } catch (er) {} if (activeCell) closePad(); UPUI.edit = false; render(); } return; }
+  // Schalter Noten | Unterricht: jeder Tipp auf den Schalter wechselt die Ansicht
+  const vs = e.target.closest("#vsw");
+  if (vs) { const c = cur(); if (c) { VIEW[c.id] = (VIEW[c.id] || "noten") === "unt" ? "noten" : "unt"; try { localStorage.setItem("ko_view", JSON.stringify(VIEW)); } catch (er) {} if (activeCell) closePad(); UPUI.edit = false; render(); } return; }
   if (e.target.closest("[data-u]")) { upClick(e); return; }
   // Offenes Notenfenster: Tippen in die Tabelle außerhalb der aktuellen Spalte schließt es nur
   if (activeCell && !$("#pad").classList.contains("hidden") && e.target.closest("#main") && !e.target.closest("#pad")) {
