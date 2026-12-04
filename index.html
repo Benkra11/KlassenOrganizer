@@ -1140,12 +1140,13 @@ function planModel(cls) {
   if (bk) chs = bk.ch.map((c, i) => { const pEnd = (bk.ch[i + 1]?.p0 || bk.end) - 1; const items = c.it.map((x, j) => { const nx = c.it.slice(j + 1).find(y => !y[0].startsWith("#")); return { t: x[0].replace(/^#/, ""), sub: x[0].startsWith("#"), p: x[1], pe: nx ? nx[1] - 1 : pEnd }; }); return { t: c.t, h: hrs(c.lb), p0: c.p0, pe: pEnd, items }; });
   else chs = lbs.map(lb => ({ t: lb.t, h: parseInt(lb.h.replace(/\D/g, "")) || 10, items: lb.items.some(x => x.sub) ? lb.items.filter(x => x.sub).map(x => ({ t: x.sub })) : [{ t: "Lernbereich " + lb.n + " abgeschlossen" }] }));
   const pl = cls.plan || {}, df = planDefaults(cls), s0 = new Date(pl.start || df.start).getTime(), s1 = new Date(pl.end || df.end).getTime();
-  const H = chs.reduce((a, c) => a + c.h, 0) || 1; let cum = 0;
+  // Mathe: je Oberthema 3 Pufferstunden am Ende – Themen verteilen sich auf die Lehrplan-Stunden, das Kapitelende liegt nach dem Puffer
+  const BUF = 3, H = chs.reduce((a, c) => a + c.h + BUF, 0) || 1; let cum = 0;
   chs.forEach((c, ci) => {
-    const a = s0 + (s1 - s0) * cum / H; cum += c.h; const b = s0 + (s1 - s0) * cum / H;
-    c.endAuto = dISO(b);
+    const a = s0 + (s1 - s0) * cum / H, bT = s0 + (s1 - s0) * (cum + c.h) / H; cum += c.h + BUF; const b = s0 + (s1 - s0) * cum / H;
+    c.endAuto = dISO(b); c.buf = BUF;
     const real = c.items.filter(x => !x.sub);
-    real.forEach((x, j) => { const f = c.p0 != null ? (x.pe - c.p0 + 1) / (c.pe - c.p0 + 1) : (j + 1) / real.length; x.auto = dISO(a + (b - a) * f); });
+    real.forEach((x, j) => { const f = c.p0 != null ? (x.pe - c.p0 + 1) / (c.pe - c.p0 + 1) : (j + 1) / real.length; x.auto = dISO(a + (bT - a) * f); });
     c.items.forEach((x, j) => { x.id = ci + "." + j; x.date = pl.dates?.[x.id] || x.auto; x.own = !!pl.dates?.[x.id]; x.done = pl.done?.[x.id] || ""; });
   });
   return { src: bk ? bk.src : `LehrplanPLUS Mathematik ${k.replace(/(\d+)(I|II)$/, "$1 ($2)")} – Lernbereiche`, book: !!bk, chs, start: pl.start || df.start, end: pl.end || df.end };
