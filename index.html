@@ -523,6 +523,7 @@ th.c-col{position:relative}
 .upppt{width:19px;height:19px;display:inline-block;vertical-align:-4px;flex:none}
 .upic.upab{width:auto;height:auto;min-height:28px;max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 5px;font-size:15px;text-align:left}
 .upmehr{grid-column:6} .updir{grid-column:7}
+.uptbl.upnomehr .upth,.uptbl.upnomehr .uptr{grid-template-columns:32px minmax(0,1fr) 62px minmax(76px,200px) 62px 52px} .uptbl.upnomehr .upth span:nth-child(6),.uptbl.upnomehr .upmehr{display:none} .uptbl.upnomehr .updir{grid-column:6}
 .upsets{grid-column:3/6;display:grid;grid-template-columns:subgrid;row-gap:4px;align-items:center}
 .upmehr .upab{max-width:100%}
 .upab span{font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0;overflow-wrap:anywhere}
@@ -3166,7 +3167,7 @@ function upView(cls) {
     if (!L) return "";
     if (!u.od) return `<p class="hint" style="margin:0 0 8px">Für dieses Modul liegen ${L.length} Einheiten im OneDrive-Ordner „IT“. <a href="#" data-u="setup">Ordner verknüpfen</a>, dann erscheinen hier die Links.</p>`;
     return "";
-  })()}<div class="uptbl" style="--mc:${mcol}"><div class="upth"><span></span><span>Thema</span><span>Folien</span><span>AB</span><span>Lösung</span><span>Mehr</span><span>Ordner</span></div>`;
+  })()}<div class="uptbl__NOMEHR__" style="--mc:${mcol}"><div class="upth"><span></span><span>Thema</span><span>Folien</span><span>AB</span><span>Lösung</span><span>Mehr</span><span>Ordner</span></div>`;
   // Datei → Spalte (Folien, AB, Lösung, Mehr) und Symbol; Lösung = AB-Symbol mit grünem „L“
   const upIcon = (col, typ) => col === "sol" ? UP_SOL : col === "fol" ? UP_PPT : col === "ab" ? UP_AB : (UP_TYP[typ] || UP_TYP.link);
   const upCol = (lb, typ) => { const s = String(lb).toLowerCase(); if (/lösung/.test(s)) return /quiz|stegreif|merk/.test(s) ? "mehr" : "sol"; if (/^(einführung|folien)(\b|:|$)/.test(s) && typ !== "html") return "fol"; if (/^(ab|arbeitsblatt)(\b|:|$)/.test(s)) return "ab"; return "mehr"; };
@@ -3185,7 +3186,7 @@ function upView(cls) {
     if (typ === "praesentation" || (/^(einführung|folien)(\b|:|$)/i.test(lb) && typ !== "html")) return "fol";
     if (/^(ab|arbeitsblatt)(\b|:|$)/i.test(lb) || /(^|[\s\-–])(ab|arbeitsblatt)([\s\-–.]|$)/i.test(upFn(url))) return "ab";
     return "mehr"; };
-  let shown = 0, versteckt = 0;
+  let shown = 0, versteckt = 0, anyMehr = false;
   m.les.forEach((l, i) => {
     const st = upSt(cls, l); if (hide && st) { versteckt++; return; } shown++;
     const isNext = a.next?.l.id === l.id, p = u.prog[l.id], sub = [upStd(l.d)], pd = l.pid && pIt[l.pid]?.x;
@@ -3214,9 +3215,10 @@ function upView(cls) {
     h += `<div class="uptr${st ? " done" : ""}${isNext ? " next" : ""}">
       <button class="upck${st === "e" ? " on" : ""}${st === "u" ? " skip" : ""}" data-u="tick" data-l="${l.id}" aria-label="als unterrichtet abhaken">${st === "u" ? "–" : st ? "✓" : ""}</button>
       <div class="uplt"><b>${i + 1}. ${esc((upItUnit(cls, m, l) || {}).name || l.t)}</b><span>${sub.join(" · ")}</span></div>
-      <div class="upsets">${setsHtml}</div><div class="upcell upmehr">${cells.mehr.join("")}</div><div class="upcell updir">${dirHtml}</div>
+      <div class="upsets">${setsHtml}</div><div class="upcell upmehr">${(anyMehr = anyMehr || cells.mehr.length > 0, cells.mehr.join(""))}</div><div class="upcell updir">${dirHtml}</div>
       ${ed ? `<div class="uptools wide">${l.mat.filter(x => !x.cat).map(x => `<button data-u="matdel" data-l="${l.id}" data-x="${x.id}" title="Material entfernen">${UP_TYP[x.typ] || UP_TYP.link} ${esc(x.t)} ✕</button>`).join("")}<button data-u="matnew" data-l="${l.id}">＋ Material</button><button data-u="lesup" data-l="${l.id}" ${i ? "" : "disabled"}>↑ Hoch</button><button data-u="lesdown" data-l="${l.id}" ${i < m.les.length - 1 ? "" : "disabled"}>↓ Runter</button><button data-u="lesedit" data-l="${l.id}">✎ Bearbeiten</button><button data-u="skip" data-l="${l.id}">${st === "u" ? "Nicht mehr überspringen" : "Überspringen"}</button><button data-u="lesdel" data-l="${l.id}" style="color:var(--no)">🗑 Löschen</button></div>` : ""}</div>`;
   });
+  h = h.replace("__NOMEHR__", anyMehr ? "" : " upnomehr");
   if (!m.les.length) h += `<div class="upempty"><p>Noch keine Stunden in diesem Modul.</p><button class="btn primary" data-u="lesnew" data-m="${m.id}">＋ Stunde anlegen</button></div>`;
   else if (!shown) h += `<div class="upempty"><p>Alle Stunden dieses Moduls sind unterrichtet.</p></div>`;
   h += `</div>`;
@@ -3237,6 +3239,75 @@ function upForm(title, fields, ok, cb) {
       const err = cb(v); if (err) { $("#uf_err", mm).textContent = err; return; } close(); });
   });
 }
+// Schüleransicht: eigene HTML-Datei mit Zeitstrahl und allen Unterthemen – ohne Dateien, Links und Schülerdaten
+function upStudentData(cls) {
+  const a = upAnalyse(cls), pm = !isSport(cls) && (cls.it || isMathe(cls)) ? planModel(cls) : null, pIt = {};
+  if (pm) pm.chs.forEach(c => c.items.forEach(x => { pIt[x.id] = { x, c }; }));
+  const chOf = m => { const l = m.les.find(l => l.pid && pIt[l.pid]); return l ? pIt[l.pid].c : null; };
+  const mods = a.ms.map((x, i) => { const c = chOf(x.m); return {
+    t: x.m.t, col: UP_MC[i % UP_MC.length], end: c && c.endAuto || null, h: x.tot, ist: x.ist,
+    les: x.m.les.map(l => ({ t: (upItUnit(cls, x.m, l) || {}).name || l.t, d: l.d, bis: (l.pid && pIt[l.pid]?.x.date) || null, ok: upSt(cls, l) === "e", skip: upSt(cls, l) === "u" })) }; });
+  return { name: cls.name, start: pm?.start || null, end: pm?.end || null, stand: todayISO(), mods };
+}
+function upStudentHtml(cls) {
+  const D = upStudentData(cls), title = `Stoffplan ${D.name}`;
+  const json = JSON.stringify(D).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<style>
+:root{--bg:#f6f5f1;--paper:#fff;--ink:#22252a;--muted:#6b6f76;--line:#e3e1da;--ok:#2e7d4f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 18px 48px}
+h1{font-size:22px;margin:0}.stand{color:var(--muted);font-size:13px;margin:2px 0 18px}
+.tl{position:relative;margin:22px 0 6px}.bar{position:relative;height:50px}
+.seg{position:absolute;top:0;height:50px;border:0;border-right:2px solid var(--bg);padding:0 0 0 8px;background:color-mix(in srgb,var(--mc) 22%,#fff);color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font:inherit}
+.seg:first-child{border-radius:10px 0 0 10px}.seg:last-of-type{border-radius:0 10px 10px 0;border-right:0}
+.seg b{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}.seg small{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap}
+.seg i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--mc)}
+.seg.sel{background:var(--mc);color:#fff}.seg.sel b{font-weight:800}.seg.sel i{background:rgba(255,255,255,.55)}
+.arr{position:absolute;top:100%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--mc)}
+.now{position:absolute;bottom:100%;transform:translateX(-50%);color:#c0392b;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1}
+.now:after{content:"";border:5px solid transparent;border-bottom:0;border-top:6px solid #c0392b;margin-top:1px}
+.mo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}.mo span{position:absolute;border-left:1px solid var(--line);padding-left:3px}
+.mod{margin-top:22px;scroll-margin-top:12px}.mh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:2.5px solid var(--mc);padding-top:8px;margin-bottom:8px}
+.mh h2{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}.mh h2:before{content:"";width:11px;height:11px;border-radius:3px;background:var(--mc)}
+.mh span{color:var(--muted);font-size:13px;font-weight:600}
+.les{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:5px}
+.ck{width:20px;height:20px;border-radius:6px;border:1.5px solid #c9c6bd;display:grid;place-items:center;font-size:13px;color:#fff}
+.les.ok .ck{background:var(--ok);border-color:var(--ok)}.les.ok .t{color:var(--muted)}.les.cur{box-shadow:inset 3px 0 0 var(--mc);border-color:color-mix(in srgb,var(--mc) 45%,var(--line))}
+.t{font-weight:600}.sub{color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--mc);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:26px}
+@media (max-width:600px){.seg b{font-size:12px}.les{grid-template-columns:24px minmax(0,1fr)}.sub{grid-column:2;text-align:left}}
+</style></head><body><div class="wrap"><h1>${esc(title)}</h1><div class="stand"></div><div class="tl" id="tl"></div><div id="list"></div>
+<p class="hint">Diese Übersicht zeigt die geplanten Themen und Stunden. Die Daten sind ungefähre Planungswerte.</p></div>
+<script>
+const D=${json};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"."+m+"."+y.slice(2)},fs=s=>fd(s).slice(0,6),tms=s=>new Date(s+"T12:00").getTime(),DAY=864e5;
+const today=new Date().toISOString().slice(0,10);
+$(".stand").textContent="Stand: "+fd(D.stand);
+const byDate=D.start&&D.end&&D.mods.every(m=>m.end);let T0=0,T1=1;const seg=D.mods.map((m,i)=>({m,i}));
+if(byDate){T0=tms(D.start);T1=Math.max(tms(D.end),...D.mods.map(m=>tms(m.end)));let p=T0;seg.forEach(s=>{s.a=p;s.b=Math.max(p+DAY,tms(s.m.end));p=s.b})}
+else{let c=0;seg.forEach(s=>{s.a=c;c+=Math.max(1,s.m.h||s.m.les.length);s.b=c});T1=c||1}
+const pct=t=>Math.max(0,Math.min(100,(t-T0)/(T1-T0)*100));
+let cur=D.mods.findIndex(m=>m.les.some(l=>!l.ok&&!l.skip));if(cur<0)cur=0;let sel=cur;
+function tl(){let h='<div class="bar">'+seg.map(s=>{const p=s.m.h?Math.round(s.m.ist/s.m.h*100):0;return '<button class="seg'+(s.i===sel?' sel':'')+'" data-i="'+s.i+'" style="left:'+pct(s.a)+'%;width:'+(pct(s.b)-pct(s.a))+'%;--mc:'+s.m.col+';--p:'+p+'%" title="'+esc(s.m.t)+'"><i></i><b>'+esc(s.m.t)+'</b><small>'+(s.m.end?'bis '+fs(s.m.end):'')+'</small></button>'}).join("");
+ const s=seg[sel];if(s)h+='<span class="arr" style="left:'+(pct(s.a)+pct(s.b))/2+'%;--mc:'+s.m.col+'"></span>';
+ if(byDate&&tms(today)>=T0&&tms(today)<=T1)h+='<span class="now" style="left:'+pct(tms(today))+'%">heute</span>';h+='</div>';
+ if(byDate){const mo=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],d=new Date(T0);d.setDate(1);d.setMonth(d.getMonth()+1);let t="";for(;d.getTime()<T1;d.setMonth(d.getMonth()+1))t+='<span style="left:'+pct(d.getTime())+'%">'+mo[d.getMonth()]+'</span>';h+='<div class="mo">'+t+'</div>'}
+ $("#tl").innerHTML=h}
+function list(){let nx=null;for(const m of D.mods){const l=m.les.find(l=>!l.ok&&!l.skip);if(l){nx=l;break}}
+ $("#list").innerHTML=D.mods.map((m,i)=>'<section class="mod" id="m'+i+'" style="--mc:'+m.col+'"><div class="mh"><h2>'+esc(m.t)+'</h2><span>'+(m.h?'ca. '+m.h+' Std.':'')+(m.end?' · bis '+fd(m.end):'')+'</span></div>'+
+  m.les.map((l,j)=>'<div class="les'+(l.ok?' ok':'')+(l===nx?' cur':'')+'"><span class="ck">'+(l.ok?'✓':l.skip?'–':'')+'</span><span class="t">'+(j+1)+'. '+esc(l.t)+(l===nx?'<span class="tag">als Nächstes</span>':'')+'</span><span class="sub">'+(l.d?l.d+' Std.':'')+(l.bis&&!l.ok?' · bis '+fd(l.bis):'')+'</span></div>').join("")+'</section>').join("")}
+$("#tl").addEventListener("click",e=>{const b=e.target.closest(".seg");if(!b)return;sel=+b.dataset.i;tl();document.getElementById("m"+sel).scrollIntoView({behavior:"smooth"})});
+tl();list();
+<\/script></body></html>`;
+}
+async function upStudentExport(cls) {
+  const html = upStudentHtml(cls), fn = `Stoffplan-${String(cls.name).replace(/[^\wäöüÄÖÜß-]+/g, "_")}.html`;
+  if (store.downloads) { try { await store.downloads.save({ filename: fn, data: html }); toast("Schüleransicht gespeichert"); } catch (err) { if (err?.code !== "declined") toast("Speichern nicht möglich."); } return; }
+  try { const blob = new Blob([html], { type: "text/html" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Schüleransicht wird gespeichert"); } catch { toast("Speichern nicht möglich."); }
+}
 function upSetup(cls) {
   const u = upData(cls), a = upAnalyse(cls);
   modal(`<h3>Unterricht einrichten · ${esc(cls.name)}</h3>
@@ -3248,6 +3319,7 @@ function upSetup(cls) {
     ${upCatOf(cls) ? `<div class="field"><label>Materialien: OneDrive-Ordner „${esc(upCatOf(cls).dir)}“</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="upod" placeholder="Link aus OneDrive einfügen" value="${esc(u.odRaw || "")}" style="flex:1;min-width:220px"><button class="btn" data-x="odgo">Materialien zuordnen</button></div>
       <p class="hint" style="margin:4px 0 0">${u.od ? (cls.it ? `Verknüpft · Folien, ABs, Merkblätter und Quizze erscheinen beim jeweiligen Modul.` : `Verknüpft · Einführung, AB und Lösung erscheinen bei den passenden Themen.`) : `In der OneDrive-App beim Ordner (oder einer beliebigen Datei) auf ⋯ → „Link kopieren“ tippen und hier einfügen. Gilt dann für alle Mathe- und IT-Klassen.`}</p></div>` : ""}
     <div class="field"><label>Plan</label><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-x="edit">✎ Plan bearbeiten</button>${upSeed(cls) ? `<button class="btn" data-x="reseed">Module neu aus Lehrplan übernehmen</button>` : ""}<button class="btn" data-x="reset">Fortschritt zurücksetzen</button></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn" data-x="stud">🎓 Schüleransicht speichern</button><span class="hint" style="margin:0">Zeitstrahl und Unterthemen als eigene Datei – ohne Dateien und Schülerdaten.</span></div>
       <label class="check" style="margin-top:8px"><input type="checkbox" id="uphide" ${u.hide ? "checked" : ""}> Unterrichtete Stunden ausblenden</label></div>
     <div class="actions"><button class="btn primary" data-x="ok">Fertig</button></div>`, (m, close) => {
     m.addEventListener("change", e => { if (e.target.id === "uphide") { u.hide = e.target.checked; upSave(cls); return; }
@@ -3263,6 +3335,7 @@ function upSetup(cls) {
       const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
       if (x === "ok") { close(); render(); }
       if (x === "edit") { UPUI.edit = true; close(); render(); return; }
+      if (x === "stud") { upStudentExport(cls); return; }
       if (x === "odgo") {
         const raw = $("#upod", m).value, od = upOdParse(raw, upCatOf(cls).dir);
         if (!od) { toast("Link nicht erkannt – bitte einen Link aus deinem OneDrive (…sharepoint.com/…) einfügen"); return; }
