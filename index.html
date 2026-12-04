@@ -484,7 +484,7 @@ th.c-col{position:relative}
 .upmct small{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .upmct small.late{color:var(--no)}
 .upmain{min-width:0}
-.uptl{margin:2px 0 12px}
+.uptl{margin:20px 0 12px}
 .uptlbar{position:relative;height:46px}
 .uptls{position:absolute;top:0;height:46px;padding:0 0 0 7px;border:0;border-right:2px solid var(--paper);background:color-mix(in srgb,var(--mc) 22%,var(--paper));color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;min-width:0}
 .uptls:first-child{border-radius:9px 0 0 9px} .uptls:last-of-type{border-radius:0 9px 9px 0;border-right:0}
@@ -497,7 +497,8 @@ th.c-col{position:relative}
 .uptln{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
 .uptld{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden}
 .uptld.late{color:var(--no);opacity:1} .uptls.sel .uptld.late{color:#fff;text-decoration:underline}
-.uptlnow{position:absolute;top:0;bottom:0;width:0;margin-left:-.5px;border-left:1.5px dashed color-mix(in srgb,var(--no) 55%,transparent);z-index:2;pointer-events:none}
+.uptlnow{position:absolute;bottom:100%;margin-bottom:1px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-style:normal;font-size:10.5px;font-weight:700;color:var(--no);line-height:1;pointer-events:none;z-index:2}
+.uptlnow::after{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--no);margin-top:1px}
 .uptlmo{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}
 .uptlmo span,.uptlmo b{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .uptlmo span{border-left:1px solid var(--line);padding-left:3px;transform:none}
@@ -508,8 +509,8 @@ th.c-col{position:relative}
 .uptbl{background:none;border:0;border-radius:0;overflow:visible}
 .upth,.uptr{display:grid;grid-template-columns:32px minmax(0,1fr) 62px minmax(76px,170px) 62px minmax(104px,180px);gap:4px 6px;align-items:center;padding:5px 10px}
 .upth{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:none;border:0;border-left:1px solid transparent;border-right:1px solid transparent} .upth span:nth-child(n+3){text-align:center}
-.uptr{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;background:var(--paper);margin-bottom:5px} .uptr:last-child{border-bottom:0}
-.uptr.next{background:color-mix(in srgb,var(--mc) 9%,var(--paper));border-color:color-mix(in srgb,var(--mc) 45%,var(--line));box-shadow:inset 3px 0 0 var(--mc)}
+.uptr{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;background:#fff;margin-bottom:5px} .uptr:last-child{border-bottom:0}
+.uptr.next{background:#fff;border-color:color-mix(in srgb,var(--mc) 45%,var(--line));box-shadow:inset 3px 0 0 var(--mc)}
 .uptr.done .uplt b{color:var(--muted)} .uptr.done .upcell{opacity:.55}
 .upcell{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .upcell.upmehr{justify-content:flex-start}
 .upic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--mc) 22%,var(--line));font-size:15px;text-decoration:none;color:var(--ink);padding:0}
@@ -3150,10 +3151,10 @@ function upView(cls) {
     const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && c && c.endAuto < today;
     return `<button class="uptls${x.m.id === sel ? " sel" : ""}${x.fertig ? " fertig" : ""}" data-u="mod" data-m="${x.m.id}" style="left:${pct(s0)}%;width:${pct(s1) - pct(s0)}%;--mc:${UP_MC[i % UP_MC.length]};--p:${pc}%" title="${esc(x.m.t)}${chInfo(x.m) ? " · " + chInfo(x.m) : ""}"><i class="uptlp"></i><span class="uptln">${esc(x.m.t)}</span><small class="uptld${late ? " late" : ""}">${c && c.endAuto ? "bis " + fmtDate(c.endAuto).replace(/\.\d{2}$/, ".") : `${x.ist}/${x.tot || x.m.les.length}`}</small></button>`; }).join("")}
     ${(() => { const s = seg.find(z => z.x.m.id === sel); return s ? `<i class="uptlarr" style="left:${(pct(s.a) + pct(s.b)) / 2}%;--mc:${UP_MC[s.i % UP_MC.length]}"></i>` : ""; })()}
-    ${byDate && tms(today) >= T0 && tms(today) <= T1 ? `<i class="uptlnow" style="left:${pct(tms(today))}%" title="heute"></i>` : ""}</div>`;
+    ${byDate && tms(today) >= T0 && tms(today) <= T1 ? `<i class="uptlnow" style="left:${pct(tms(today))}%" title="heute">heute</i>` : ""}</div>`;
   if (byDate) { const mo = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], d = new Date(T0); d.setDate(1); d.setMonth(d.getMonth() + 1); let ticks = "";
     for (; d.getTime() < T1; d.setMonth(d.getMonth() + 1)) ticks += `<span style="left:${pct(d.getTime())}%">${mo[d.getMonth()]}</span>`;
-    h += `<div class="uptlmo">${ticks}${tms(today) >= T0 && tms(today) <= T1 ? `<b style="left:${pct(tms(today))}%">heute</b>` : ""}</div>`; }
+    h += `<div class="uptlmo">${ticks}</div>`; }
   if (ed) h += `<button class="btn" data-u="modnew" style="margin-top:6px">＋ Modul</button>`;
   h += `</div><div class="upmain">`;
   const mi = a.ms.findIndex(x => x.m.id === sel), m = a.ms[mi].m, hide = u.hide && !ed, mcol = UP_MC[mi % UP_MC.length];
