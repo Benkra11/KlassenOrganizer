@@ -444,7 +444,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .spch{border-bottom:1px solid var(--line)} .spch summary{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;cursor:pointer;list-style:none;font-size:15px} .spch summary::-webkit-details-marker{display:none}
 .spch summary::before{content:"›";display:inline-block;width:14px;color:var(--muted);transition:transform .15s} .spch[open] summary::before{transform:rotate(90deg)} .spch summary b{flex:1;font-weight:600} .spch summary span{color:var(--muted);font-size:13px;white-space:nowrap}
 .spch .plnit{padding-left:14px} .spch .plnit:last-child{border-bottom:0}
-.vsw{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:11px;border:1px solid var(--line);margin-right:auto}
+.vsw{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:11px;border:1px solid var(--line);margin-left:4px}
 .vsw button{padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);background:transparent}
 .vsw button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .unt{padding:4px 16px 40px 18px;max-width:1120px}
@@ -596,7 +596,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 <div class="bar hidden" id="bar">
   <h1 id="clsName" class="hidden"></h1>
   <span class="meta hidden" id="clsMeta"></span>
-  <div class="vsw hidden" id="vsw" role="tablist" aria-label="Ansicht"><button data-view="noten">Noten</button><button data-view="unt">Unterricht</button></div>
+  <span class="barsp" style="flex:1"></span>
   <button class="btn undobtn hidden" data-act="undo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="btn calbtn" data-act="cal" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
   <button class="btn primary" data-act="seats" title="Sitzplan" aria-label="Sitzplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>Sitzplan</button>
@@ -604,6 +604,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
   <button class="btn cambtn hidden" data-act="cam" title="Kamera (zeitverzögert)" aria-label="Kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</button>
   <button class="btn tourbtn hidden" data-act="tour" title="Turnier" aria-label="Turnier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>Turnier</button>
   <button class="btn" data-act="more" aria-label="Mehr">⋯</button>
+  <div class="vsw hidden" id="vsw" role="tablist" aria-label="Ansicht"><button data-view="noten">Noten</button><button data-view="unt">Unterricht</button></div>
 </div>
   <div class="status hidden" id="status"></div></div>
 <main id="main"><div class="loading">Lädt…</div></main>
