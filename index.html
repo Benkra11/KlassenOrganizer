@@ -3242,11 +3242,12 @@ function upView(cls) {
   const u = upData(cls), a = upAnalyse(cls), ed = UPUI.edit;
   const wp = [1, 2, 3, 4, 5].filter(i => +u.wp[i]).map(i => `${UP_WT[i]} ${u.wp[i]}`).join(", ");
   let h = `<div class="unt"><div class="uphead"><div></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${!isSport(cls) && a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
       ${ed ? `<button class="btn primary" data-u="edit">Bearbeiten beenden</button>` : ""}
       ${(u.gen || []).length ? `<button class="btn upgenbtn" data-u="gen">${UP_DIR} Sonstige Dateien</button>` : ""}
       <button class="upiconbtn" data-u="refresh" title="Material aktualisieren" aria-label="Material aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
       <button class="upiconbtn" data-u="setup" title="Einrichten" aria-label="Einrichten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>`;
+  if (isSport(cls)) return h + upSportHtml(cls) + `</div>`;   // Sport: nur Sportarten-Materialien, keine Lehrplaninhalte
   if (!u.mods.length) {
     const can = !!upSeed(cls);
     return h + `<div class="upempty"><h3>Noch keine Module</h3><p>${can ? "Die Themen bzw. Module aus dem hinterlegten Lehrplan dieser Klasse lassen sich mit einem Tipp übernehmen. Jedes Thema wird eine Stunde, die geschätzten Stunden des Lehrplans werden verteilt." : isMathe(cls) || cls.it ? "Wähle unter ⋯ zuerst die Wahlpflichtfächergruppe, dann lassen sich die Themen aus dem Lehrplan übernehmen." : "Für dieses Fach ist kein Lehrplan hinterlegt. Lege die Module selbst an."}</p>
@@ -3273,7 +3274,6 @@ function upView(cls) {
   else if (byDate) { seg.forEach(s => { s.end = s.c.endAuto; }); T0 = tms(pm.start); T1 = Math.max(tms(pm.end), ...seg.map(s => tms(s.c.endAuto))); let prev = T0; seg.forEach(s => { s.a = prev; s.b = Math.max(prev + DAY, tms(s.c.endAuto)); prev = s.b; }); }
   else { const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)); let cum = 0; T1 = W.reduce((p, q) => p + q, 0) || 1; seg.forEach((s, k) => { s.a = cum; cum += W[k]; s.b = cum; }); }
   const pct = t => Math.max(0, Math.min(100, (t - T0) / (T1 - T0) * 100));
-  if (isSport(cls)) h += upSportHtml(cls);
   h += `<div class="uplay"><div class="uptl">`;
   h += `<div class="uptlbar">${seg.map(({ x, i, c, a: s0, b: s1, end }) => {
     const pc = x.tot ? Math.round(x.ist / x.tot * 100) : 0, late = !x.fertig && end && end < today;
