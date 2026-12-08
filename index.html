@@ -486,26 +486,37 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .upmct small{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .upmct small.late{color:var(--no)}
 .upmain{min-width:0}
-.spmat{margin:12px 0 6px}
-.spcats{display:flex;gap:8px;flex-wrap:wrap}
-.spcat{display:flex;align-items:center;gap:8px;padding:9px 14px 9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
-.spcat .upsv,.spsub .upsv,.spfh .upsv{width:24px;height:24px;flex:none}
-.spcat.sel{background:var(--sc);border-color:var(--sc);color:#fff}
-.spbox{margin-top:8px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--sc) 7%,var(--paper));border:1px solid color-mix(in srgb,var(--sc) 25%,var(--line))}
-.spsubs{display:flex;gap:8px;flex-wrap:wrap}
-.spsub{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
-.spsub.sel{border-color:var(--sc);box-shadow:0 0 0 1.5px var(--sc) inset;color:var(--sc)}
-.spfiles{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.spsubs+.spfiles{margin-top:10px}
-.spbox>.spfiles:first-child{margin-top:0}
+.spmat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;margin:10px 0 6px}
+.spbands{display:flex;flex-direction:column;gap:12px;min-width:0}
+.spacts{display:flex;flex-direction:column;gap:8px;position:sticky;top:8px}
+.spacts .btn{justify-content:flex-start;min-width:150px}
+@media (max-width:820px){.spmat{grid-template-columns:1fr}.spacts{flex-direction:row;flex-wrap:wrap;order:-1;position:static}.spacts .btn{min-width:0}}
+.spband{background:var(--paper);border:1px solid color-mix(in srgb,var(--sc) 22%,var(--line));border-radius:14px;overflow:hidden}
+.spbh{display:flex;align-items:center;gap:8px;padding:9px 14px;background:color-mix(in srgb,var(--sc) 12%,var(--paper));color:color-mix(in srgb,var(--sc) 70%,#000);font-size:15px;font-weight:700}
+.spbh .upsv{width:22px;height:22px}
+.spapps{display:flex;flex-wrap:wrap;gap:6px 4px;padding:12px 10px 10px}
+.spapp{display:flex;flex-direction:column;align-items:center;gap:5px;width:84px;padding:4px 2px;border:0;background:none;font:inherit;cursor:pointer;color:var(--ink)}
+.spai{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:var(--sc)}
+.spai .upsv{width:30px;height:30px}
+.spai i{position:absolute;top:-5px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff;color:var(--sc);border:1.5px solid var(--sc);font:700 11px/17px system-ui,sans-serif;font-style:normal;text-align:center}
+.spal{font-size:12.5px;font-weight:600;line-height:1.2;text-align:center}
+.spapp.sel .spai{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--sc)}
+.spapp.sel .spal{color:color-mix(in srgb,var(--sc) 75%,#000)}
+.spband .spfiles{margin:0 10px 10px;background:color-mix(in srgb,var(--sc) 5%,var(--paper))}
+.spband>.spfiles:nth-child(2){margin-top:10px}
+.spfiles{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .spfh{display:flex;align-items:center;gap:8px;font-size:15px}
+.spfh .upsv{width:22px;height:22px;flex:none}
 .spfh .upfold,.spfh [data-u=setup]{margin-left:auto}
 .spgh{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
 .spgh .upsv{width:18px;height:18px}
-.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:8px}
 .spgrid .upgenit{font-size:13.5px;padding:8px 10px}
 .spgrid .upgenit .upsv{width:22px;height:22px;flex:none}
 .spoff{opacity:.7}
+.spbh .upfold,.spbh [data-u=setup]{margin-left:auto;font-weight:600}
+.spdirect{padding:0 10px 10px}
+.spnone{margin:0;padding:9px 14px 11px;font-size:13px}
 .uptl{margin:20px 0 12px}
 .uptlbar{position:relative;height:46px}
 .uptls{position:absolute;top:0;height:46px;padding:0 0 0 7px;border:0;border-right:2px solid var(--paper);background:color-mix(in srgb,var(--mc) 22%,var(--paper));color:color-mix(in srgb,var(--mc) 55%,#000);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;min-width:0}
@@ -1510,10 +1521,11 @@ function render() {
 function renderTabs() {
   const t = $("#tabs");
   const spc = !!(S.active && isSport(S.classes[S.active]));
-  $('[data-act="tour"]')?.classList.toggle("hidden", !spc);
-  $('[data-act="seats"]')?.classList.toggle("hidden", spc);
-  $('[data-act="groups"]')?.classList.toggle("hidden", !spc);
-  $('[data-act="cam"]')?.classList.toggle("hidden", !spc);
+  const spU = spc && VIEW[S.active] === "unt";   // Sport/Unterricht: Mannschaften, Turnier, Kamera stehen neben den Sportarten
+  $('#bar [data-act="tour"]')?.classList.toggle("hidden", !spc || spU);
+  $('#bar [data-act="seats"]')?.classList.toggle("hidden", spc);
+  $('#bar [data-act="groups"]')?.classList.toggle("hidden", !spc || spU);
+  $('#bar [data-act="cam"]')?.classList.toggle("hidden", !spc || spU);
   if (S.active && S.classes[S.active]) document.documentElement.style.setProperty("--tint", ccol(S.active)); else document.documentElement.style.removeProperty("--tint");
   t.innerHTML = S.order.map(id => {
     const c = S.classes[id], a = id === S.active;
@@ -3155,30 +3167,37 @@ const spCol = n => SP_COL[String(n).toLowerCase()] || "#5F5E5A";
 const spLabel = rel => { const b = rel.split("/").pop().replace(/\.[a-z0-9]{2,5}$/i, ""); return b.replace(/^\d+[a-z]?[\s_-]+/i, "").replace(/_/g, " ") || b; };
 const SPUI = {};
 function upSportHtml(cls) {
-  const T = UP_CAT.SPORT?.t || {}, top = Object.keys(T); if (!top.length) return "";
+  const T = UP_CAT.SPORT?.t || {}, top = Object.keys(T);
   const u = upData(cls), st = SPUI[cls.id] = SPUI[cls.id] || {};
-  let h = `<div class="spmat"><div class="spcats">${top.map(n => `<button class="spcat${st.a === n ? " sel" : ""}" data-u="spa" data-n="${esc(n)}" style="--sc:${spCol(n)}">${spIc(n, st.a === n ? "#fff" : spCol(n))}<span>${esc(n)}</span></button>`).join("")}</div>`;
-  const A = st.a && T[st.a];
-  if (A) {
-    const c = spCol(st.a), subs = Object.keys(A.d || {});
-    if (st.b && !(A.d || {})[st.b]) st.b = null;
-    h += `<div class="spbox" style="--sc:${c}">`;
-    if (subs.length) h += `<div class="spsubs">${subs.map(n => `<button class="spsub${st.b === n ? " sel" : ""}" data-u="spb" data-n="${esc(n)}">${spIc(n, c)}<span>${esc(n)}</span></button>`).join("")}</div>`;
-    const node = st.b ? A.d[st.b] : A, path = st.b ? [st.a, st.b] : [st.a];
-    if (!st.b && subs.length && !(A.f || []).length) h += `<p class="hint" style="margin:8px 2px 0">Sportart antippen, um die Materialien zu sehen.</p>`;
-    else {
-      const groups = [{ n: "", f: node.f || [] }];
-      if (st.b) { const walk = (x, p) => Object.keys(x.d || {}).forEach(k => { groups.push({ n: p.concat(k).join(" › "), k, f: x.d[k].f || [] }); walk(x.d[k], p.concat(k)); }); walk(node, []); }
-      const file = rel => u.od ? `<a class="upgenit" href="${esc(upOdUrl(u.od, rel))}" target="_blank" rel="noopener">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></a>` : `<span class="upgenit spoff">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></span>`;
-      const tot = groups.reduce((s, g) => s + g.f.length, 0);
-      h += `<div class="spfiles"><div class="spfh">${spIc(path[path.length - 1], c)}<b>${esc(path[path.length - 1])}</b><span class="upsm">${tot ? `${tot} ${tot === 1 ? "Datei" : "Dateien"}` : ""}</span>${u.od ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, path.join("/")))}" target="_blank" rel="noopener">${UP_DIR} Ordner öffnen</a>` : `<button class="btn sm" data-u="setup">OneDrive verknüpfen</button>`}</div>`;
-      groups.forEach(g => { if (g.n) h += `<div class="spgh">${spIc(g.k, c)}<span>${esc(g.n)}</span></div>`; if (g.f.length) h += `<div class="spgrid">${g.f.map(file).join("")}</div>`; else if (!g.n) h += ""; });
-      if (!tot) h += `<p class="hint" style="margin:8px 2px 2px">Noch keine Dateien in diesem Ordner.</p>`;
-      h += `</div>`;
+  const bb = (k, c, l) => `<button class="btn ${c}" data-act="${k}">${document.querySelector('#bar [data-act="' + k + '"]')?.innerHTML || l}</button>`;
+  const file = rel => u.od ? `<a class="upgenit" href="${esc(upOdUrl(u.od, rel))}" target="_blank" rel="noopener">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></a>` : `<span class="upgenit spoff">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></span>`;
+  const fold = path => u.od ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, path.join("/")))}" target="_blank" rel="noopener">${UP_DIR} Ordner öffnen</a>` : `<button class="btn sm" data-u="setup">OneDrive verknüpfen</button>`;
+  const files = (node, path, c, nested) => {   // Dateien eines Ordners, Unterordner als eigene Gruppen
+    const groups = [{ n: "", f: node.f || [] }];
+    if (nested) { const walk = (x, p) => Object.keys(x.d || {}).forEach(k => { groups.push({ n: p.concat(k).join(" › "), k, f: x.d[k].f || [] }); walk(x.d[k], p.concat(k)); }); walk(node, []); }
+    const tot = groups.reduce((s, g) => s + g.f.length, 0);
+    let h = `<div class="spfiles"><div class="spfh">${spIc(path[path.length - 1], c)}<b>${esc(path[path.length - 1])}</b><span class="upsm">${tot ? `${tot} ${tot === 1 ? "Datei" : "Dateien"}` : ""}</span>${fold(path)}</div>`;
+    groups.forEach(g => { if (g.n) h += `<div class="spgh">${spIc(g.k, c)}<span>${esc(g.n)}</span></div>`; if (g.f.length) h += `<div class="spgrid">${g.f.map(file).join("")}</div>`; });
+    if (!tot) h += `<p class="hint" style="margin:8px 2px 2px">Noch keine Dateien in diesem Ordner.</p>`;
+    return h + `</div>`;
+  };
+  let h = `<div class="spmat"><div class="spbands">`;
+  top.forEach(a => {
+    const A = T[a], c = spCol(a), subs = Object.keys(A.d || {});
+    h += `<section class="spband" style="--sc:${c}"><div class="spbh">${spIc(a, c)}<span>${esc(a)}</span>${subs.length ? "" : fold([a])}</div>`;
+    if (subs.length) {
+      h += `<div class="spapps">${subs.map(n => { const on = st.a === a && st.b === n, cnt = (function cnt(x) { return (x.f || []).length + Object.values(x.d || {}).reduce((s, y) => s + cnt(y), 0); })(A.d[n]);
+        return `<button class="spapp${on ? " sel" : ""}" data-u="spb" data-a="${esc(a)}" data-n="${esc(n)}"><span class="spai">${spIc(n, "#fff")}${cnt ? `<i>${cnt}</i>` : ""}</span><span class="spal">${esc(n)}</span></button>`; }).join("")}</div>`;
+      if (st.a === a && st.b && A.d[st.b]) h += files(A.d[st.b], [a, st.b], c, true);
+      if ((A.f || []).length) h += files({ f: A.f }, [a], c, false);
+    } else {   // Bereich ohne Sportarten: Dateien direkt im Band
+      const all = []; (function walk(x, p) { (x.f || []).forEach(f => all.push(f)); Object.keys(x.d || {}).forEach(k => walk(x.d[k], p)); })(A, []);
+      h += all.length ? `<div class="spgrid spdirect">${all.map(file).join("")}</div>` : `<p class="hint spnone">Noch keine Dateien.</p>`;
     }
-    h += `</div>`;
-  }
-  return h + `</div>`;
+    h += `</section>`;
+  });
+  h += `</div><div class="spacts">${bb("groups", "grpbtn", "Mannschaften")}${bb("tour", "tourbtn", "Turnier")}${bb("cam", "cambtn", "Kamera")}</div></div>`;
+  return h;
 }
 
 function upOdParse(raw, dir) {
@@ -3497,7 +3516,7 @@ async function upClick(e) {
   if (a === "edit") { UPUI.edit = !UPUI.edit; render(); }
   if (a === "setup") upSetup(cls);
   if (a === "spa") { const s = SPUI[cls.id] = SPUI[cls.id] || {}; if (s.a === el.dataset.n) { s.a = s.b = null; } else { s.a = el.dataset.n; s.b = null; } render(); }
-  if (a === "spb") { const s = SPUI[cls.id] = SPUI[cls.id] || {}; s.b = s.b === el.dataset.n ? null : el.dataset.n; render(); }
+  if (a === "spb") { const s = SPUI[cls.id] = SPUI[cls.id] || {}; if (s.a === el.dataset.a && s.b === el.dataset.n) s.b = null; else { s.a = el.dataset.a; s.b = el.dataset.n; } render(); }
   if (a === "hide") { u.hide = el.checked; upSave(cls); }
   if (a === "seed") { upOdInherit(cls); u.mods = upSeed(cls) || []; const n = upAttach(cls); upSave(cls); toast(`${u.mods.length} Module aus dem Lehrplan übernommen${n ? ` · ${n} Materialien zugeordnet` : ""}`); }
   if (a === "gen") { modal(`<h3>Sonstige Dateien</h3><div class="upgenlist">${(u.gen || []).map(x => `<a class="upgenit" href="${esc(x.url)}" target="_blank" rel="noopener">${UP_TYP[x.typ] || UP_TYP.link}<span>${esc(x.t)}</span></a>`).join("")}</div><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (mm, close) => mm.addEventListener("click", e => { if (e.target.closest("[data-x], .upgenit")) close(); })); return; }
