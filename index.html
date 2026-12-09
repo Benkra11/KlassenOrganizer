@@ -2911,12 +2911,13 @@ function gradeList(colId) {
 
 /* ---------- grade pad ---------- */
 let activeCell = null, padMod = "";
-let padPM = {}, padBuf = "";   // Eingabeart je Spalte ("note" | "pts") und eingetippte Punkte
-const padIsPts = () => { const col = cur()?.columns.find(x => x.id === activeCell?.c); return isPtsCol(col) && (padPM[col.id] || (hasScale(col) ? "pts" : "note")) === "pts"; };
+let padPM = {}, padBuf = "", padOvr = null;   // padOvr: Eingabeart passend zum gespeicherten Eintrag des Schülers   // Eingabeart je Spalte ("note" | "pts") und eingetippte Punkte
+const padIsPts = () => { const col = cur()?.columns.find(x => x.id === activeCell?.c); return isPtsCol(col) && (padOvr || padPM[col.id] || (hasScale(col) ? "pts" : "note")) === "pts"; };
 let padAb = { a: "", f: "", fld: "a" };
 const isAbCol = (cls, col) => !!col && col.type === "grade" && !!anschlaege(cls, col);
 const padIsAb = () => { const cls = cur(), col = cls?.columns.find(x => x.id === activeCell?.c); return isAbCol(cls, col) && (padPM[col.id] || "ab") === "ab"; };
 const padLoadBuf = () => { const cls = cur(); padBuf = String(cls.pts?.[activeCell.c]?.[activeCell.s] ?? "");
+  { const g = cls.cells[activeCell.c]?.[activeCell.s]; padOvr = padBuf ? "pts" : g && g !== "f" ? "note" : null; }   // vorhandene Punkte immer in der Punkte-Ansicht zeigen
   const r = cls.ab?.[activeCell.c]?.[activeCell.s]; padAb = { a: r?.a != null ? String(r.a) : "", f: r?.f != null ? String(r.f) : "", fld: r?.a != null && r?.f == null ? "f" : "a" }; };
 function openPad(c, s) {
   activeCell = { c, s }; padMod = ""; updPadMods(); padLoadBuf();
@@ -2995,7 +2996,7 @@ function padInput(k) {
     padMod = padMod === k ? "" : k; updPadMods(); return;
   }
   if (k === "clear") { padSet(""); render(); positionPad(); return; }
-  if (k === "m-note" || k === "m-pts" || k === "m-ab") { padPM[activeCell.c] = k === "m-pts" ? "pts" : k === "m-ab" ? "ab" : "note"; positionPad(); return; }
+  if (k === "m-note" || k === "m-pts" || k === "m-ab") { padOvr = null; padPM[activeCell.c] = k === "m-pts" ? "pts" : k === "m-ab" ? "ab" : "note"; positionPad(); return; }
   // Abschrift: Anschläge und Fehler; Note wird sofort berechnet und übernommen
   const commitAb = () => {
     const cls = cur(), col = cls.columns.find(x => x.id === activeCell.c), { c, s } = activeCell;
