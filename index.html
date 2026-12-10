@@ -3247,7 +3247,169 @@ function upAttach(cls) {
   return n;
 }
 // Stand des Material-Katalogs: bei neuem Stand werden verknüpfte Klassen automatisch neu zugeordnet
-const UP_CAT_V = "2026-12-10c";
+let UP_CAT_V = "2026-12-10c";
+// ===== Materialliste: automatische Aktualisierung aus dem Schul-OneDrive =====
+// Ein Skript auf Bens PC liest die Ordner IT, Mathe 10II-III und Sport ein und legt die Dateiliste als
+// materialien.json auf GitHub ab. Die App lädt sie beim Start und baut daraus die Material-Kataloge neu.
+// Die Liste enthält nur Datei- und Ordnernamen der Unterrichtsmaterialien; es werden keine Daten gesendet.
+const MAT_URL = "https://raw.githubusercontent.com/Benkra11/KlassenOrganizer/main/materialien.json";
+const MAT_KEY = "ko_matlist";
+const MAT_M0 = JSON.parse(JSON.stringify(UP_CAT["10II"].m || {}));   // eingebaute (gepflegte) Mathe-Zuordnung
+const UP_CAT_V0 = UP_CAT_V;
+const matNFC = s => String(s).normalize("NFC");
+const matExt = n => { const b = n.split("/").pop(), i = b.lastIndexOf("."); return i > 0 ? b.slice(i).toLowerCase() : ""; };
+const matBase = n => { const b = n.split("/").pop(), i = b.lastIndexOf("."); return i > 0 ? b.slice(0, i) : b; };
+const matCut = (s, n) => [...s].slice(0, n).join("");
+const matCmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+function matKind(n) {
+  const l = n.toLowerCase();
+  if (l.includes("quizlet")) return null;
+  if (l.includes("stoffverteilungsplan") || l.includes("uebersicht") || l.includes("einstiege")) return "Planung";
+  if (l.includes("stegreif")) return "Stegreif";
+  if (l.includes("quiz")) return "Quiz";
+  if (l.includes("merkblatt") || l.includes("merkheft")) return "Merkblatt";
+  if (l.includes("praxis-ab") || /(^|_| )(ab|arbeitsblatt)(_| |-)/.test(l) || l.startsWith("ab_")) return "AB";
+  if (l.includes("übung") || l.includes("uebung") || l.includes("training")) return "Übung";
+  return null;
+}
+const MAT_REPL = [["Loesung","Lösung"],["Ueber","Über"],["ueber","über"],["Aufloesung","Auflösung"],["groesse","größe"],["Maehroboter","Mähroboter"],["Fuehrerschein","Führerschein"],["Werkstueck","Werkstück"],["Verknuepfungen","Verknüpfungen"],["koerper","körper"],["Geschaefts","Geschäfts"],["Aequivalenz","Äquivalenz"],["Ablaeufe","Abläufe"],["Belaestigung","Belästigung"],["Privatsphaere","Privatsphäre"],["Einfuehrung","Einführung"],["Binaer","Binär"],["Auspraegung","Ausprägung"],["aequ","äqu"],["Persoenlichkeit","Persönlichkeit"],["Zaehlen","Zählen"]];
+// IT: Einheiten je Lehrplanmodul (gleiche Regeln wie bisher beim Einlesen)
+function matIT(all) {
+  const files = all.filter(x => !x.endsWith("/") && !/-Desktop-PC-Benedikt/.test(x));
+  const OK = new Set([".pdf", ".docx", ".pptx", ".html", ".xlsx"]), CAT = {};
+  const mods = new Map();
+  files.forEach(f => { const p = f.split("/"); if (p.length !== 2) return; const m = p[0].match(/^(\d\.\d(?:\.\d)?)/); if (!m) return; if (!mods.has(m[1])) mods.set(m[1], []); mods.get(m[1]).push([p[0], p[1]]); });
+  [...mods.keys()].sort(matCmp).forEach(mk => {
+    const L = mods.get(mk), hasE = L.some(([, n]) => /^\d\.\d(\.\d)?_E\d\d/.test(n)), units = new Map();
+    L.forEach(([d, n]) => {
+      const ext = matExt(n), base = matBase(n);
+      if (!OK.has(ext) || base.includes("Kopie") || /_20\d{6}_\d{6}$/.test(base)) return;
+      let m = base.match(/^\d\.\d(?:\.\d)?_(?:E)?(\d\d)[_ ](.*)$/), u, rest;
+      if (m) { u = m[1]; rest = m[2]; } else { if (hasE) return; m = base.match(/^(\d\d)[_ ](.*)$/); if (!m) return; u = m[1]; rest = m[2]; }
+      const sol = /[_ -]L(oe|ö)sung( – Kopie)?$/i.test(rest);
+      const stem = rest.replace(/[ _-]*-?[ _]*(L(oe|ö)sung)( – Kopie)?$/, "").replace(/^[ _-]+|[ _-]+$/g, "");
+      if (!units.has(u)) units.set(u, new Map());
+      const key = stem + "\u0000" + sol, um = units.get(u);
+      if (!um.has(key)) um.set(key, { stem, sol, ex: {} });
+      um.get(key).ex[ext] = `${d}/${n}`;
+    });
+    const out = [];
+    [...units.keys()].sort(matCmp).forEach(u => {
+      const items = []; let title = null;
+      units.get(u).forEach(({ stem, sol, ex }) => {
+        let nice = stem.split("_").join(" ").split("Praesentation ").join("").split("Präsentation ").join("").split("Praesentation").join("").trim();
+        nice = nice.replace(/(?<![\p{L}\p{N}_])ae/gu, "ä");
+        MAT_REPL.forEach(([a, b]) => { nice = nice.split(a).join(b); });
+        const k = matKind(stem);
+        if (ex[".pptx"] && !sol) {
+          if (k === "Quiz") items.push(["Quiz Folien", ex[".pptx"], nice]);
+          else { items.push(["Folien", ex[".pptx"], nice]); title = !title || nice.length < title.length ? nice : title; }
+        }
+        if (ex[".html"]) items.push([k === "Quiz" ? "Quiz interaktiv" : matCut(nice, 28), ex[".html"], nice]);
+        const doc = ex[".pdf"] || ex[".docx"] || ex[".xlsx"];
+        if (doc) { let lab = (k || matCut(nice, 28)) + (sol ? " Lösung" : ""); if (k === "Planung") lab = "Planung"; items.push([lab, doc, nice]); }
+      });
+      if (!items.length) return;
+      if (!title) { const c = items.filter(it => !/Lösung/.test(it[0])).map(it => it[2]); title = c.length ? c[0] : items[0][2]; }
+      title = title.replace(/^[-– ]+/, "").replace(/^(AB|Arbeitsblatt|Merkblatt|Merkheft|Quiz|Stegreifaufgabe|Praxis-AB|Präsentation)( -)? /, "").trim();
+      const cnt = {}; items.forEach(it => { cnt[it[0]] = (cnt[it[0]] || 0) + 1; });
+      items.forEach(it => { if (cnt[it[0]] > 1) { const short = it[2].replace(/^(AB|Arbeitsblatt|Merkblatt|Merkheft|Quiz|Stegreifaufgabe|Praxis-AB|Übung|\d)( -)?\s*/, "").trim(); it[0] = `${it[0]}: ${matCut(short, 24)}`; } });
+      const ord = { Planung: 0, Folien: 1, Merkblatt: 2, AB: 3, Quiz: 5, Stegreif: 6 };
+      const key = it => [ord[it[0].split(":")[0].split(" Lösung")[0].replace(" interaktiv", "")] ?? 4, it[0].includes("Lösung") ? 1 : 0, it[0]];
+      items.sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1] || matCmp(A[2], B[2]); });
+      out.push([u !== "00" ? u : "", u === "00" ? "Übersicht und Planung" : title, items.map(i => [i[0], i[1]])]);
+    });
+    CAT[mk] = out;
+  });
+  // Module mit Unterordnern je Lehrplaninhalt: eine Einheit pro Unterordner
+  const SUB = new Map();
+  files.forEach(f => { const p = f.split("/"); if (p.length !== 3) return; const m = p[0].match(/^(\d\.\d(?:\.\d)?)/); if (!m || !/^\d\d /.test(p[1])) return;
+    if (!SUB.has(m[1])) SUB.set(m[1], new Map()); const s = SUB.get(m[1]); if (!s.has(p[1])) s.set(p[1], []); s.get(p[1]).push([p[0], p[2]]); });
+  const lab2 = f => {
+    const l = f.toLowerCase(), sol = /[_ -]l(oe|ö)sung( – kopie)?\.[a-z0-9]+$/.test(l);
+    if (f.endsWith(".pptx")) return l.includes("quiz") ? "Quiz Folien" : "Folien";
+    if (f.endsWith(".sb3")) return "Scratch-Datei";
+    if (f.endsWith(".html") && l.includes("quiz")) return "Quiz interaktiv";
+    let k = matKind(f);
+    if (!k) { k = matBase(f).replace(/^(\d\.\d(\.\d)?_)?E?\d\d[_ ]/, "").replace(/[_ ]L(oe|ö)sung$/, "").split("_").join(" ").split("Binaer").join("Binär"); k = matCut(k, 28); }
+    return k + (sol ? " Lösung" : "");
+  };
+  const ord2 = { Folien: 1, Merkblatt: 2, Merkheft: 2, AB: 3, Quiz: 5, Stegreif: 6 };
+  SUB.forEach((units, mk) => {
+    const out = [], subs = [...units.keys()].sort(matCmp);
+    subs.forEach(sub => {
+      let fs = units.get(sub).map(([, n]) => n).filter(n => (OK.has(matExt(n)) || matExt(n) === ".sb3") && !n.includes("Kopie") && !/_20\d{6}_\d{6}\./.test(n));
+      fs = fs.filter(n => !(n.endsWith(".docx") && fs.includes(n.slice(0, -5) + ".pdf")));
+      const d = units.get(sub)[0][0], items = fs.map(n => [lab2(n), `${d}/${sub}/${n}`]);
+      const cnt = {}; items.forEach(it => { cnt[it[0]] = (cnt[it[0]] || 0) + 1; });
+      items.forEach(it => { if (cnt[it[0]] > 1) {
+        const b = matBase(it[1]).replace(/^(\d\.\d(\.\d)?_)?E?\d\d[_ ]/, "").replace(/^(Praesentation|Arbeitsblatt|Stegreifaufgabe|Quiz|AB|Merkblatt)_/, "").replace(/_L(oe|ö)sung$/, "").split("_").join(" ").split("Maehroboter").join("Mähroboter");
+        it[0] = `${it[0]}: ${matCut(b, 22)}`; } });
+      const key = it => [ord2[it[0].split(" ")[0].replace(/:+$/, "")] ?? 4, it[0].includes("Lösung") ? 1 : 0, it[0]];
+      items.sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1] || matCmp(A[2], B[2]); });
+      if (items.length) out.push([sub.slice(0, 2), sub.replace(/^\d\d /, ""), items]);
+    });
+    if (!out.some(u => u[0] === "00")) {
+      const d = units.get(subs[0])[0][0];
+      const lab = files.filter(n => n.startsWith(d + "/00_") && n.split("/").length === 2 && n.endsWith(".html"));
+      if (lab.length) out.unshift(["00", "Allgemein", lab.map(n => [matCut(n.split("/")[1].slice(0, -5).replace(/^00_/, "").split("_").join(" "), 28), n])]);
+    }
+    CAT[mk] = out;
+  });
+  return CAT;
+}
+// Mathe: gepflegte Zuordnung behalten, fehlende Dateien entfernen, neue Dateien im Themenordner ergänzen
+function matMathe(all) {
+  const F = new Set(all.filter(x => !x.endsWith("/"))), used = new Set(), seen = new Set(), m = {};
+  Object.values(MAT_M0).forEach(L => L.forEach(([, r]) => used.add(matNFC(r))));
+  const label = n => {
+    let s = matBase(n).replace(/^\d\d[a-z]?\s*-?\s*/i, "").replace(/^(AB|Arbeitsblatt)\s*-\s*/, "AB ").replace(/^Arbeitsblatt[_ ]+/, "AB ").split("_").join(" ");
+    MAT_REPL.forEach(([a, b]) => { s = s.split(a).join(b); });
+    return s.trim() || matBase(n);
+  };
+  Object.keys(MAT_M0).forEach(k => {
+    const L = MAT_M0[k].filter(([, r]) => F.has(matNFC(r)));
+    const first = MAT_M0[k][0], dir = first && first[1].includes("/") ? matNFC(first[1].slice(0, first[1].lastIndexOf("/"))) : null;
+    if (dir && !seen.has(dir) && /^10\.\d[^/]*\/\d\d /.test(dir)) {
+      seen.add(dir);
+      [...F].filter(f => f.startsWith(dir + "/") && !f.slice(dir.length + 1).includes("/") && [".pdf", ".pptx", ".html"].includes(matExt(f)) && !used.has(f) && !/Kopie|^~\$/.test(f.split("/").pop()) && !((f.split("/").pop().match(/^(\d\d)/) || [])[1] && f.split("/").pop().slice(0, 2) !== dir.split("/").pop().slice(0, 2)))
+        .sort(matCmp).forEach(f => L.push([label(f), f]));
+    }
+    m[k] = L;
+  });
+  return m;
+}
+// Sport: Ordnerbaum mit Dateien
+function matSport(all) {
+  const T = {}, node = parts => { let n = { d: T }; parts.forEach(p => { n.d[p] = n.d[p] || { f: [], d: {} }; n = n.d[p]; }); return n; };
+  all.forEach(x => { const dir = x.endsWith("/"), nm = dir ? x.slice(0, -1) : x, p = nm.split("/");
+    if (p.some(s => /^(_|~\$|\.)/.test(s))) return;
+    if (dir) node(p); else if (p.length >= 2) node(p.slice(0, -1)).f.push(nm); });
+  const clean = n => { const o = {}; if (n.f.length) o.f = n.f.sort(matCmp); const ks = Object.keys(n.d).sort(matCmp); if (ks.length) { o.d = {}; ks.forEach(k => { o.d[k] = clean(n.d[k]); }); } return o; };
+  const o = {}; Object.keys(T).sort(matCmp).forEach(k => { o[k] = clean(T[k]); }); return o;
+}
+function matApply(L) {
+  try {
+    const R = L && L.roots; if (!R || !L.stand) return false;
+    const n = k => (R[k] || []).map(matNFC).filter(Boolean), cnt = a => a.filter(x => !x.endsWith("/")).length;
+    const it = n("IT"), ma = n(UP_CAT["10II"].dir), sp = n("Sport");
+    if (cnt(it) >= 20) UP_CAT.IT.u = matIT(it);
+    if (cnt(ma) >= 20 && UP_CAT["10II"].m) UP_CAT["10II"].m = matMathe(ma);
+    if (sp.length) UP_CAT.SPORT.t = matSport(sp);
+    UP_CAT_V = UP_CAT_V0 + "|" + L.stand;
+    return true;
+  } catch (e) { console.warn("Materialliste:", e); return false; }
+}
+const matStand = () => (lsGet(MAT_KEY) || {}).stand || "";
+async function matSync() {
+  try {
+    const r = await fetch(MAT_URL + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const L = await r.json(); if (!L || !L.stand || L.stand === matStand()) return;
+    if (matApply(L)) { lsSet(MAT_KEY, L); render(); toast(`Materialliste aktualisiert (Stand ${fmtDate(L.stand.slice(0, 10))})`); }
+  } catch (e) { /* offline oder gesperrt: eingebaute bzw. zuletzt geladene Liste bleibt */ }
+}
+{ const c = lsGet(MAT_KEY); if (c) matApply(c); }
+setTimeout(matSync, 1500);
 // Neue Klassen übernehmen die OneDrive-Verknüpfung automatisch (aus einer anderen Klasse oder der zuletzt gespeicherten)
 const upOdPriv = od => !!od && /onedrive\.live\.com/i.test(od.o || "");
 function upOdInherit(cls) {
