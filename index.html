@@ -1521,11 +1521,11 @@ function render() {
 function renderTabs() {
   const t = $("#tabs");
   const spc = !!(S.active && isSport(S.classes[S.active]));
-  const spU = spc && VIEW[S.active] === "unt";   // Sport/Unterricht: Mannschaften, Turnier, Kamera stehen neben den Sportarten
-  $('#bar [data-act="tour"]')?.classList.toggle("hidden", !spc || spU);
+  // Sport: Mannschaften, Turnier, Kamera stehen nur unter „Unterricht“ neben den Sportarten
+  $('#bar [data-act="tour"]')?.classList.add("hidden");
   $('#bar [data-act="seats"]')?.classList.toggle("hidden", spc);
-  $('#bar [data-act="groups"]')?.classList.toggle("hidden", !spc || spU);
-  $('#bar [data-act="cam"]')?.classList.toggle("hidden", !spc || spU);
+  $('#bar [data-act="groups"]')?.classList.add("hidden");
+  $('#bar [data-act="cam"]')?.classList.add("hidden");
   if (S.active && S.classes[S.active]) document.documentElement.style.setProperty("--tint", ccol(S.active)); else document.documentElement.style.removeProperty("--tint");
   t.innerHTML = S.order.map(id => {
     const c = S.classes[id], a = id === S.active;
@@ -3197,7 +3197,7 @@ function upSportHtml(cls) {
     }
     h += `</section>`;
   });
-  h += `</div><div class="spacts">${bb("groups", "grpbtn", "Mannschaften")}</div></div>`;
+  h += `</div><div class="spacts">${bb("groups", "grpbtn", "Mannschaften")}${bb("tour", "tourbtn", "Turnier")}${bb("cam", "cambtn", "Kamera")}</div></div>`;
   return h;
 }
 
