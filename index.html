@@ -2129,7 +2129,7 @@ function gradesPdf(cls) {
   const cw = cols.length ? Math.max(26, Math.min(64, availCols / cols.length)) : 0;
   const perPage = Math.max(1, Math.floor(availCols / 26)), colPages = [];
   for (let i = 0; i < Math.max(1, cols.length); i += perPage) colPages.push(cols.slice(i, i + perPage));
-  const rowH = 15, headH = 40, top = H - M - 44, maxRows = Math.floor((top - headH - 44) / rowH);
+  const rowH = 15, headH = 48, top = H - M - 44, maxRows = Math.floor((top - headH - 44) / rowH);
   const rowChunks = []; for (let i = 0; i < Math.max(1, rows.length); i += maxRows) rowChunks.push(rows.slice(i, i + maxRows));
   const C = (r, g, b) => `${r} ${g} ${b}`, red = C(0.75, 0.13, 0.11), grey = C(0.42, 0.45, 0.43), ink = C(0.1, 0.12, 0.11);
   const pages = [], stamp = new Date().toLocaleDateString("de-DE");
@@ -2148,13 +2148,14 @@ function gradesPdf(cls) {
     const x0 = M, xName = x0 + nrW, xAvg = xName + nameW, xCols = xAvg + avgW, xEnd = xCols + cp.length * cw;
     let y = top;
     rect(x0, y - headH, xEnd - x0, headH, C(0.93, 0.95, 0.94));
-    t(xName + 4, y - headH + 8, "Name", 8, true, grey);
-    t(xAvg + avgW / 2, y - headH + 8, "Ø Schnitt", 8, true, grey, "c");
+    t(xName + 4, y - headH + 7, "Name", 8, true, grey);
+    t(xAvg + avgW / 2, y - headH + 7, "Ø Schnitt", 8, true, grey, "c");
     cp.forEach((col, j) => {
       const cx = xCols + j * cw + cw / 2, title = col.title || "Ohne Titel", words = title.split(/\s+/);
       let l1 = "", l2 = ""; words.forEach(w => { if (!l2 && pdfTW((l1 + " " + w).trim(), 7, true) <= cw - 4) l1 = (l1 + " " + w).trim(); else l2 = (l2 + " " + w).trim(); });
       t(cx, y - 12, l1, 7, true, ink, "c", cw - 3); if (l2) t(cx, y - 20, l2, 7, true, ink, "c", cw - 3);
-      t(cx, y - headH + 8, [col.date ? fmtDate(col.date) : "", col.weight > 1 ? `×${col.weight}` : ""].filter(Boolean).join(" · "), 6.5, false, grey, "c", cw - 2);
+      t(cx, y - 30, `Gew. ×${String(+col.weight || 1).replace(".", ",")}`, 6, false, C(0.6, 0.62, 0.61), "c", cw - 2);   // Gewichtung, dezent
+      if (col.date) t(cx, y - headH + 7, fmtDate(col.date), 6.5, false, grey, "c", cw - 2);
     });
     y -= headH;
     rc.forEach(r => {
