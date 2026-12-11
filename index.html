@@ -476,6 +476,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .ferlist{display:grid;gap:4px;max-height:46vh;overflow:auto} .ferrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--paper)} .ferrow.fix{opacity:.7} .ferrow .d{font-size:13px;color:var(--muted);white-space:nowrap} .ferrow .s{font-size:12px;color:var(--muted)} .ferrow .btn{min-height:0;padding:3px 10px;font-size:13px}
 .ferneu{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end} .ferneu .inp{min-width:0} .ferneu #fert{flex:1 1 100%} .ferneu label{flex:1 1 140px} .ferneu label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}
 .upab{display:flex;gap:12px;flex-wrap:wrap} .upab label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:var(--muted);flex:0 1 200px}
+#calGrid.swl{animation:calswl .22s ease-out} #calGrid.swr{animation:calswr .22s ease-out} @keyframes calswl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}} @keyframes calswr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}} .cal-main{touch-action:pan-y}
 .upxtra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px} a.upchip{text-decoration:none;color:var(--ink)}
 .upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)} a.upfold{text-decoration:none;color:var(--ink)} a.btn{text-decoration:none} .upfoldc{background:color-mix(in srgb,var(--mc,var(--accent)) 10%,var(--paper));border-color:color-mix(in srgb,var(--mc,var(--accent)) 40%,var(--line2))}
 .upmbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -4402,6 +4403,14 @@ function renderCal() {
     <button class="btn" data-k="add" style="width:100%;justify-content:center">+ Eintrag an diesem Tag</button>
     <h4>Demnächst</h4>${upcoming.length ? upcoming.map(e => evCard(e, true)).join("") : `<p style="color:var(--muted);font-size:13px">Keine kommenden Einträge.</p>`}`;
 }
+// Wischen nach links/rechts wechselt den Monat
+{ let sw = null, swBlock = 0; const main = calEl.querySelector(".cal-main");
+  const calGo = dir => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + dir, 1); renderCal();
+    const g = $("#calGrid"); g.classList.remove("swl", "swr"); void g.offsetWidth; g.classList.add(dir > 0 ? "swl" : "swr"); };
+  main.addEventListener("touchstart", e => { if (e.touches.length !== 1) { sw = null; return; } const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now() }; }, { passive: true });
+  main.addEventListener("touchend", e => { if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; const ok = Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && Date.now() - sw.t < 800; sw = null;
+    if (ok) { swBlock = Date.now(); calGo(dx < 0 ? 1 : -1); } }, { passive: true });
+  main.addEventListener("click", e => { if (Date.now() - swBlock < 400) { e.stopPropagation(); e.preventDefault(); } }, true); }
 calEl.addEventListener("click", e => {
   const day = e.target.closest("[data-day]");
   if (day) { const iso = day.dataset.day; if (iso === calSel) { eventDialog(null, S.active, iso); return; } calSel = iso; const [y, m] = iso.split("-").map(Number); if (m - 1 !== calMonth.getMonth()) calMonth = new Date(y, m - 1, 1); renderCal(); return; }
