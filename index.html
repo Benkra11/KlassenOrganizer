@@ -3099,7 +3099,7 @@ function upFrei(cls, s) {
 function upPlanStd(cls, s) { const n = +(cls.unt.wp[upD(s).getDay()] || 0); return n && !upFrei(cls, s) ? n : 0; }
 const upAusfAm = (cls, s) => cls.unt.ausf.filter(a => a.d === s).reduce((a, b) => a + (+b.n || 0), 0);
 const upStart = cls => cls.unt.start || planDefaults(cls).start;
-const upEnde = cls => { const e = cls.unt.ende || cls.plan?.end || planDefaults(cls).end; return e > upStart(cls) ? e : planDefaults(cls).end; };
+const upEnde = cls => { const st = upStart(cls), y = +st.slice(0, 4) + (+st.slice(5, 7) >= 8 ? 1 : 0), e = cls.unt.ende || `${y}-07-01`; return e > st ? e : `${y}-07-01`; };   // Standard: 01.07. des Schuljahres
 // Unterrichtseinheiten zwischen „Stoff ab“ und „Stoff bis“: Schultage ohne Ferien und Feiertage, mit Wochenstunden je Tag gewichtet
 function upSlots(cls) {
   const u = upData(cls), st = upStart(cls), en = upEnde(cls), hatWp = Object.values(u.wp).some(n => +n > 0), out = [];
