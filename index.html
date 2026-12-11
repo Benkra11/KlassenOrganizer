@@ -475,6 +475,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .btn.sm{padding:4px 9px;font-size:13px;min-height:0}
 .ferlist{display:grid;gap:4px;max-height:46vh;overflow:auto} .ferrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--paper)} .ferrow.fix{opacity:.7} .ferrow .d{font-size:13px;color:var(--muted);white-space:nowrap} .ferrow .s{font-size:12px;color:var(--muted)} .ferrow .btn{min-height:0;padding:3px 10px;font-size:13px}
 .ferneu{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end} .ferneu .inp{min-width:0} .ferneu #fert{flex:1 1 100%} .ferneu label{flex:1 1 140px} .ferneu label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}
+.upab{display:flex;gap:12px;flex-wrap:wrap} .upab label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:var(--muted);flex:0 1 200px}
 .upxtra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px} a.upchip{text-decoration:none;color:var(--ink)}
 .upunits{border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));border-left:4px solid var(--mc);border-radius:10px;background:color-mix(in srgb,var(--mc) 6%,var(--paper));padding:6px 10px;margin:0 0 8px} .upunits summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0} .upunit{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);gap:4px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)} .upunit b{font-size:13.5px} .upunit .upchips{justify-content:flex-end} a.upchip{text-decoration:none;color:var(--ink)} a.upfold{text-decoration:none;color:var(--ink)} a.btn{text-decoration:none} .upfoldc{background:color-mix(in srgb,var(--mc,var(--accent)) 10%,var(--paper));border-color:color-mix(in srgb,var(--mc,var(--accent)) 40%,var(--line2))}
 .upmbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -3097,6 +3098,18 @@ function upFrei(cls, s) {
 function upPlanStd(cls, s) { const n = +(cls.unt.wp[upD(s).getDay()] || 0); return n && !upFrei(cls, s) ? n : 0; }
 const upAusfAm = (cls, s) => cls.unt.ausf.filter(a => a.d === s).reduce((a, b) => a + (+b.n || 0), 0);
 const upStart = cls => cls.unt.start || planDefaults(cls).start;
+const upEnde = cls => { const e = cls.unt.ende || cls.plan?.end || planDefaults(cls).end; return e > upStart(cls) ? e : planDefaults(cls).end; };
+// Unterrichtseinheiten zwischen „Stoff ab“ und „Stoff bis“: Schultage ohne Ferien und Feiertage, mit Wochenstunden je Tag gewichtet
+function upSlots(cls) {
+  const u = upData(cls), st = upStart(cls), en = upEnde(cls), hatWp = Object.values(u.wp).some(n => +n > 0), out = [];
+  for (let d = upD(st); upIso(d) <= en && out.length < 6000; d = upAdd(d, 1)) {
+    const s = upIso(d), wd = d.getDay(); if (wd === 0 || wd === 6 || upFrei(cls, s)) continue;
+    const n = hatWp ? (+u.wp[wd] || 0) : 1; for (let i = 0; i < n; i++) out.push(s);
+  }
+  return out;
+}
+// Datum, bis zu dem eine bestimmte Stundenzahl laut Plan geschafft sein soll (Inhalte ausgewogen zwischen ab und bis verteilt)
+const upPlanDatum = (SL, cum, H) => SL.length && H > 0 ? SL[Math.min(SL.length - 1, Math.max(0, Math.ceil(cum / H * SL.length - 1e-9) - 1))] : null;
 function upVerf(cls, bis) {
   const st = upStart(cls); if (bis < st) return 0; let sum = 0;
   for (let d = upD(st), i = 0; upIso(d) <= bis && i < 800; d = upAdd(d, 1), i++) { const s = upIso(d); sum += Math.max(0, upPlanStd(cls, s) - upAusfAm(cls, s)); }
@@ -3111,7 +3124,7 @@ function upAnalyse(cls) {
   const u = upData(cls), heute = todayISO(), gestern = upIso(upAdd(new Date(), -1)), hatWp = Object.values(u.wp).some(n => +n > 0);
   let cum = 0, ist = 0;
   const ms = u.mods.map(m => { const tot = m.les.reduce((a, l) => a + l.d, 0), i = m.les.filter(l => upSt(cls, l)).reduce((a, l) => a + l.d, 0); const o = { m, a: cum, b: cum + tot, tot, ist: i }; cum += tot; ist += i; return o; });
-  const soll = hatWp ? Math.min(upVerf(cls, gestern), cum) : null;
+  const SL = upSlots(cls), soll = SL.length && cum ? Math.round(cum * SL.filter(s => s <= gestern).length / SL.length) : null;
   const amp = (r, v) => v || r >= 3 ? "rot" : r >= 1 ? "gelb" : "gruen";
   ms.forEach(x => {
     x.soll = soll == null ? null : Math.max(0, Math.min(soll - x.a, x.tot)); x.rueck = x.soll == null ? 0 : x.soll - x.ist;
@@ -3120,9 +3133,9 @@ function upAnalyse(cls) {
   });
   const rueck = soll == null ? 0 : soll - ist, verpasst = ms.some(x => x.verpasst);
   const aktuell = ms.find(x => !x.fertig && x.tot > 0) || null;
-  if (aktuell && hatWp) { aktuell.planEnde = aktuell.termin || upDatumNach(cls, upIso(upAdd(upD(upStart(cls)), -1)), aktuell.b); aktuell.prognose = upDatumNach(cls, gestern, Math.max(0, aktuell.b - ist)); }
+  if (aktuell) { aktuell.planEnde = aktuell.termin || upPlanDatum(SL, aktuell.b, cum); if (hatWp) aktuell.prognose = upDatumNach(cls, gestern, Math.max(0, aktuell.b - ist)); }
   let next = null; for (const x of ms) { const l = x.m.les.find(l => !upSt(cls, l)); if (l) { next = { m: x.m, l }; break; } }
-  return { ms, gesamt: cum, soll, ist, rueck, hatWp, ampel: cum && hatWp ? amp(rueck, verpasst) : "grau", aktuell, next };
+  return { ms, gesamt: cum, soll, ist, rueck, hatWp, ampel: cum && soll != null ? amp(rueck, verpasst) : "grau", aktuell, next, SL };
 }
 const upRueckTxt = r => r > 0 ? `${upStd(r)} hinter Plan` : r < 0 ? `${upStd(-r)} voraus` : "im Plan";
 const upBar = (ist, tot, soll, col) => `<div class="upbar"><i style="width:${tot ? Math.min(100, ist / tot * 100) : 0}%;${col ? `background:${col}` : ""}"></i>${soll != null && tot ? `<s style="left:calc(${Math.min(100, soll / tot * 100)}% - 1px)"></s>` : ""}</div>`;
@@ -3542,7 +3555,7 @@ function upView(cls) {
   const u = upData(cls), a = upAnalyse(cls), ed = UPUI.edit;
   const wp = [1, 2, 3, 4, 5].filter(i => +u.wp[i]).map(i => `${UP_WT[i]} ${u.wp[i]}`).join(", ");
   let h = `<div class="unt"><div class="uphead"><div></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${!isSport(cls) && a.gesamt && a.hatWp ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${!isSport(cls) && a.gesamt && a.soll != null ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
       ${ed ? `<button class="btn primary" data-u="edit">Bearbeiten beenden</button>` : ""}
       ${(u.gen || []).length ? `<button class="btn upgenbtn" data-u="gen">${UP_DIR} Sonstige Dateien</button>` : ""}
       <button class="upiconbtn" data-u="refresh" title="Material aktualisieren" aria-label="Material aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
@@ -3567,11 +3580,11 @@ function upView(cls) {
   const asc = seg.every((s, k) => s.c && s.c.endAuto && (!k || seg[k - 1].c.endAuto <= s.c.endAuto));
   let byDate = hasPm && (asc || seg.length > 0);
   let T0 = 0, T1 = 1;
-  if (a.hatWp && a.gesamt) { // Wochenstunden bekannt: Termine aus den Unterrichtsstunden, Ferien und Feiertage werden übersprungen
-    const st0 = upIso(upAdd(upD(upStart(cls)), -1)); T0 = tms(upStart(cls)); let prev = T0; byDate = true;
-    seg.forEach(s => { let c2 = s.x.a; s.x.m.les.forEach(l => { c2 += l.d || 0; const e = upDatumNach(cls, st0, c2); if (e) lesEnd[l.id] = e; });
-      s.end = s.x.termin || upDatumNach(cls, st0, s.x.b) || s.c?.endAuto || dISO(prev); segEnd[s.x.m.id] = s.end; s.a = prev; s.b = Math.max(prev + DAY, tms(s.end)); prev = s.b; });
-    T1 = Math.max(prev, hasPm ? tms(pm.end) : prev); }
+  if (a.gesamt && a.SL.length) { // Inhalte ausgewogen zwischen „Stoff ab“ und „Stoff bis“ verteilt (nach Stundenzahl; Ferien, Feiertage und Wochenenden ausgelassen)
+    T0 = tms(upStart(cls)); let prev = T0; byDate = true;
+    seg.forEach(s => { let c2 = s.x.a; s.x.m.les.forEach(l => { c2 += l.d || 0; const e = upPlanDatum(a.SL, c2, a.gesamt); if (e) lesEnd[l.id] = e; });
+      s.end = s.x.termin || upPlanDatum(a.SL, s.x.b, a.gesamt) || dISO(prev); segEnd[s.x.m.id] = s.end; s.a = prev; s.b = Math.max(prev + DAY, tms(s.end)); prev = s.b; });
+    T1 = Math.max(prev, tms(upEnde(cls))); }
   else if (hasPm && !asc) { // eigene Reihenfolge: Zeitraum nach Stunden auf das Schuljahr verteilen
     T0 = tms(pm.start); T1 = tms(pm.end); const W = seg.map(s => Math.max(1, s.x.tot || s.x.m.les.length || 1)), S = W.reduce((p, q) => p + q, 0) || 1; let cum = 0;
     seg.forEach((s, k) => { s.a = T0 + (T1 - T0) * cum / S; cum += W[k]; s.b = T0 + (T1 - T0) * cum / S; s.end = dISO(s.b); segEnd[s.x.m.id] = s.end;
@@ -3750,10 +3763,11 @@ async function upStudentExport(cls) {
 function upSetup(cls) {
   const u = upData(cls), a = upAnalyse(cls);
   modal(`<h3>Unterricht einrichten · ${esc(cls.name)}</h3>
-    <div class="field"><label>Erster Unterrichtstag (ab dann zählt der Plan)</label><input class="inp" type="date" id="ups" value="${upStart(cls)}" style="max-width:200px"></div>
+    <div class="field"><div class="upab"><label>Stoff ab …<input class="inp" type="date" id="ups" value="${upStart(cls)}"></label><label>Stoff bis …<input class="inp" type="date" id="upe" value="${upEnde(cls)}"></label></div>
+      <p class="hint" style="margin:4px 0 0">Die Themen werden nach ihrer Stundenzahl ausgewogen auf die Schultage dazwischen verteilt. Ferien, Feiertage und Wochenenden zählen nicht mit; sind Wochenstunden eingetragen, richtet sich die Verteilung nach den Stunden je Tag.</p></div>
     <div class="field"><label>Unterrichtsstunden pro Wochentag</label><div class="upwp">${[1, 2, 3, 4, 5].map(i => `<label>${UP_WT[i]}<input class="inp" type="number" min="0" max="8" data-wp="${i}" value="${+u.wp[i] || 0}"></label>`).join("")}</div>
       <p class="hint" style="margin:4px 0 0">Bayerische Ferien 2026/27 und Feiertage sind berücksichtigt, ebenso alle selbst eingetragenen Ferien. <a href="#" data-ferien>Ferien eintragen</a></p></div>
-    <div class="field"><label>Termine je Modul (optional)</label><div class="uptab">${a.ms.map(x => `<div><span>${esc(x.m.t)}</span><small>${x.tot} Std.${a.hatWp ? ` · laut Plan ${fmtDate(upDatumNach(cls, upIso(upAdd(upD(upStart(cls)), -1)), x.b) || "")}` : ""}</small><input class="inp" type="date" data-term="${x.m.id}" value="${u.term[x.m.id] || ""}"></div>`).join("") || `<p class="hint">Noch keine Module.</p>`}</div></div>
+    <div class="field"><label>Termine je Modul (optional)</label><div class="uptab">${a.ms.map(x => `<div><span>${esc(x.m.t)}</span><small>${x.tot} Std.${a.SL.length && a.gesamt ? ` · laut Plan bis ${fmtDate(upPlanDatum(a.SL, x.b, a.gesamt) || "")}` : ""}</small><input class="inp" type="date" data-term="${x.m.id}" value="${u.term[x.m.id] || ""}"></div>`).join("") || `<p class="hint">Noch keine Module.</p>`}</div></div>
     <div class="field"><label>Ausgefallene Stunden</label>${u.ausf.length ? `<div class="uptab">${[...u.ausf].sort((x, y) => y.d.localeCompare(x.d)).map(x => `<div><span>${UP_WT[upD(x.d).getDay()]} ${fmtDate(x.d)} · ${x.n} Std.</span><small>${esc(x.g || "")}</small><button class="btn sm" data-ausdel="${x.id}">🗑</button></div>`).join("")}</div>` : `<p class="hint">Noch keine Ausfälle eingetragen.</p>`}<button class="btn sm" data-u="ausfall" style="margin-top:6px">＋ Ausfall eintragen</button></div>
     ${upCatOf(cls) ? `<div class="field"><label>Materialien: OneDrive-Ordner „${esc(upCatOf(cls).dir)}“</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="upod" placeholder="Link aus OneDrive einfügen" value="${esc(u.odRaw || "")}" style="flex:1;min-width:220px"><button class="btn" data-x="odgo">Materialien zuordnen</button></div>
       <p class="hint" style="margin:4px 0 0">${u.od ? (cls.it ? `Verknüpft · Folien, ABs, Merkblätter und Quizze erscheinen beim jeweiligen Modul.` : `Verknüpft · Einführung, AB und Lösung erscheinen bei den passenden Themen.`) : `In der OneDrive-App beim Ordner (oder einer beliebigen Datei) auf ⋯ → „Link kopieren“ tippen und hier einfügen. Gilt dann für alle Mathe- und IT-Klassen.`}</p></div>` : ""}
@@ -3764,6 +3778,7 @@ function upSetup(cls) {
     m.addEventListener("change", e => { if (e.target.id === "uphide") { u.hide = e.target.checked; upSave(cls); return; }
       const t = e.target;
       if (t.id === "ups") { if (t.value) u.start = t.value; }
+      if (t.id === "upe") { if (!t.value) delete u.ende; else if (t.value <= upStart(cls)) { toast("„Stoff bis“ muss nach „Stoff ab“ liegen"); t.value = upEnde(cls); return; } else u.ende = t.value; }
       if (t.dataset.wp) { const n = Math.max(0, Math.min(8, +t.value || 0)); if (n) u.wp[t.dataset.wp] = n; else delete u.wp[t.dataset.wp]; }
       if (t.dataset.term) { if (t.value) u.term[t.dataset.term] = t.value; else delete u.term[t.dataset.term]; }
       store.save("c_" + cls.id);
