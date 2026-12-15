@@ -609,6 +609,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .gname:hover{border-color:var(--line)} .gname:focus{outline:none;border-color:var(--tc);background:var(--bg)}
 .ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:19px} .ghead i{width:18px;height:18px;border-radius:5px;background:var(--tc)}
 .gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:9px;line-height:13px;color:var(--muted);text-align:center} .gdot.white,.gsw.white{border-color:#cfcfcf}
+.sw-st.off{opacity:.35} .sw-st.pick{outline:3px solid var(--acc,#1f6f5c);outline-offset:-3px}
 .gpal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:8px;border-radius:10px;background:var(--bg)} .gsw{width:32px;height:32px;border-radius:8px;background:var(--sw);border:2px solid transparent;padding:0;cursor:pointer} .gsw.on{outline:3px solid var(--ink);outline-offset:2px} .ghead small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
 .gstu{display:flex;align-items:center;gap:10px;padding:5px 6px;margin:0 -6px;font-size:17px;font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gstu .av{width:36px;height:36px;font-size:12px} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
@@ -2651,22 +2652,25 @@ function stopwatch(colId, onlySids) {
   const liveNote = sec => { if (!thr?.length) return ""; let g = 6; for (let i = 0; i < thr.length; i++) if (sec >= thr[i]) { g = i + 1; break; }
     const nx = g > 1 ? thr[g - 2] : null; return `<span class="sw-ln">Note ${g}</span>${nx ? `<span class="sw-nx">Note ${g - 1} ab ${clock(nx)}</span>` : ""}`; };
   const st = {};   // sid → { t: Sekunden } | "nt" (nimmt nicht teil)
-  let t0 = 0, run = false, done = false, ntMode = false, iv = null;
+  let t0 = 0, run = false, done = false, ntMode = false, tmMode = false, iv = null;
+  const part = new Set();   // Planks: markierte Teilnehmer dieses Durchgangs (leer = alle)
+  const act = () => part.size ? list.filter(s => part.has(s.id)) : list;
   const el = document.createElement("div"); el.className = "clk sw";
   document.body.appendChild(el);
   const now = () => run ? (Date.now() - t0) / 1000 : 0;
   const elapsed = () => done ? (target ?? lastT) : now();
   let lastT = 0;
   const draw = () => {
-    const e = elapsed(), left = list.filter(s => !st[s.id]).length;
+    const e = elapsed(), left = act().filter(s => !st[s.id]).length;
     el.classList.toggle("big", run);
     el.innerHTML = `<div class="clk-head"><div><b>${esc(col.title)}${fit ? " – Planks" : ""}</b><div class="hint" style="margin:2px 0 0">${target ? `Note 1 ab ${kind === "aus" ? target / 60 + " min" : clock(target)} – wer so lange durchhält, bekommt Note 1` : "Unter ⋯ männlich/weiblich wählen, damit Noten berechnet werden."}</div></div>
-      <div class="row" style="gap:8px"><button class="btn${ntMode ? " primary" : ""}" data-sw="nt">${ntMode ? "✓ " : ""}Nicht-Teilnehmer markieren</button>
+      <div class="row" style="gap:8px">${kind === "pl" && !run && !done ? `<button class="btn${tmMode ? " primary" : ""}" data-sw="tm">${tmMode ? "✓ " : ""}Teilnehmer markieren${part.size ? ` (${part.size})` : ""}</button>` : ""}<button class="btn${ntMode ? " primary" : ""}" data-sw="nt">${ntMode ? "✓ " : ""}Nicht-Teilnehmer markieren</button>
       <button class="btn" data-sw="cancel">Abbrechen</button><button class="btn primary" data-sw="ok">${run || done ? "Beenden & übernehmen" : "Übernehmen"}</button></div></div>
       <div class="sw-bar"><span class="sw-time${clock(e).length > 4 ? " long" : ""}">${clock(e)}</span>${run ? `<span class="sw-live">${liveNote(e)}</span>` : ""}${!run && !done ? `<button class="btn primary sw-start" data-sw="start">▶ Start</button>` : done ? `<b style="color:var(--ok)">Zeit erreicht – alle Übrigen haben Note 1</b>` : `<span class="hint" style="margin:0">Noch ${left} dabei – Schüler antippen, sobald er aufhört</span>`}</div>
-      <div class="sw-grid">${list.map(s => { const v = st[s.id], g = v && v !== "nt" ? gradeOf(v.t) : null;
-        return `<button class="sw-st${v === "nt" ? " nt" : v ? " out" : ""}" data-swst="${s.id}">${avatar(s, "av sw-av")}<span class="sw-tx"><span class="nm">${esc(s.name)}</span>
-          <span class="sw-v">${v === "nt" ? "nimmt nicht teil" : v ? `${kind === "aus" ? fmtVal(v.t) + " min" : fmtVal(v.t)}${g ? ` · <b>Note ${g}</b>` : ""}` : done ? `<b>${kind === "aus" ? fmtVal(target) + " min" : fmtVal(target)} · Note 1</b>` : run ? "läuft …" : ""}</span></span></button>`; }).join("")}</div>`;
+      ${tmMode ? `<p class="hint" style="margin:0 0 8px"><b>Teilnehmer dieses Durchgangs antippen.</b> Nur sie werden gestoppt und bekommen eine Zeit; die anderen bleiben unverändert.${part.size ? ` <button class="btn" data-sw="tmall" style="min-height:0;padding:2px 10px;font-size:13px">Auswahl aufheben</button>` : ""}</p>` : ""}
+      <div class="sw-grid">${list.map(s => { const v = st[s.id], g = v && v !== "nt" ? gradeOf(v.t) : null, off = part.size && !part.has(s.id);
+        return `<button class="sw-st${v === "nt" ? " nt" : v ? " out" : ""}${off ? " off" : ""}${tmMode && part.has(s.id) ? " pick" : ""}" data-swst="${s.id}">${avatar(s, "av sw-av")}<span class="sw-tx"><span class="nm">${esc(s.name)}</span>
+          <span class="sw-v">${off ? "nicht in diesem Durchgang" : v === "nt" ? "nimmt nicht teil" : v ? `${kind === "aus" ? fmtVal(v.t) + " min" : fmtVal(v.t)}${g ? ` · <b>Note ${g}</b>` : ""}` : done ? `<b>${kind === "aus" ? fmtVal(target) + " min" : fmtVal(target)} · Note 1</b>` : run ? "läuft …" : ""}</span></span></button>`; }).join("")}</div>`;
   };
   const tick = () => {
     if (!run) return;
@@ -2674,12 +2678,12 @@ function stopwatch(colId, onlySids) {
     if (target && e >= target) { run = false; done = true; clearInterval(iv); draw(); return; }
     const tt = $(".sw-time", el); if (tt) { tt.textContent = clock(e); tt.classList.toggle("long", tt.textContent.length > 4); }
     const ln = $(".sw-live", el); if (ln) { const v = liveNote(e); if (ln.dataset.v !== v) { ln.innerHTML = v; ln.dataset.v = v; } }
-    if (list.every(s => st[s.id])) { run = false; clearInterval(iv); draw(); }
+    if (act().every(s => st[s.id])) { run = false; clearInterval(iv); draw(); }
   };
   const finish = () => {
     clearInterval(iv); const end = done ? target : now();
     cls.raw = cls.raw || {}; cls.raw[colId] = cls.raw[colId] || {};
-    list.forEach(s => {
+    act().forEach(s => {
       const v = st[s.id]; let val;
       if (v === "nt") val = "f";
       else if (v) val = fmtVal(v.t);
@@ -2692,18 +2696,22 @@ function stopwatch(colId, onlySids) {
   };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-sw]"); const k = b?.dataset.sw;
-    if (k === "start") { t0 = Date.now(); run = true; ntMode = false;   // Markier-Modus beim Start beenden
+    if (k === "start") { t0 = Date.now(); run = true; ntMode = false; tmMode = false;   // Markier-Modus beim Start beenden
       iv = setInterval(tick, 250); draw(); return; }
-    if (k === "nt") { ntMode = !ntMode; draw(); return; }
+    if (k === "nt") { ntMode = !ntMode; tmMode = false; draw(); return; }
+    if (k === "tm") { tmMode = !tmMode; ntMode = false; draw(); return; }
+    if (k === "tmall") { part.clear(); draw(); return; }
     if (k === "cancel") { if (!(run || Object.keys(st).length)) { clearInterval(iv); el.remove(); return; }
       confirmDlg("Die Stoppuhr wird abgebrochen, die gemessenen Zeiten gehen verloren.", "Abbrechen").then(ok => { if (ok) { clearInterval(iv); el.remove(); } }); return; }
     if (k === "ok") { finish(); return; }
     const sb = e.target.closest("[data-swst]"); if (!sb) return;
     const sid = sb.dataset.swst, v = st[sid];
+    if (tmMode && !run) { if (part.has(sid)) part.delete(sid); else { part.add(sid); if (v === "nt") delete st[sid]; } draw(); return; }
+    if (part.size && !part.has(sid)) return;
     if (ntMode) { if (v === "nt") delete st[sid]; else st[sid] = "nt"; draw(); return; }
     if (v === "nt") return;
     if (v) { if (run) delete st[sid]; draw(); return; }      // versehentlich angetippt → zurück ins Rennen
-    if (run) { st[sid] = { t: now() }; draw(); if (list.every(s => st[s.id])) { run = false; clearInterval(iv); lastT = now(); draw(); } }
+    if (run) { st[sid] = { t: now() }; draw(); if (act().every(s => st[s.id])) { run = false; clearInterval(iv); lastT = now(); draw(); } }
   });
   draw();
 }
