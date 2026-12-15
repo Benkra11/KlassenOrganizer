@@ -1050,7 +1050,9 @@ function laGrade(sex, jgst, disc, raw) {
   for (let g = 0; g < 5; g++) if (t.dir === "hi" ? v >= t.th[g] - 1e-9 : v <= t.th[g] + 1e-9) return g + 1;
   return 6;
 }
+const fitNote = raw => { const m = String(raw ?? "").match(/^N(\d(?:[.,]\d+)?)$/); if (!m) return null; const g = +m[1].replace(",", "."); return g >= 1 && g <= 6 ? g : null; };   // direkt eingetragene Note (z. B. Planks)
 function fitGrade(sex, jgst, disc, raw) {
+  if (/^N/.test(String(raw ?? ""))) return fitNote(raw);
   const t = FIT[jgst]?.[sex]?.[disc]; if (!t) return null;
   const v = FIT_DISC[disc].fmt === "time" ? toSec(raw) : toNum(raw); if (v == null) return null;
   for (let g = 0; g < 5; g++) if (v >= t[g]) return g + 1;
@@ -1335,6 +1337,7 @@ const isSport = cls => !!cls?.sport && cls.jgst >= 5 && cls.jgst <= 11;
 function sportGrade(cls, col, stu) {
   const raw = cls.raw?.[col.id]?.[stu.id]; if (raw == null || raw === "") return "";
   if (raw === "f") return "f";
+  if (col.sport.test === "fitd" && /^N/.test(String(raw))) { const g = fitNote(raw); return g == null ? "" : String(g); }
   const sex = cls.sex; if (!sex) return "";
   if (col.sport.test === "la") { const g = laGrade(sex, cls.jgst, col.sport.disc, raw); return g == null ? "" : String(g); }
   if (col.sport.test === "fitd") { const g = fitGrade(sex, cls.jgst, col.sport.disc, raw); return g == null ? "" : String(g); }
@@ -1352,8 +1355,9 @@ const recomputeAllSport = cls => cls.columns.forEach(c => c.sport && recomputeSp
 function sportRawText(cls, col, sid) {
   const raw = cls.raw?.[col.id]?.[sid]; if (raw == null || raw === "") return "";
   if (raw === "f") return "fehlt";
-  if (col.sport.test !== "fit") return String(raw).replace(".", ",");
-  return ["pl", "su", "sp"].map(k => raw[k] ? String(raw[k]).replace(".", ",") : "–").join(" · ");
+  const tx = v => /^N/.test(String(v)) ? "Note " + String(v).slice(1).replace(".", ",") : String(v).replace(".", ",");
+  if (col.sport.test !== "fit") return tx(raw);
+  return ["pl", "su", "sp"].map(k => raw[k] ? tx(raw[k]) : "–").join(" · ");
 }
 function sportColLabel(cls, col) {
   if (col.sport.test === "fit") return "Fitnesstest";
@@ -2388,29 +2392,32 @@ function sportDialog(colId, sid) {
   const fit = col.sport.test === "fit", fitd = col.sport.test === "fitd";
   const fields = fit ? ["pl", "su", "sp"] : [col.sport.disc];
   const meta = k => fit || fitd ? FIT_DISC[k] : LA_DISC[k];
-  const val0 = k => raw0 === "f" || raw0 == null ? "" : fit ? (raw0[k] || "") : raw0;
+  const val0r = k => raw0 === "f" || raw0 == null ? "" : fit ? (raw0[k] || "") : raw0;
+  const isN = k => /^N/.test(String(val0r(k))), val0 = k => isN(k) ? String(val0r(k)).slice(1) : val0r(k);
+  const canN = k => (fit || fitd) && k === "pl";   // Planks: Note auch direkt eintragbar
   const idx = cls.students.indexOf(stu);
   modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)} · Jgst. ${cls.jgst}${cls.sex ? " · " + (cls.sex === "w" ? "weiblich" : "männlich") : ""} · Nr. ${idx + 1} von ${cls.students.length}</p>
     ${cls.sex ? "" : `<p class="hint" style="color:var(--no);margin-top:-4px">Noten werden erst berechnet, wenn unter ⋯ männlich oder weiblich gewählt ist.</p>`}
-    ${fields.map(k => `<div class="field"><label>${meta(k).l}<span id="spec_${k}" style="text-transform:none;letter-spacing:0;font-weight:500"></span> – Wert in ${meta(k).u}</label>
-      <div class="svrow">${(() => { const ck = (fit || fitd) && meta(k).fmt === "num"; return `<div class="svwrap" style="grid-column:span ${ck ? 2 : 3}"><input class="inp" data-sv="${k}" data-fmt="${meta(k).fmt}" inputmode="none" autocomplete="off" style="font-size:22px;text-align:center;font-variant-numeric:tabular-nums" value="${esc(String(val0(k)).replace(".", ","))}" placeholder="${meta(k).fmt === "time" ? "z. B. 1:20" : "z. B. " + (meta(k).u === "m" ? "4,12" : meta(k).u === "s" ? "8,4" : "25")}"><span class="svg" id="sg_${k}"></span></div>
-      ${ck ? `<button class="btn" data-clk="${k}" aria-label="Klicker zum Zählen">👆 Klicker</button>` : ""}`; })()}</div></div>`).join("")}
+    ${fields.map(k => `<div class="field"><label>${meta(k).l}<span id="spec_${k}" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="unit_${k}"> – ${isN(k) ? "Note (1–6)" : "Wert in " + meta(k).u}</span></label>
+      <div class="svrow">${(() => { const ck = (fit || fitd) && meta(k).fmt === "num"; return `<div class="svwrap" style="grid-column:span ${ck || canN(k) ? 2 : 3}"><input class="inp" data-sv="${k}" data-fmt="${isN(k) ? "grade" : meta(k).fmt}" inputmode="none" autocomplete="off" style="font-size:22px;text-align:center;font-variant-numeric:tabular-nums" value="${esc(String(val0(k)).replace(".", ","))}" placeholder="${isN(k) ? "Note 1–6" : meta(k).fmt === "time" ? "z. B. 1:20" : "z. B. " + (meta(k).u === "m" ? "4,12" : meta(k).u === "s" ? "8,4" : "25")}"><span class="svg" id="sg_${k}"></span></div>
+      ${ck ? `<button class="btn" data-clk="${k}" aria-label="Klicker zum Zählen">👆 Klicker</button>` : ""}${canN(k) ? `<button class="btn${isN(k) ? " on" : ""}" data-nm="${k}" aria-pressed="${isN(k)}">${isN(k) ? "⏱ Zeit" : "Note"}</button>` : ""}`; })()}</div></div>`).join("")}
     ${fit ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px"><span style="font-weight:600">Fitnesstest-Note (je 0,33)</span><b id="sgt" style="font-size:22px"></b></div>` : ""}
     <div class="kp">${["7", "8", "9", "4", "5", "6", "1", "2", "3"].map(d => `<button data-kp="${d}">${d}</button>`).join("")}<button data-kp="sep" id="kpsep">,</button><button data-kp="0">0</button><button data-kp="bs" aria-label="Löschen">⌫</button></div>
     ${swKind(col) ? `<button class="btn" data-x="swall" style="width:100%;min-height:48px;margin-top:8px">⏱ Alle bewerten – Stoppuhr für die ganze Klasse</button>` : ""}
     <div class="actions"><button class="btn left" data-x="f">fehlt</button><button class="btn" data-x="clear">Leeren</button><button class="btn" data-x="done">Fertig</button><button class="btn primary" data-x="next">Speichern & weiter</button></div>`,
     (m, close) => {
       const inputs = [...m.querySelectorAll("[data-sv]")];
+      const valOf = k => { const i = $(`[data-sv="${k}"]`, m), v = i.value.trim(); return i.dataset.fmt === "grade" && v ? "N" + v.replace(",", ".") : v; };
       const preview = () => {
         const sex = cls.sex;
         fields.forEach(k => {
-          const v = $(`[data-sv="${k}"]`, m).value;
-          const g = !sex ? null : fit || fitd ? fitGrade(sex, cls.jgst, k, v) : laGrade(sex, cls.jgst, k, v);
-          $("#sg_" + k, m).textContent = !sex && v ? "m/w?" : g != null ? "Note " + g : "";
+          const v = valOf(k), gr = /^N/.test(v);
+          const g = gr ? fitNote(v) : !sex ? null : fit || fitd ? fitGrade(sex, cls.jgst, k, v) : laGrade(sex, cls.jgst, k, v);
+          $("#sg_" + k, m).textContent = gr ? (g != null ? "Note " + String(g).replace(".", ",") : "1–6") : !sex && v ? "m/w?" : g != null ? "Note " + g : "";
           if (!fit && !fitd) { const t = sex ? laTable(sex, cls.jgst, k) : null; $("#spec_" + k, m).textContent = t?.spec ? ` (${t.spec})` : sex && !t ? " (für dieses Geschlecht nicht in der Tabelle)" : ""; }
         });
         if (fit) {
-          const gs = fields.map(k => cls.sex ? fitGrade(cls.sex, cls.jgst, k, $(`[data-sv="${k}"]`, m).value) : null);
+          const gs = fields.map(k => { const v = valOf(k); return /^N/.test(v) ? fitNote(v) : cls.sex ? fitGrade(cls.sex, cls.jgst, k, v) : null; });
           $("#sgt", m).textContent = gs.every(g => g != null) ? showGrade(String(Math.round(gs.reduce((a, g) => a + g * FIT_W, 0) / (3 * FIT_W) * 100) / 100)) : "–";
         }
       };
@@ -2424,18 +2431,22 @@ function sportDialog(colId, sid) {
         let v = act.value;
         if (k === "bs") v = v.slice(0, -1);
         else if (k === "sep") { const s = act.dataset.fmt === "time" ? ":" : ","; if (!/[,:.]/.test(v)) v = (v || "0") + s; }
-        else { if (act.dataset.fmt === "time" && /:\d\d$/.test(v)) return; v += k; }
+        else { if (act.dataset.fmt === "time" && /:\d\d$/.test(v)) return; if (act.dataset.fmt === "grade" && (/,\d/.test(v) || (/^\d$/.test(v)))) return; v += k; }
         act.value = v; preview();
       });
       preview(); setTimeout(() => inputs[0]?.focus(), 60);
       const commit = () => {
-        if (fit) { const o = {}; fields.forEach(k => { const v = $(`[data-sv="${k}"]`, m).value.trim(); if (v) o[k] = v; }); if (Object.keys(o).length) cls.raw[colId][sid] = o; else delete cls.raw[colId][sid]; }
-        else { const v = inputs[0].value.trim(); if (v) cls.raw[colId][sid] = v; else delete cls.raw[colId][sid]; }
+        if (fit) { const o = {}; fields.forEach(k => { const v = valOf(k); if (v) o[k] = v; }); if (Object.keys(o).length) cls.raw[colId][sid] = o; else delete cls.raw[colId][sid]; }
+        else { const v = valOf(fields[0]); if (v) cls.raw[colId][sid] = v; else delete cls.raw[colId][sid]; }
         recomputeSport(cls, col); store.save("c_" + cls.id); render();
       };
       const next = () => { const n = cls.students[idx + 1]; close(); if (n) sportDialog(colId, n.id); };
       inputs.forEach((i, j) => i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (inputs[j + 1]) inputs[j + 1].focus(); else { commit(); next(); } } }));
       m.addEventListener("click", e => {
+        const nm = e.target.closest("[data-nm]");
+        if (nm) { const i = $(`[data-sv="${nm.dataset.nm}"]`, m), toN = i.dataset.fmt !== "grade";
+          i.dataset.fmt = toN ? "grade" : meta(nm.dataset.nm).fmt; i.value = ""; i.placeholder = toN ? "Note 1–6" : "z. B. 1:20";
+          nm.textContent = toN ? "⏱ Zeit" : "Note"; $("#unit_" + nm.dataset.nm, m).textContent = " – " + (toN ? "Note (1–6)" : "Wert in " + meta(nm.dataset.nm).u); nm.classList.toggle("on", toN); nm.setAttribute("aria-pressed", toN); setAct(i); i.focus(); preview(); return; }
         const ck = e.target.closest("[data-clk]");
         if (ck) { const inp = $(`[data-sv="${ck.dataset.clk}"]`, m); close();   // Wertefenster schließen; das Ergebnis des Klickers wird direkt gespeichert
           clicker(`${stu.name} · ${meta(ck.dataset.clk).l}`, parseInt(inp.value) || 0, n => { inp.value = String(n); commit(); toast(`${stu.name}: ${n} gespeichert`); }); return; }
