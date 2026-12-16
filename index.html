@@ -1511,9 +1511,7 @@ function render() {
       const mx = Math.max(1, ...dist);
       const miss = isAusfrage(c) ? 0 : vals.filter(v => !v || v === "f").length;
       h += `<td><button class="foot footbtn" data-gopen="${c.id}">${miss ? `<span class="lbl" style="color:var(--no);font-weight:700">${miss === 1 ? "1 fehlt" : miss + " fehlen"}</span>` : ""}${isAusfrage(c) ? `<span class="lbl">Ausfrage ›</span>` : `<b>Ø ${nums.length ? fmtNum(nums.reduce((a, b) => a + b, 0) / nums.length) : "–"}</b>`}${needGen(cls, c) ? `<span class="genw" title="Schnitt schlechter als 4,0 – Genehmigung der Schulleitung nötig">⚠ Genehmigung</span>` : ""}`;
-      const an = anschlaege(cls, c);
-      if (an) h += `<span class="ansch"><b>${an.toLocaleString("de-DE")}</b> Anschläge · ${colHalf(c).split("-")[1]}. HJ</span>`;
-      else if (nums.length) h += `<div class="dist">${dist.map(n => `<span style="height:${Math.round(n / mx * 100)}%" title="${n}"></span>`).join("")}</div><div class="distl">${dist.map(n => `<span>${n}</span>`).join("")}</div>`;
+      if (nums.length) h += `<div class="dist">${dist.map(n => `<span style="height:${Math.round(n / mx * 100)}%" title="${n}"></span>`).join("")}</div><div class="distl">${dist.map(n => `<span>${n}</span>`).join("")}</div>`;
       h += `</button></td>`;
     } else if (c.type === "check") {
       const ok = vals.filter(v => v === "ok").length, no = vals.filter(v => v === "no").length;
