@@ -611,7 +611,6 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:19px} .ghead i{width:18px;height:18px;border-radius:5px;background:var(--tc)}
 .gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:9px;line-height:13px;color:var(--muted);text-align:center} .gdot.white,.gsw.white{border-color:#cfcfcf}
 .sw-st.off{opacity:.35} .sw-st.pick{outline:3px solid var(--acc,#1f6f5c);outline-offset:-3px}
-.narch{margin:10px 0 4px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)} .narch summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px} .narow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px} .narow:first-of-type{border-top:0} .narow span{flex:1;min-width:0;white-space:pre-wrap} .narow small{color:var(--muted);white-space:nowrap} .narow .btn{min-height:0;padding:3px 9px}
 .gpal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:8px;border-radius:10px;background:var(--bg)} .gsw{width:32px;height:32px;border-radius:8px;background:var(--sw);border:2px solid transparent;padding:0;cursor:pointer} .gsw.on{outline:3px solid var(--ink);outline-offset:2px} .ghead small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
 .gstu{display:flex;align-items:center;gap:10px;padding:5px 6px;margin:0 -6px;font-size:17px;font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gstu .av{width:36px;height:36px;font-size:12px} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
@@ -1847,8 +1846,8 @@ function columnDialog(col) {
       ${(isSport(cls) ? [0.33, 0.5, 1, 2, 3] : [0.5, 1, 2, 3]).map(w => `<button data-v="${w}" class="${weight === w ? "on" : ""}">×${String(w).replace(".", ",")}</button>`).join("")}</div>
       <p class="hint" style="margin:6px 0 0">z. B. Schulaufgabe ×2, kleiner Leistungsnachweis ×1</p></div>
     ${isNew ? "" : `<div class="field"><label>Position</label><div class="row"><button class="btn" data-x="left">◀ nach links</button><button class="btn" data-x="right">nach rechts ▶</button></div></div>`}
-    ${isNew && cls.columns.some(c => c.arch) ? `<div class="field"><label>Archivierte Abhaken-Spalten</label><div class="row">${cls.columns.filter(c => c.arch).map(c => `<button class="fchip" data-unarch="${c.id}">↺ ${esc(c.title)}${c.date ? ` · ${fmtDate(c.date)}` : ""}</button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Antippen, um die Spalte mit allen Haken wieder einzublenden.</p></div>` : ""}
-    <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Spalte löschen</button>`}${!isNew && col.type === "check" ? `<button class="btn left" data-x="arch">Archivieren</button>` : ""}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
+    ${isNew && cls.columns.some(c => c.arch) ? `<div class="field"><label>Archivierte Spalten</label><div class="row">${cls.columns.filter(c => c.arch).map(c => `<button class="fchip" data-unarch="${c.id}">↺ ${esc(c.title)}${c.date ? ` · ${fmtDate(c.date)}` : ""}</button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Antippen, um die Spalte mit allen Haken wieder einzublenden.</p></div>` : ""}
+    <div class="actions">${isNew ? "" : `<button class="btn danger left" data-x="del">Spalte löschen</button>`}${!isNew && (col.type === "check" || col.type === "text") ? `<button class="btn left" data-x="arch" title="Spalte ausblenden – Einträge bleiben erhalten">Archivieren</button>` : ""}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">${isNew ? "Anlegen" : "Speichern"}</button></div>`,
     (m, close) => {
       m.querySelectorAll("[data-unarch]").forEach(b => b.addEventListener("click", () => {
         const c = cls.columns.find(x => x.id === b.dataset.unarch); if (!c) return;
@@ -1896,6 +1895,7 @@ function columnDialog(col) {
           if (type === "grade" && sportCfg) c.sport = { ...sportCfg };
           else if (type === "grade" && ["#cdisc", "#cfit"].some(id => $(id, m) && !$(id, m).classList.contains("hidden"))) { toast("Bitte eine Disziplin wählen."); return; }
           cls.columns.push(c);
+          if (type === "text") cls.columns.forEach(x => { if (x.arch && x.type === "text") delete x.arch; });   // neue Notiz: archivierte Notiz-Spalten wieder einblenden
           close(); store.save("c_" + cls.id); render();
           requestAnimationFrame(() => { const sc = $(".sheet"); if (sc) sc.scrollLeft = sc.scrollWidth; });
         } else {
@@ -2036,19 +2036,12 @@ function studentDialog(sid) {
     });
 }
 
-// Notiz archivieren: wird aus der Tabelle genommen, bleibt aber erhalten (Notizen-Übersicht → „Archiviert“)
-function noteArchive(cls, c, s, t) {
-  cls.narch = cls.narch || {}; const A = (cls.narch[c] = cls.narch[c] || {}); (A[s] = A[s] || []).unshift({ t, d: todayISO() });
-  if (cls.cells[c]) delete cls.cells[c][s];
-}
-const noteArchived = (cls, c, s) => cls.narch?.[c]?.[s] || [];
 function textDialog(c, s) {
   const cls = cur(), col = cls.columns.find(x => x.id === c), stu = cls.students.find(x => x.id === s);
-  const v = cls.cells[c]?.[s] || "", old = noteArchived(cls, c, s);
-  modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)}${col.date ? " · " + fmtDate(col.date) : ""}</p>
+  const v = cls.cells[c]?.[s] || "";
+  modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)} · ${fmtDate(col.date)}</p>
     <div class="field"><input class="inp" id="tv" value="${esc(v)}" placeholder="Notiz"></div>
-    ${old.length ? `<details class="narch"><summary>Archiviert (${old.length})</summary>${old.map(a => `<div class="narow"><span>${esc(a.t)}</span><small>${fmtDate(a.d)}</small></div>`).join("")}</details>` : ""}
-    <div class="actions"><button class="btn left" data-x="clear">Leeren</button>${v ? `<button class="btn left" data-x="arch" title="Notiz aus der Tabelle nehmen und aufbewahren">🗄️ Archivieren</button>` : ""}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
+    <div class="actions"><button class="btn left" data-x="clear">Leeren</button><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
     (m, close) => {
       const inp = $("#tv", m); setTimeout(() => inp.focus(), 50);
       const setv = val => { cls.cells[c] = cls.cells[c] || {}; if (val) cls.cells[c][s] = val; else delete cls.cells[c][s]; store.save("c_" + cls.id); close(); render(); };
@@ -2056,7 +2049,6 @@ function textDialog(c, s) {
       m.addEventListener("click", e => {
         const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
         if (x === "cancel") close(); if (x === "ok") setv(inp.value.trim()); if (x === "clear") setv("");
-        if (x === "arch") { const t = inp.value.trim() || v; if (t) noteArchive(cls, c, s, t); store.save("c_" + cls.id); close(); render(); toast("Notiz archiviert"); }
       });
     });
 }
@@ -2334,27 +2326,14 @@ function noteList(colId) {
   const cls = cur(), col = cls.columns.find(c => c.id === colId); if (!col) return;
   const vals = cls.cells[colId] || {};
   const withNote = cls.students.filter(s => vals[s.id]);
-  const arch = () => cls.students.flatMap(s => noteArchived(cls, colId, s.id).map((a, i) => ({ s, a, i })));
-  const archHtml = () => { const A = arch(); return A.length ? `<details class="narch" id="narch"${A.length && !withNote.length ? " open" : ""}><summary>Archiviert (${A.length})</summary>${A.map(({ s, a, i }) => `<div class="narow"><span><b>${esc(s.name)}</b><br>${esc(a.t)}</span><small>${fmtDate(a.d)}</small><button class="btn" data-nr="${s.id}|${i}" title="In die Tabelle zurückholen">↩︎</button><button class="btn" data-nd="${s.id}|${i}" title="Endgültig löschen" aria-label="Löschen">🗑</button></div>`).join("")}</details>` : ""; };
-  modal(`<h3>Notizen</h3><p class="hint">${esc(col.title)}${col.date ? " · " + fmtDate(col.date) : ""}${withNote.length ? " – antippen zum Bearbeiten, 🗄️ zum Archivieren." : ""}</p>
-    ${withNote.length ? withNote.map(s => `<div class="row" style="gap:6px;align-items:stretch;margin-bottom:6px"><button class="chip" data-nt="${s.id}" style="border-color:var(--line);align-items:flex-start;flex:1;margin:0">${avatar(s)}<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(s.name)}</span><span style="display:block;font-size:13.5px;white-space:pre-wrap;margin-top:2px">${esc(vals[s.id])}</span></span></button><button class="btn" data-na="${s.id}" title="Notiz archivieren" aria-label="Notiz archivieren">🗄️</button></div>`).join("")
-      : `<p style="text-align:center;color:var(--muted);margin:18px 0">Keine aktuellen Notizen in dieser Spalte.</p>`}
-    <div id="narchw">${archHtml()}</div>
-    <div class="actions">${withNote.length > 1 ? `<button class="btn left" data-x="archall">Alle archivieren</button>` : ""}<button class="btn primary" data-x="close">Fertig</button></div>`,
+  modal(`<h3>Notizen</h3><p class="hint">${esc(col.title)}${col.date ? " · " + fmtDate(col.date) : ""}${withNote.length ? " – antippen zum Bearbeiten." : ""}</p>
+    ${withNote.length ? withNote.map(s => `<button class="chip" data-nt="${s.id}" style="border-color:var(--line);margin-bottom:6px;align-items:flex-start">${avatar(s)}<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(s.name)}</span><span style="display:block;font-size:13.5px;white-space:pre-wrap;margin-top:2px">${esc(vals[s.id])}</span></span></button>`).join("")
+      : `<p style="text-align:center;color:var(--muted);margin:18px 0">Noch keine Notizen in dieser Spalte.</p>`}
+    <div class="actions"><button class="btn primary" data-x="close">Fertig</button></div>`,
     (m, close) => m.addEventListener("click", e => {
       const nt = e.target.closest("[data-nt]");
       if (nt) { close(); textDialog(colId, nt.dataset.nt); return; }
-      const na = e.target.closest("[data-na]");
-      if (na) { noteArchive(cls, colId, na.dataset.na, vals[na.dataset.na]); store.save("c_" + cls.id); close(); render(); noteList(colId); toast("Notiz archiviert"); return; }
-      const nr = e.target.closest("[data-nr],[data-nd]");
-      if (nr) { const [sid, i] = (nr.dataset.nr || nr.dataset.nd).split("|"), L = noteArchived(cls, colId, sid), a = L[+i]; if (!a) return;
-        if (nr.dataset.nr) { if (cls.cells[colId]?.[sid]) { toast("Es gibt schon eine aktuelle Notiz – erst archivieren oder leeren"); return; } (cls.cells[colId] = cls.cells[colId] || {})[sid] = a.t; }
-        else if (!confirm("Archivierte Notiz endgültig löschen?")) return;
-        L.splice(+i, 1); if (!L.length) delete cls.narch[colId][sid];
-        store.save("c_" + cls.id); close(); render(); noteList(colId); return; }
-      const x = e.target.closest("[data-x]")?.dataset.x;
-      if (x === "archall") { withNote.forEach(s => noteArchive(cls, colId, s.id, vals[s.id])); store.save("c_" + cls.id); close(); render(); noteList(colId); toast(`${withNote.length} Notizen archiviert`); return; }
-      if (x) close();
+      if (e.target.closest("[data-x]")) close();
     }));
 }
 function parseGradeList(text) {
@@ -4285,6 +4264,7 @@ seatsEl.addEventListener("input", e => {
   const v = e.target.value.trim(), c = noteCol(cls, !!v); if (!c) return;
   cls.cells[c.id] = cls.cells[c.id] || {};
   if (v) cls.cells[c.id][seatSel.sid] = v; else delete cls.cells[c.id][seatSel.sid];
+  if (v && c.arch) { delete c.arch; toast(`„${c.title}“ wieder eingeblendet`); }   // neue Notiz: archivierte Notiz-Spalte wieder anzeigen
   store.save("c_" + cls.id);
 });
 seatsEl.addEventListener("keydown", e => { if (e.target.id === "seatNote" && e.key === "Enter") e.target.blur(); });
