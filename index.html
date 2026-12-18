@@ -2575,7 +2575,9 @@ function tourSetup(cls) {
 function tourView(cls) {
   const t = cls.tour; let tab = "plan", iv = null, end = 0, runSlot = -1, tsp = null;   // tsp: Tabelle gesamt (null) oder je Sportart
   const el = document.createElement("div"); el.className = "clk tour"; document.body.appendChild(el);
-  const tm = i => `<span class="tteam" style="--tc:${TEAM_COL[i][1]}"><i></i>${esc(t.teams[i].name)}</span>`;
+  let tpick = null;   // Mannschaft, deren Farbauswahl offen ist
+  const tc = i => t.teams[i]?.col || TEAM_COL[i][1], tcName = c => (GRP_PAL.find(p => p[1] === c) || [""])[0];
+  const tm = i => `<span class="tteam" style="--tc:${tc(i)}"><i></i>${esc(t.teams[i].name)}</span>`;
   const KIND = { final: "Finale", third: "Spiel um Platz 3" };
   const groupDone = () => t.matches.filter(m => !m.kind).every(m => m.ga != null && m.gb != null);
   // nach der Gruppenphase die Plätze ins Finale einsetzen (solange dort noch nichts eingetragen ist)
@@ -2602,7 +2604,8 @@ function tourView(cls) {
     const table = (t.mode === "two" ? `<div class="seg" id="tsps" style="margin-bottom:10px;width:auto;display:inline-flex">${[[null, "Gesamt"], [0, t.sports[0]], [1, t.sports[1]]].map(([v, l]) => `<button data-sp="${v ?? ""}" class="${tsp === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "") + `<table class="ttab"><thead><tr><th>#</th><th style="text-align:left">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
       ${trows.map((r, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${tm(r.i)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tg}:${r.gg}</td><td>${r.tg - r.gg > 0 ? "+" : ""}${r.tg - r.gg}</td><td><b>${r.pt}</b></td></tr>`).join("")}</tbody></table>
       <p class="hint">Gruppenphase: Sieg 3 Punkte, Unentschieden 1 Punkt. Bei Gleichstand zählt die Tordifferenz, dann die geschossenen Tore.${t.matches.some(m => m.kind) ? " Finalspiele zählen nicht zur Tabelle." : ""}</p>`;
-    const teams = `<div class="tteams">${t.teams.map((x, i) => `<div class="tteamcard" style="--tc:${TEAM_COL[i][1]}"><div class="tteamhead"><i></i><input class="inp" data-tn="${i}" value="${esc(x.name)}"></div>
+    const teams = `<p class="hint" style="margin:0 0 8px">Farbfeld antippen, um die Mannschaftsfarbe zu ändern.</p><div class="tteams">${t.teams.map((x, i) => `<div class="tteamcard" style="--tc:${tc(i)}"><div class="tteamhead"><button class="gdot${tc(i) === "#ffffff" ? " white" : ""}" data-tcol="${i}" aria-label="Farbe ändern" title="Farbe ändern"></button><input class="inp" data-tn="${i}" value="${esc(x.name)}"></div>
+      ${tpick === i ? `<div class="gpal">${GRP_PAL.map(([n, c]) => `<button class="gsw${c === tc(i) ? " on" : ""}${c === "#ffffff" ? " white" : ""}" data-tpc="${c}" style="--sw:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>` : ""}
       ${x.sids.map(sid => cls.students.find(s => s.id === sid)).filter(Boolean).map(s => `<div class="tstu">${avatar(s)}<span>${esc(s.name)}</span></div>`).join("") || `<p class="hint">Keine Schüler zugeteilt</p>`}</div>`).join("")}</div>
       <button class="btn" data-tt="remix" style="margin-top:10px">🔀 Schüler neu verteilen</button>`;
     const sy = $(".tbody", el)?.scrollTop || 0, prevTab = el.dataset.ttab;   // Scrollposition beim Neuzeichnen behalten
@@ -2620,6 +2623,11 @@ function tourView(cls) {
   };
   const tick = () => { const left = (end - Date.now()) / 1000, x = $(".ttime", el); if (x) x.textContent = fmt(Math.max(0, left)); if (left <= 0) { clearInterval(iv); iv = null; runSlot = -1; draw(); toast("Spielzeit vorbei"); } };
   el.addEventListener("click", e => {
+    const tcb = e.target.closest("[data-tcol]"); if (tcb) { const i = +tcb.dataset.tcol; tpick = tpick === i ? null : i; draw(); return; }
+    const tpc = e.target.closest("[data-tpc]");
+    if (tpc && tpick != null) { const x = t.teams[tpick], alt = tcName(tc(tpick)) || TEAM_COL[tpick][0];
+      if (!x.name || x.name === alt) x.name = tcName(tpc.dataset.tpc) || x.name;   // Farbname als Mannschaftsname mitändern, wenn nicht selbst benannt
+      x.col = tpc.dataset.tpc; tpick = null; save(); draw(); return; }
     const s = e.target.closest("[data-ts]");
     if (s) { const [k, side, d] = s.dataset.ts.split(":"), m = t.matches[+k], key = side === "a" ? "ga" : "gb", o = side === "a" ? "gb" : "ga";
       m[key] = Math.max(0, (m[key] ?? 0) + +d); if (m[o] == null) m[o] = 0; save(); draw(); return; }
