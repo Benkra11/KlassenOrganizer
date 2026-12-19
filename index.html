@@ -409,8 +409,8 @@ td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
 .tscore button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);font-size:20px;font-weight:700}
 .ttab{border-collapse:collapse;width:100%;background:var(--paper);border-radius:12px;overflow:hidden} .ttab th,.ttab td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:15px}
 .ttab th{font-size:12px;text-transform:uppercase;color:var(--muted)}
-.tteams{display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));gap:12px} @media (max-width:640px){.tteams{grid-template-columns:repeat(min(var(--gc,2),2),minmax(0,1fr))}} .tteamcard .tstu{font-size:clamp(18px,2.4vw,26px);font-weight:600;padding:5px 0;display:flex;align-items:center;gap:12px} .tteamcard .tstu .av{width:44px;height:44px;font-size:14px;flex:none} .tteamhead .inp{font-size:22px}
-.tteamcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:12px 16px}
+.tteams{display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));gap:12px} @media (max-width:640px){.tteams{grid-template-columns:repeat(min(var(--gc,2),2),minmax(0,1fr))}} .tteamcard .tstu{font-size:var(--fs,24px);line-height:1.15;font-weight:600;padding:calc(var(--fs,24px)*.15) 0;display:flex;align-items:center;gap:.45em} .tteamcard .tstu .av{width:3em;height:3em;font-size:.55em;flex:none;white-space:nowrap} .tteamhead .inp{font-size:22px} .gstu>span:not(.gkl),.tteamcard .tstu>span{min-width:0;overflow:hidden}
+.tteamcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:calc(var(--fs,24px)*.4) 16px}
 .tteamhead{display:flex;align-items:center;gap:8px;margin-bottom:6px} .tteamhead i{width:16px;height:16px;border-radius:4px;background:var(--tc);flex-shrink:0} .tteamhead .inp{padding:6px 10px;font-weight:700}
 .tstu{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
 .sw-bar{display:flex;align-items:center;gap:16px;padding:4px 2px} .sw-time{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;min-width:140px} .sw-start{min-height:52px;font-size:18px;padding:0 26px}
@@ -613,7 +613,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .btn.cambtn{background:#3d4a5c;border-color:#3d4a5c;color:#fff}
 .grp .gbody{flex:1;overflow:auto;padding-bottom:10px}
 .ggrid{display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));gap:12px} @media (max-width:640px){.ggrid{grid-template-columns:repeat(min(var(--gc,2),2),minmax(0,1fr))}}
-.gcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:12px 16px;min-height:160px}
+.gcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:calc(var(--fs,24px)*.4) 16px}
 .gcard.tgt{outline:3px dashed var(--tc);outline-offset:2px;cursor:pointer}
 .gname{flex:1;min-width:0;font:inherit;font-weight:800;font-size:24px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin-left:-4px}
 .gname:hover{border-color:var(--line)} .gname:focus{outline:none;border-color:var(--tc);background:var(--bg)}
@@ -621,8 +621,8 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot.white,.gsw.white{border-color:#cfcfcf}
 .sw-st.off{opacity:.35} .sw-st.pick{outline:3px solid var(--acc,#1f6f5c);outline-offset:-3px}
 .gpal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:8px;border-radius:10px;background:var(--bg)} .gsw{width:32px;height:32px;border-radius:8px;background:var(--sw);border:2px solid transparent;padding:0;cursor:pointer} .gsw.on{outline:3px solid var(--ink);outline-offset:2px} .ghead small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
-.gstu{display:flex;align-items:center;gap:12px;padding:7px 6px;margin:0 -6px;font-size:clamp(18px,2.4vw,26px);font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gstu .av{width:44px;height:44px;font-size:14px;flex:none} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
+.gstu{display:flex;align-items:center;gap:.45em;padding:calc(var(--fs,24px)*.18) 6px;margin:0 -6px;font-size:var(--fs,24px);line-height:1.15;font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gstu .av{width:3em;height:3em;font-size:.55em;flex:none;white-space:nowrap} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
 .gkl{font-size:11px;color:var(--muted);font-weight:700;margin-left:auto}
 .gabs{margin-top:16px} .gabs .row{gap:6px;flex-wrap:wrap}
 .gchip{border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;color:var(--ink)} .gchip.off{background:var(--no-soft);border-color:var(--no);color:var(--no);text-decoration:line-through}
@@ -2626,6 +2626,7 @@ function tourView(cls) {
         if (!fm) return `<p style="font-weight:700;color:var(--ok);margin:0 0 10px">🏆 Alle Spiele gespielt – Sieger: ${esc(t.teams[rows[0].i].name)}</p>`;
         return fm.ga === fm.gb ? `<p style="font-weight:700;color:var(--no);margin:0 0 10px">Finale unentschieden – Entscheidung z. B. durch Siebenmeter, dann das Ergebnis anpassen.</p>`
           : `<p style="font-weight:700;color:var(--ok);margin:0 0 10px">🏆 Turniersieger: ${esc(t.teams[fm.ga > fm.gb ? fm.a : fm.b].name)}</p>`; })() : ""}${tab === "plan" ? plan + finBtn : tab === "table" ? table : teams}</div>`;
+    if (tab === "teams") fitTeams($(".tbody", el));
     if (prevTab === tab) $(".tbody", el).scrollTop = sy; el.dataset.ttab = tab;
     $("#ttab", el).addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { tab = b.dataset.v; draw(); } });
     $("#tsps", el)?.addEventListener("click", e => { const b = e.target.closest("[data-sp]"); if (b) { tsp = b.dataset.sp === "" ? null : +b.dataset.sp; draw(); } });
@@ -4594,6 +4595,14 @@ function mixGroups(cls, n, absent) {
   }));
   return list;
 }
+// Mannschaftskarten so groß wie möglich, aber ohne Scrollen (Schriftgröße passt sich an)
+function fitTeams(body) {
+  const g = body && body.querySelector(".ggrid,.tteams"); if (!g || !body.isConnected) return;
+  let fs = 34; g.style.setProperty("--fs", fs + "px");
+  const over = () => body.scrollHeight > body.clientHeight + 1 || [...g.querySelectorAll(".gstu>span:not(.gkl),.tstu>span")].some(s => s.scrollWidth > s.clientWidth + 1);
+  while (fs > 11 && over()) { fs -= 1; g.style.setProperty("--fs", fs + "px"); }
+}
+window.addEventListener("resize", () => document.querySelectorAll(".grp .gbody,.tour .tbody").forEach(b => { if (!b.querySelector(".gabs .gchip")) fitTeams(b); }));
 function openGroups() {
   const cls = cur(); if (!cls) return;
   if (activeCell) { activeCell = null; $("#pad").classList.add("hidden"); }
@@ -4628,6 +4637,8 @@ function openGroups() {
         <div class="gabs"><button class="btn" data-g="abs">${showAbs ? "▴" : "▾"} Wer fehlt?${absent.size ? ` <span class="hint" style="margin-left:4px">(${absent.size} ${absent.size === 1 ? "fehlt" : "fehlen"}: ${[...absent].map(byId).filter(Boolean).map(s => esc(s.name)).join(", ")})</span>` : ""}</button>
           ${showAbs ? `<p class="hint" style="margin:8px 0 6px">Fehlende Schüler antippen:</p><div class="row">${cls.students.map(s => `<button class="gchip${absent.has(s.id) ? " off" : ""}" data-ga="${s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}</div>
       </div>`;
+    if (!showAbs) fitTeams($(".gbody", el)); else $(".gbody .ggrid", el)?.style.setProperty("--fs", el.dataset.fs || "24px");
+    if (!showAbs) el.dataset.fs = $(".gbody .ggrid", el)?.style.getPropertyValue("--fs") || "";
     $(".gbody", el).scrollTop = sy;
     el.querySelectorAll("[data-gn]").forEach(inp => {
       inp.addEventListener("change", () => { const i = +inp.dataset.gn; g.names = g.names || []; g.names[i] = inp.value.trim() === (cname(gcol(i)) || TEAM_COL[i][0]) ? "" : inp.value.trim(); inp.value = gname(i); save(); });
