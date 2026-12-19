@@ -390,7 +390,12 @@ td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
 .smit .sneu i{width:clamp(7px,min(7cqh,8cqw),10px);height:clamp(7px,min(7cqh,8cqw),10px)} .mstar{color:#c99a10;font-size:13px;line-height:9px;flex-shrink:0} .mb.mbstar{color:#c99a10} .mb.mbstar,.smit .sstar{display:grid;place-items:center;padding:0} .stsvg{width:62%;height:62%;display:block} .mdp{background:var(--ok)} .mdm{background:var(--no)}
 .clk{position:fixed;inset:0;z-index:48;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);gap:12px}
 .tour .tbody{flex:1;overflow:auto;padding-bottom:10px}
-.tslot{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px} .tslot.cur{border:2px solid var(--accent)} .tslot.ko{background:color-mix(in srgb,#C79A2B 9%,var(--paper))}
+.tslot{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px} .tslot.cur{border:2px solid var(--accent)} .tslot.tboard{background:#1f2422;border:0;color:#fff} .tslot.tboard.cur{border:0;outline:3px solid #f5c542;outline-offset:-1px} .tslot.tboard.ko{background:#2a2618}
+.tslot.tboard .hint{color:rgba(255,255,255,.65)!important} .tslot.tboard .tmatch{border-top-color:rgba(255,255,255,.12)} .tslot.tboard .tfield{color:rgba(255,255,255,.55)} .tslot.tboard .tsport{color:#8fd3c0}
+.tslot.tboard .tscore button{background:rgba(255,255,255,.14);border:0;color:#fff} .tslot.tboard .tscore b{color:#fff;font-size:28px} .tslot.tboard .tcolon{color:rgba(255,255,255,.5)} .tslot.tboard .tteam{color:rgba(255,255,255,.6)!important}
+.tslot.tboard .btn{background:rgba(255,255,255,.14);color:#fff;border-color:transparent} .ttimer{margin-left:auto;display:flex;gap:6px} .ttimer .tdur{min-width:38px;padding:0 10px}
+.tbteam{display:inline-block;font-size:19px;font-weight:800;padding-left:10px;border-left:7px solid var(--tc);line-height:1.25;color:#fff} .tbteam.r{border-left:0;padding-left:0;padding-right:10px;border-right:7px solid var(--tc)}
+.tslot.ko{background:color-mix(in srgb,#C79A2B 9%,var(--paper))}
 .tslot-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;min-height:36px}
 .tmatch{display:grid;grid-template-columns:76px 1fr auto 1fr;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .tfield{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase} .tsport{display:block;font-size:11px;text-transform:none;color:var(--accent);font-weight:700;margin-top:2px}
@@ -2578,6 +2583,7 @@ function tourView(cls) {
   let tpick = null;   // Mannschaft, deren Farbauswahl offen ist
   const tc = i => t.teams[i]?.col || TEAM_COL[i][1], tcName = c => (GRP_PAL.find(p => p[1] === c) || [""])[0];
   const tm = i => `<span class="tteam" style="--tc:${tc(i)}"><i></i>${esc(t.teams[i].name)}</span>`;
+  const tb = (i, side) => `<span class="tbteam${side ? " r" : ""}" style="--tc:${tc(i)}">${esc(t.teams[i].name)}</span>`;   // Anzeigetafel: Name mit Farbstreifen
   const KIND = { final: "Finale", third: "Spiel um Platz 3" };
   const groupDone = () => t.matches.filter(m => !m.kind).every(m => m.ga != null && m.gb != null);
   // nach der Gruppenphase die Plätze ins Finale einsetzen (solange dort noch nichts eingetragen ist)
@@ -2594,12 +2600,12 @@ function tourView(cls) {
     resolve(); calcSlots(); const cs = curSlot();
     const plan = [...Array(nSlots).keys()].map(s => {
       const ms = t.matches.filter(m => m.slot === s), ko = ms.every(m => m.kind), rest = ko ? [] : t.teams.map((_, i) => i).filter(i => !ms.some(m => m.a === i || m.b === i));
-      return `<div class="tslot${s === cs ? " cur" : ""}${ko ? " ko" : ""}"><div class="tslot-h"><b>${ko ? ms.map(m => (m.kind === "final" ? "🏆 " : "🥉 ") + KIND[m.kind]).join(" · ") : `Runde ${s + 1}${ms.some(m => m.rr) ? ` <span class="hint" style="margin:0;font-weight:600">· Rückrunde</span>` : ""}`}</b>${rest.length ? `<span class="hint" style="margin:0">Pause: ${rest.map(i => esc(t.teams[i].name)).join(", ")}</span>` : ""}
-        ${t.dur && s === cs ? `<button class="btn" data-tt="timer" data-slot="${s}" style="margin-left:auto">${runSlot === s ? `⏱ <span class="ttime">${fmt(Math.max(0, (end - Date.now()) / 1000))}</span>` : `⏱ ${t.dur} min starten`}</button>` : ""}</div>
+      return `<div class="tslot tboard${s === cs ? " cur" : ""}${ko ? " ko" : ""}"><div class="tslot-h"><b>${ko ? ms.map(m => (m.kind === "final" ? "🏆 " : "🥉 ") + KIND[m.kind]).join(" · ") : `Runde ${s + 1}${ms.some(m => m.rr) ? ` <span class="hint" style="margin:0;font-weight:600">· Rückrunde</span>` : ""}`}</b>${rest.length ? `<span class="hint" style="margin:0">Pause: ${rest.map(i => esc(t.teams[i].name)).join(", ")}</span>` : ""}
+        ${s === cs ? `<span class="ttimer">${t.dur ? `<button class="btn" data-tt="timer" data-slot="${s}">${runSlot === s ? `⏱ <span class="ttime">${fmt(Math.max(0, (end - Date.now()) / 1000))}</span>` : `⏱ ${t.dur} min starten`}</button>` : ""}<button class="btn tdur" data-tt="tdur" title="Spielzeit ändern" aria-label="Spielzeit ändern">${t.dur ? "✎" : "⏱ Spielzeit einstellen"}</button></span>` : ""}</div>
         ${ms.map(m => { const k = t.matches.indexOf(m); return `<div class="tmatch"><span class="tfield">${m.kind ? (m.kind === "final" ? "🏆 " : "🥉 ") : ""}Feld ${m.field + 1}${t.mode === "two" ? `<small class="tsport">${esc(t.sports[m.sp])}</small>` : ""}</span>
-          <div class="tside">${m.a == null ? ph(m, 0) : tm(m.a)}</div>
+          <div class="tside">${m.a == null ? ph(m, 0) : tb(m.a, 0)}</div>
           ${m.a == null ? `<div class="tscore hint" style="margin:0">nach der Gruppenphase</div>` : `<div class="tscore"><button data-ts="${k}:a:-1">−</button><b>${m.ga ?? ""}</b><button data-ts="${k}:a:1">+</button><span class="tcolon">:</span><button data-ts="${k}:b:-1">−</button><b>${m.gb ?? ""}</b><button data-ts="${k}:b:1">+</button></div>`}
-          <div class="tside r">${m.b == null ? ph(m, 1) : tm(m.b)}</div></div>`; }).join("")}</div>`; }).join("");
+          <div class="tside r">${m.b == null ? ph(m, 1) : tb(m.b, 1)}</div></div>`; }).join("")}</div>`; }).join("");
     const rows = tourTable(t), trows = t.mode === "two" ? tourTable(t, tsp) : rows;
     const table = (t.mode === "two" ? `<div class="seg" id="tsps" style="margin-bottom:10px;width:auto;display:inline-flex">${[[null, "Gesamt"], [0, t.sports[0]], [1, t.sports[1]]].map(([v, l]) => `<button data-sp="${v ?? ""}" class="${tsp === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "") + `<table class="ttab"><thead><tr><th>#</th><th style="text-align:left">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
       ${trows.map((r, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${tm(r.i)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tg}:${r.gg}</td><td>${r.tg - r.gg > 0 ? "+" : ""}${r.tg - r.gg}</td><td><b>${r.pt}</b></td></tr>`).join("")}</tbody></table>
@@ -2639,6 +2645,18 @@ function tourView(cls) {
     }
     if (k === "addfin") { tourAddFinals(t, false); save(); draw(); return; }
     if (k === "new") { clearInterval(iv); el.remove(); tourSetup(cls); return; }
+    if (k === "tdur") {   // Spielzeit pro Runde ändern
+      const opts = [3, 4, 5, 6, 7, 8, 10, 12, 15, 20];
+      modal(`<h3>Spielzeit pro Runde</h3><div class="field"><div class="seg" id="tdsel" style="flex-wrap:wrap">${opts.map(v => `<button data-v="${v}" class="${t.dur === v ? "on" : ""}">${v} min</button>`).join("")}</div></div>
+        <div class="field"><label>Eigene Spielzeit (Minuten)</label><input class="inp" id="tdin" type="number" min="1" max="90" step="0.5" value="${t.dur || ""}" style="max-width:120px"></div>
+        <div class="actions">${t.dur ? `<button class="btn left" data-x="off">Ohne Timer</button>` : ""}<button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Übernehmen</button></div>`, (m2, close) => {
+        $("#tdsel", m2).addEventListener("click", ev => { const b = ev.target.closest("[data-v]"); if (!b) return; $("#tdin", m2).value = b.dataset.v; m2.querySelectorAll("#tdsel button").forEach(x => x.classList.toggle("on", x === b)); });
+        m2.addEventListener("click", ev => { const x = ev.target.closest("[data-x]")?.dataset.x; if (!x) return; if (x === "cancel") { close(); return; }
+          const old = t.dur, nv = x === "off" ? 0 : Math.max(0, Math.min(90, +String($("#tdin", m2).value).replace(",", ".") || 0));
+          if (x === "ok" && !nv) { toast("Bitte eine Spielzeit wählen"); return; }
+          t.dur = nv; if (runSlot >= 0) { if (nv) end += (nv - old) * 60000; else { clearInterval(iv); iv = null; runSlot = -1; } }
+          save(); close(); draw(); toast(nv ? `Spielzeit: ${String(nv).replace(".", ",")} min` : "Timer ausgeschaltet"); });
+      }); return; }
     if (k === "timer") { const sl = +e.target.closest("[data-tt]").dataset.slot; if (runSlot === sl) { clearInterval(iv); iv = null; runSlot = -1; } else { runSlot = sl; end = Date.now() + t.dur * 60000; clearInterval(iv); iv = setInterval(tick, 500); } draw(); return; }
     if (k === "remix") confirmDlg("Die Schüler werden neu auf die Mannschaften verteilt.", "Neu verteilen").then(ok => { if (!ok) return; const ids = cls.students.map(s => s.id).sort(() => Math.random() - .5); t.teams.forEach(x => x.sids = []); ids.forEach((id, i) => t.teams[i % t.teams.length].sids.push(id)); save(); draw(); });
   });
