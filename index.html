@@ -107,6 +107,7 @@ thead .c-avg{background:var(--bg)}
 .c-add{min-width:70px;border-right:0}
 .addcol{width:100%;min-height:74px;color:var(--accent);font-size:26px;font-weight:300}
 .cell{width:100%;min-height:48px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
+.ntag{display:inline-block;font-size:10.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:5px;margin-right:4px;vertical-align:1px} .ntag.zb{background:color-mix(in srgb,#2f7de1 15%,transparent);color:#2f6fc4} .ntag.rs{background:color-mix(in srgb,#d64541 14%,transparent);color:#c0392b;text-decoration:line-through;text-decoration-thickness:1.5px} .cell.text .ntx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126px}
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
 td.ok{background:var(--ok-soft)} td.no{background:var(--no-soft)}
@@ -761,6 +762,7 @@ function cleanClass(d) {
     ab: d.ab && typeof d.ab === "object" ? JSON.parse(JSON.stringify(d.ab)) : {},
     unt: d.unt && typeof d.unt === "object" ? JSON.parse(JSON.stringify(d.unt)) : undefined,   // Unterrichtsplaner: Module, Stunden, Fortschritt, Stundenplan, Ausfälle   // Abschrift: {colId: {sid: {a: Anschläge, f: Fehler}}}   // Stoffplan: start, end, dates{}, done{}
     pts: d.pts && typeof d.pts === "object" ? JSON.parse(JSON.stringify(d.pts)) : {},
+    nmeta: d.nmeta && typeof d.nmeta === "object" ? JSON.parse(JSON.stringify(d.nmeta)) : {},   // Notiz-Zusätze je Schüler: {colId: {sid: {zb: 20|25, rs: false}}}
     narch: d.narch && typeof d.narch === "object" ? JSON.parse(JSON.stringify(d.narch)) : {},   // archivierte Notizen: {colId: {sid: [{t, d}]}}   // Punkte bei Stegreif/Kurzarbeit/Schulaufgabe
     info: d.info && typeof d.info === "object" ? Object.fromEntries(Object.entries(d.info).map(([k, v]) => [k, String(v ?? "")])) : {}
   };
@@ -1504,7 +1506,8 @@ function render() {
         const lvl = !any ? "" : net === 0 ? "m0" : net > 0 ? "mp" + Math.min(3, net) : "mn" + Math.min(3, -net);
         h += `<td><div class="mitcell"><button class="mb" data-mit="-" data-c="${c.id}" data-s="${s.id}" aria-label="Minus">−</button><button class="mb mbneu" data-mit="o" data-c="${c.id}" data-s="${s.id}" aria-label="Neutral"><i></i></button><button class="mv" data-mv data-c="${c.id}" data-s="${s.id}" aria-label="${any ? `${st} Sterne, +${p} / −${m}` : "keine Einträge"}">${mitDots(v)}</button><button class="mb" data-mit="+" data-c="${c.id}" data-s="${s.id}" aria-label="Plus">+</button>${c.nostar ? "" : `<button class="mb mbstar" data-mit="*" data-c="${c.id}" data-s="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></td>`;
       } else {
-        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}">${esc(v || "")}</button></td>`;
+        const nm = cls.nmeta?.[c.id]?.[s.id] || {};
+        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱${nm.zb}</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">Rs</span>` : ""}${esc(v || "")}</span></button></td>`;
       }
     });
     h += `<td class="c-add"></td></tr>`;
@@ -2048,12 +2051,20 @@ function studentDialog(sid) {
 function textDialog(c, s) {
   const cls = cur(), col = cls.columns.find(x => x.id === c), stu = cls.students.find(x => x.id === s);
   const v = cls.cells[c]?.[s] || "";
-  modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)} · ${fmtDate(col.date)}</p>
+  const nm = Object.assign({}, cls.nmeta?.[c]?.[s]);
+  modal(`<h3>${esc(stu.name)}</h3><p class="hint">${esc(col.title)}${col.date ? " · " + fmtDate(col.date) : ""}</p>
     <div class="field"><input class="inp" id="tv" value="${esc(v)}" placeholder="Notiz"></div>
+    <div class="field"><label>⏱ Zeitbonus</label><div class="seg" id="nzb">${[[0, "kein"], [20, "20 %"], [25, "25 %"]].map(([k, l]) => `<button data-v="${k}" class="${(nm.zb || 0) === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    <div class="field"><label>Bewertung Rechtschreibung</label><div class="seg" id="nrs"><button data-v="1" class="${nm.rs !== false ? "on" : ""}">ja</button><button data-v="0" class="${nm.rs === false ? "on" : ""}">nein</button></div></div>
     <div class="actions"><button class="btn left" data-x="clear">Leeren</button><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
     (m, close) => {
       const inp = $("#tv", m); setTimeout(() => inp.focus(), 50);
-      const setv = val => { cls.cells[c] = cls.cells[c] || {}; if (val) cls.cells[c][s] = val; else delete cls.cells[c][s]; store.save("c_" + cls.id); close(); render(); };
+      const segv = id => +$(`#${id} .on`, m)?.dataset.v;
+      m.querySelectorAll(".seg").forEach(sg => sg.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; sg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }));
+      const setv = val => { cls.cells[c] = cls.cells[c] || {}; if (val) cls.cells[c][s] = val; else delete cls.cells[c][s];
+        const zb = segv("nzb"), rs = segv("nrs"); cls.nmeta = cls.nmeta || {}; cls.nmeta[c] = cls.nmeta[c] || {};
+        if (zb || rs === 0) cls.nmeta[c][s] = Object.assign(zb ? { zb } : {}, rs === 0 ? { rs: false } : {}); else delete cls.nmeta[c][s];
+        store.save("c_" + cls.id); close(); render(); };
       inp.addEventListener("keydown", e => { if (e.key === "Enter") setv(inp.value.trim()); });
       m.addEventListener("click", e => {
         const x = e.target.closest("[data-x]")?.dataset.x; if (!x) return;
