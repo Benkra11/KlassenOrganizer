@@ -618,7 +618,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .gname{flex:1;min-width:0;font:inherit;font-weight:800;font-size:24px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin-left:-4px}
 .gname:hover{border-color:var(--line)} .gname:focus{outline:none;border-color:var(--tc);background:var(--bg)}
 .ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:19px} .ghead i{width:18px;height:18px;border-radius:5px;background:var(--tc)}
-.gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:9px;line-height:13px;color:var(--muted);text-align:center} .gdot.white,.gsw.white{border-color:#cfcfcf}
+.gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot.white,.gsw.white{border-color:#cfcfcf}
 .sw-st.off{opacity:.35} .sw-st.pick{outline:3px solid var(--acc,#1f6f5c);outline-offset:-3px}
 .gpal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:8px;border-radius:10px;background:var(--bg)} .gsw{width:32px;height:32px;border-radius:8px;background:var(--sw);border:2px solid transparent;padding:0;cursor:pointer} .gsw.on{outline:3px solid var(--ink);outline-offset:2px} .ghead small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
 .gstu{display:flex;align-items:center;gap:12px;padding:7px 6px;margin:0 -6px;font-size:clamp(18px,2.4vw,26px);font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2645,7 +2645,7 @@ function tourView(cls) {
     const tcb = e.target.closest("[data-tcol]"); if (tcb) { const i = +tcb.dataset.tcol; tpick = tpick === i ? null : i; draw(); return; }
     const tpc = e.target.closest("[data-tpc]");
     if (tpc && tpick != null) { const x = t.teams[tpick], alt = tcName(tc(tpick)) || TEAM_COL[tpick][0];
-      if (!x.name || x.name === alt) x.name = tcName(tpc.dataset.tpc) || x.name;   // Farbname als Mannschaftsname mitändern, wenn nicht selbst benannt
+      if (!x.name || x.name === alt || GRP_PAL.some(p => p[0] === x.name.trim())) x.name = tcName(tpc.dataset.tpc) || x.name;   // Farbname als Mannschaftsname mitändern, wenn nicht selbst benannt
       x.col = tpc.dataset.tpc; tpick = null; save(); draw(); return; }
     const s = e.target.closest("[data-ts]");
     if (s) { const [k, side, d] = s.dataset.ts.split(":"), m = t.matches[+k], key = side === "a" ? "ga" : "gb", o = side === "a" ? "gb" : "ga";
@@ -4637,7 +4637,9 @@ function openGroups() {
   el.addEventListener("click", e => {
     const nb = e.target.closest("#gn [data-v]"); if (nb) { mix(+nb.dataset.v); draw(); return; }
     const gc = e.target.closest("[data-gc]"); if (gc) { const i = +gc.dataset.gc; pick = pick === i ? null : i; sel = null; draw(); return; }
-    const gp = e.target.closest("[data-gp]"); if (gp && pick != null) { g.cols = g.cols || []; g.cols[pick] = gp.dataset.gp; pick = null; save(); draw(); return; }
+    const gp = e.target.closest("[data-gp]"); if (gp && pick != null) { g.cols = g.cols || []; g.names = g.names || [];
+      if (GRP_PAL.some(p => p[0] === (g.names[pick] || "").trim())) g.names[pick] = "";   // Farbname (auch gespeichert) folgt der neuen Farbe
+      g.cols[pick] = gp.dataset.gp; pick = null; save(); draw(); return; }
     const k = e.target.closest("[data-g]")?.dataset.g;
     if (k === "close") { el.remove(); return; }
     if (k === "mix") { mix(g.n); draw(); toast("Neu gemischt"); return; }
