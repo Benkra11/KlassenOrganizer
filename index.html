@@ -409,8 +409,8 @@ td.ausf{background:color-mix(in srgb,#d9a400 16%,var(--paper))!important}
 .tscore button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);font-size:20px;font-weight:700}
 .ttab{border-collapse:collapse;width:100%;background:var(--paper);border-radius:12px;overflow:hidden} .ttab th,.ttab td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:15px}
 .ttab th{font-size:12px;text-transform:uppercase;color:var(--muted)}
-.tteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.tteamcard{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--tc);border-radius:12px;padding:10px}
+.tteams{display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));gap:12px} @media (max-width:640px){.tteams{grid-template-columns:repeat(min(var(--gc,2),2),minmax(0,1fr))}} .tteamcard .tstu{font-size:clamp(18px,2.4vw,26px);font-weight:600;padding:5px 0;display:flex;align-items:center;gap:12px} .tteamcard .tstu .av{width:44px;height:44px;font-size:14px;flex:none} .tteamhead .inp{font-size:22px}
+.tteamcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:12px 16px}
 .tteamhead{display:flex;align-items:center;gap:8px;margin-bottom:6px} .tteamhead i{width:16px;height:16px;border-radius:4px;background:var(--tc);flex-shrink:0} .tteamhead .inp{padding:6px 10px;font-weight:700}
 .tstu{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
 .sw-bar{display:flex;align-items:center;gap:16px;padding:4px 2px} .sw-time{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;min-width:140px} .sw-start{min-height:52px;font-size:18px;padding:0 26px}
@@ -612,17 +612,17 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
 .btn.grpbtn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.cambtn{background:#3d4a5c;border-color:#3d4a5c;color:#fff}
 .grp .gbody{flex:1;overflow:auto;padding-bottom:10px}
-.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.gcard{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--tc);border-radius:14px;padding:10px 12px;min-height:120px}
+.ggrid{display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));gap:12px} @media (max-width:640px){.ggrid{grid-template-columns:repeat(min(var(--gc,2),2),minmax(0,1fr))}}
+.gcard{background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--tc);border-radius:16px;padding:12px 16px;min-height:160px}
 .gcard.tgt{outline:3px dashed var(--tc);outline-offset:2px;cursor:pointer}
-.gname{flex:1;min-width:0;font:inherit;font-weight:800;font-size:19px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin-left:-4px}
+.gname{flex:1;min-width:0;font:inherit;font-weight:800;font-size:24px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin-left:-4px}
 .gname:hover{border-color:var(--line)} .gname:focus{outline:none;border-color:var(--tc);background:var(--bg)}
 .ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:19px} .ghead i{width:18px;height:18px;border-radius:5px;background:var(--tc)}
 .gdot{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tc);border:2px solid rgba(0,0,0,.12);padding:0;cursor:pointer;position:relative} .gdot::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:9px;line-height:13px;color:var(--muted);text-align:center} .gdot.white,.gsw.white{border-color:#cfcfcf}
 .sw-st.off{opacity:.35} .sw-st.pick{outline:3px solid var(--acc,#1f6f5c);outline-offset:-3px}
 .gpal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:8px;border-radius:10px;background:var(--bg)} .gsw{width:32px;height:32px;border-radius:8px;background:var(--sw);border:2px solid transparent;padding:0;cursor:pointer} .gsw.on{outline:3px solid var(--ink);outline-offset:2px} .ghead small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
-.gstu{display:flex;align-items:center;gap:10px;padding:5px 6px;margin:0 -6px;font-size:17px;font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gstu .av{width:36px;height:36px;font-size:12px} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
+.gstu{display:flex;align-items:center;gap:12px;padding:7px 6px;margin:0 -6px;font-size:clamp(18px,2.4vw,26px);font-weight:600;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gstu .av{width:44px;height:44px;font-size:14px;flex:none} .gstu.sel{background:color-mix(in srgb,var(--tc) 22%,var(--paper));outline:2px solid var(--tc)}
 .gkl{font-size:11px;color:var(--muted);font-weight:700;margin-left:auto}
 .gabs{margin-top:16px} .gabs .row{gap:6px;flex-wrap:wrap}
 .gchip{border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;color:var(--ink)} .gchip.off{background:var(--no-soft);border-color:var(--no);color:var(--no);text-decoration:line-through}
@@ -2614,7 +2614,7 @@ function tourView(cls) {
     const table = (t.mode === "two" ? `<div class="seg" id="tsps" style="margin-bottom:10px;width:auto;display:inline-flex">${[[null, "Gesamt"], [0, t.sports[0]], [1, t.sports[1]]].map(([v, l]) => `<button data-sp="${v ?? ""}" class="${tsp === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "") + `<table class="ttab"><thead><tr><th>#</th><th style="text-align:left">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
       ${trows.map((r, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${tm(r.i)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tg}:${r.gg}</td><td>${r.tg - r.gg > 0 ? "+" : ""}${r.tg - r.gg}</td><td><b>${r.pt}</b></td></tr>`).join("")}</tbody></table>
       <p class="hint">Gruppenphase: Sieg 3 Punkte, Unentschieden 1 Punkt. Bei Gleichstand zählt die Tordifferenz, dann die geschossenen Tore.${t.matches.some(m => m.kind) ? " Finalspiele zählen nicht zur Tabelle." : ""}</p>`;
-    const teams = `<p class="hint" style="margin:0 0 8px">Farbfeld antippen, um die Mannschaftsfarbe zu ändern.</p><div class="tteams">${t.teams.map((x, i) => `<div class="tteamcard" style="--tc:${tc(i)}"><div class="tteamhead"><button class="gdot${tc(i) === "#ffffff" ? " white" : ""}" data-tcol="${i}" aria-label="Farbe ändern" title="Farbe ändern"></button><input class="inp" data-tn="${i}" value="${esc(x.name)}"></div>
+    const teams = `<p class="hint" style="margin:0 0 8px">Farbfeld antippen, um die Mannschaftsfarbe zu ändern.</p><div class="tteams" style="--gc:${t.teams.length <= 4 ? t.teams.length : Math.ceil(t.teams.length / 2)}">${t.teams.map((x, i) => `<div class="tteamcard" style="--tc:${tc(i)}"><div class="tteamhead"><button class="gdot${tc(i) === "#ffffff" ? " white" : ""}" data-tcol="${i}" aria-label="Farbe ändern" title="Farbe ändern"></button><input class="inp" data-tn="${i}" value="${esc(x.name)}"></div>
       ${tpick === i ? `<div class="gpal">${GRP_PAL.map(([n, c]) => `<button class="gsw${c === tc(i) ? " on" : ""}${c === "#ffffff" ? " white" : ""}" data-tpc="${c}" style="--sw:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>` : ""}
       ${x.sids.map(sid => cls.students.find(s => s.id === sid)).filter(Boolean).map(s => `<div class="tstu">${avatar(s)}<span>${esc(s.name)}</span></div>`).join("") || `<p class="hint">Keine Schüler zugeteilt</p>`}</div>`).join("")}</div>
       <button class="btn" data-tt="remix" style="margin-top:10px">🔀 Schüler neu verteilen</button>`;
@@ -4621,7 +4621,7 @@ function openGroups() {
       <div class="row" style="gap:8px"><button class="btn" data-g="mix">🔀 Neu mischen</button><button class="btn primary" data-g="close">Fertig</button></div></div>
       <div class="gbody">
         <p class="hint" style="margin:0 0 10px">${pres} anwesend${absent.size ? ` · ${absent.size} ${absent.size === 1 ? "fehlt" : "fehlen"}` : ""} · ${sel ? "<b>Jetzt die Gruppe antippen, in die der Schüler wechseln soll.</b>" : "Farbfeld antippen für eine andere Farbe · Namen antippen zum Umbenennen · zum Tauschen einen Schüler antippen, dann die Zielgruppe."}</p>
-        <div class="ggrid">${g.list.map((x, i) => `<div class="gcard${sel && !x.includes(sel) ? " tgt" : ""}" data-gi="${i}" style="--tc:${gcol(i)}">
+        <div class="ggrid" style="--gc:${g.list.length <= 4 ? g.list.length : Math.ceil(g.list.length / 2)}">${g.list.map((x, i) => `<div class="gcard${sel && !x.includes(sel) ? " tgt" : ""}" data-gi="${i}" style="--tc:${gcol(i)}">
           <div class="ghead"><button class="gdot${gcol(i) === "#ffffff" ? " white" : ""}" data-gc="${i}" aria-label="Farbe ändern" title="Farbe ändern"></button><input class="gname" data-gn="${i}" value="${esc(gname(i))}" aria-label="Gruppenname"><small>${x.length}</small></div>
           ${pick === i ? `<div class="gpal">${GRP_PAL.map(([n, c]) => `<button class="gsw${c === gcol(i) ? " on" : ""}${c === "#ffffff" ? " white" : ""}" data-gp="${c}" style="--sw:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>` : ""}
           ${x.map(byId).filter(Boolean).map(s => `<div class="gstu${sel === s.id ? " sel" : ""}" data-gs="${s.id}">${avatar(s)}<span>${esc(s.name)}</span>${s.kl ? `<span class="gkl">${esc(s.kl)}</span>` : ""}</div>`).join("") || `<p class="hint">leer</p>`}</div>`).join("")}</div>
