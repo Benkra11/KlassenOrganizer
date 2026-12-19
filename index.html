@@ -107,7 +107,7 @@ thead .c-avg{background:var(--bg)}
 .c-add{min-width:70px;border-right:0}
 .addcol{width:100%;min-height:74px;color:var(--accent);font-size:26px;font-weight:300}
 .cell{width:100%;min-height:48px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
-.ntag{display:inline-block;font-size:10.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:5px;margin-right:4px;vertical-align:1px} .ntag.zb{background:color-mix(in srgb,#2f7de1 15%,transparent);color:#2f6fc4} .ntag.rs{background:color-mix(in srgb,#d64541 14%,transparent);color:#c0392b;text-decoration:line-through;text-decoration-thickness:1.5px} .cell.text .ntx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntag{font-size:inherit;font-weight:inherit;margin-right:6px} .ntag.zb{color:#2f6fc4} .ntag.rs{color:#c0392b;text-decoration:line-through;text-decoration-thickness:1.5px} .cell.text .ntx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126px}
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
 td.ok{background:var(--ok-soft)} td.no{background:var(--no-soft)}
@@ -1507,7 +1507,7 @@ function render() {
         h += `<td><div class="mitcell"><button class="mb" data-mit="-" data-c="${c.id}" data-s="${s.id}" aria-label="Minus">−</button><button class="mb mbneu" data-mit="o" data-c="${c.id}" data-s="${s.id}" aria-label="Neutral"><i></i></button><button class="mv" data-mv data-c="${c.id}" data-s="${s.id}" aria-label="${any ? `${st} Sterne, +${p} / −${m}` : "keine Einträge"}">${mitDots(v)}</button><button class="mb" data-mit="+" data-c="${c.id}" data-s="${s.id}" aria-label="Plus">+</button>${c.nostar ? "" : `<button class="mb mbstar" data-mit="*" data-c="${c.id}" data-s="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></td>`;
       } else {
         const nm = cls.nmeta?.[c.id]?.[s.id] || {};
-        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱${nm.zb}</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">Rs</span>` : ""}${esc(v || "")}</span></button></td>`;
+        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱ ${nm.zb} %</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">RS</span>` : ""}${esc(v || "")}</span></button></td>`;
       }
     });
     h += `<td class="c-add"></td></tr>`;
