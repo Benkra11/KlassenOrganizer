@@ -108,6 +108,9 @@ thead .c-avg{background:var(--bg)}
 .addcol{width:100%;min-height:74px;color:var(--accent);font-size:26px;font-weight:300}
 .cell{width:100%;min-height:48px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
 .ntag{font-size:inherit;font-weight:inherit;margin-right:6px} .ntag.rs{text-decoration:line-through;text-decoration-thickness:1.5px} .cell.text .ntx{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swrow{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:10px 12px;margin:4px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer} .swrow span{display:flex;flex-direction:column;gap:2px} .swrow small{color:var(--muted);font-size:12px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line2);position:relative;cursor:pointer;transition:background .15s;margin:0} .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s} .sw:checked{background:#d64541} .sw:checked::after{transform:translateX(20px)}
+.urglist{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px} .urgit{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid color-mix(in srgb,#d64541 35%,var(--line));border-left:5px solid #d64541;border-radius:10px;background:var(--paper)} .urgit .ut{flex:1;min-width:0} .urgit .ut b{display:block;font-size:16px} .urgit .ut span{display:block;font-size:15px;margin-top:2px;overflow-wrap:anywhere} .urgit .ut small{color:var(--muted);font-size:12px}
 .sback{min-width:104px;min-height:42px;padding:4px 20px;display:inline-grid;place-items:center} .sback svg{width:30px;height:30px}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;width:100%;min-width:126px}   /* Text nutzt die ganze Spaltenbreite, verbreitert sie aber nicht */
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
@@ -1509,7 +1512,7 @@ function render() {
         h += `<td><div class="mitcell"><button class="mb" data-mit="-" data-c="${c.id}" data-s="${s.id}" aria-label="Minus">−</button>${c.noneu ? "" : `<button class="mb mbneu" data-mit="o" data-c="${c.id}" data-s="${s.id}" aria-label="Neutral"><i></i></button>`}<button class="mv" data-mv data-c="${c.id}" data-s="${s.id}" aria-label="${any ? `${st} Sterne, +${p} / −${m}` : "keine Einträge"}">${mitDots(v)}</button><button class="mb" data-mit="+" data-c="${c.id}" data-s="${s.id}" aria-label="Plus">+</button>${c.nostar ? "" : `<button class="mb mbstar" data-mit="*" data-c="${c.id}" data-s="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></td>`;
       } else {
         const nm = cls.nmeta?.[c.id]?.[s.id] || {};
-        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱ ${nm.zb} %</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">RS</span>` : ""}${esc(v || "")}</span></button></td>`;
+        h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.urg ? `<span class="ntag urg" title="Dringend">❗</span>` : ""}${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱ ${nm.zb} %</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">RS</span>` : ""}${esc(v || "")}</span></button></td>`;
       }
     });
     h += `<td class="c-add"></td></tr>`;
@@ -2051,6 +2054,23 @@ function studentDialog(sid) {
     });
 }
 
+// Dringende Notizen: beim Öffnen der Klasse als Hinweis zeigen, bis „Dringend“ ausgeschaltet wird
+function urgCheck(cls) {
+  if (!cls || !cls.nmeta || document.querySelector(".backdrop")) return;
+  const L = [];
+  cls.columns.forEach(col => { if (col.type !== "text") return; Object.entries(cls.nmeta[col.id] || {}).forEach(([sid, nm]) => { const st = nm?.urg && cls.students.find(x => x.id === sid); if (st) L.push({ col, st, nm, t: cls.cells[col.id]?.[sid] || "" }); }); });
+  if (!L.length) return;
+  modal(`<h3>❗ Dringende ${L.length === 1 ? "Notiz" : "Notizen"} · ${esc(cls.name)}</h3><div class="urglist">${L.map((x, i) => `<div class="urgit"><div class="ut"><b>${esc(x.st.name)}</b><span>${[x.nm.zb ? `⏱ ${x.nm.zb} %` : "", x.nm.rs === false ? `<s>RS</s>` : "", esc(x.t)].filter(Boolean).join(" ") || "<i>(ohne Text)</i>"}</span><small>${esc(x.col.title)}</small></div><button class="btn" data-ui="${i}">Erledigt</button></div>`).join("")}</div>
+    <p class="hint" style="margin:6px 0 0">„Erledigt“ schaltet „Dringend“ aus – die Notiz selbst bleibt erhalten.</p>
+    <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, (m, close) => {
+    m.addEventListener("click", e => {
+      const b = e.target.closest("[data-ui]");
+      if (b) { const x = L[+b.dataset.ui]; delete cls.nmeta[x.col.id][x.st.id].urg; if (!Object.keys(cls.nmeta[x.col.id][x.st.id]).length) delete cls.nmeta[x.col.id][x.st.id];
+        store.save("c_" + cls.id); render(); b.closest(".urgit").remove(); if (!m.querySelector(".urgit")) close(); return; }
+      if (e.target.closest("[data-x]")) close();
+    });
+  });
+}
 function textDialog(c, s) {
   const cls = cur(), col = cls.columns.find(x => x.id === c), stu = cls.students.find(x => x.id === s);
   const v = cls.cells[c]?.[s] || "";
@@ -2059,14 +2079,15 @@ function textDialog(c, s) {
     <div class="field"><input class="inp" id="tv" value="${esc(v)}" placeholder="Notiz"></div>
     <div class="field"><label>⏱ Zeitbonus</label><div class="seg" id="nzb">${[[0, "kein"], [20, "20 %"], [25, "25 %"]].map(([k, l]) => `<button data-v="${k}" class="${(nm.zb || 0) === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="field"><label>Bewertung Rechtschreibung</label><div class="seg" id="nrs"><button data-v="1" class="${nm.rs !== false ? "on" : ""}">ja</button><button data-v="0" class="${nm.rs === false ? "on" : ""}">nein</button></div></div>
+    <label class="swrow"><span><b>❗ Dringend</b><small>Beim nächsten Öffnen der Klasse erscheint ein Hinweis mit dieser Notiz.</small></span><input type="checkbox" class="sw" id="nurg"${nm.urg ? " checked" : ""}></label>
     <div class="actions"><button class="btn left" data-x="clear">Leeren</button><button class="btn" data-x="cancel">Abbrechen</button><button class="btn primary" data-x="ok">Speichern</button></div>`,
     (m, close) => {
       const inp = $("#tv", m); setTimeout(() => inp.focus(), 50);
       const segv = id => +$(`#${id} .on`, m)?.dataset.v;
       m.querySelectorAll(".seg").forEach(sg => sg.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; sg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }));
       const setv = val => { cls.cells[c] = cls.cells[c] || {}; if (val) cls.cells[c][s] = val; else delete cls.cells[c][s];
-        const zb = segv("nzb"), rs = segv("nrs"); cls.nmeta = cls.nmeta || {}; cls.nmeta[c] = cls.nmeta[c] || {};
-        if (zb || rs === 0) cls.nmeta[c][s] = Object.assign(zb ? { zb } : {}, rs === 0 ? { rs: false } : {}); else delete cls.nmeta[c][s];
+        const zb = segv("nzb"), rs = segv("nrs"), urg = $("#nurg", m).checked; cls.nmeta = cls.nmeta || {}; cls.nmeta[c] = cls.nmeta[c] || {};
+        if (zb || rs === 0 || urg) cls.nmeta[c][s] = Object.assign(zb ? { zb } : {}, rs === 0 ? { rs: false } : {}, urg ? { urg: true } : {}); else delete cls.nmeta[c][s];
         store.save("c_" + cls.id); close(); render(); };
       inp.addEventListener("keydown", e => { if (e.key === "Enter") setv(inp.value.trim()); });
       m.addEventListener("click", e => {
@@ -4026,7 +4047,7 @@ document.addEventListener("click", e => {
     const id = tab.dataset.tab;
     if (id === S.active) return classDialog(cur());
     if (activeCell) { activeCell = null; $("#pad").classList.add("hidden"); }
-    S.active = id; lsSet("ko_active", id); render(); return;
+    S.active = id; lsSet("ko_active", id); render(); urgCheck(cur()); return;
   }
   if (!e.target.closest("#main")) return;
   if (e.target.closest("[data-h1t]")) {
@@ -4595,6 +4616,7 @@ window.addEventListener("beforeunload", flushNow);
   await store.init();
   booted = true;
   render();
+  setTimeout(() => urgCheck(cur()), 400);
 })();
 
 /* ---------- Sport: Gruppen zufällig einteilen ---------- */
