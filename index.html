@@ -3271,8 +3271,8 @@ function upSportHtml(cls) {
   const file = rel => u.od ? `<a class="upgenit" href="${esc(upOdUrl(u.od, rel))}" target="_blank" rel="noopener">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></a>` : `<span class="upgenit spoff">${UP_TYP[upTyp(rel)] || UP_TYP.link}<span>${esc(spLabel(rel))}</span></span>`;
   const fold = path => u.od ? `<a class="btn sm upfold" href="${esc(upOdFolder(u.od, path.join("/")))}" target="_blank" rel="noopener">${UP_DIR} Ordner öffnen</a>` : `<button class="btn sm" data-u="setup">OneDrive verknüpfen</button>`;
   const files = (node, path, c, nested) => {   // Dateien eines Ordners, Unterordner als eigene Gruppen
-    const groups = [{ n: "", f: node.f || [] }];
-    if (nested) { const walk = (x, p) => Object.keys(x.d || {}).forEach(k => { groups.push({ n: p.concat(k).join(" › "), k, f: x.d[k].f || [] }); walk(x.d[k], p.concat(k)); }); walk(node, []); }
+    const groups = [{ n: "", f: (node.f || []).filter(upNoDocx) }];
+    if (nested) { const walk = (x, p) => Object.keys(x.d || {}).forEach(k => { groups.push({ n: p.concat(k).join(" › "), k, f: (x.d[k].f || []).filter(upNoDocx) }); walk(x.d[k], p.concat(k)); }); walk(node, []); }
     const tot = groups.reduce((s, g) => s + g.f.length, 0);
     let h = `<div class="spfiles"><div class="spfh">${spIc(path[path.length - 1], c)}<b>${esc(path[path.length - 1])}</b><span class="upsm">${tot ? `${tot} ${tot === 1 ? "Datei" : "Dateien"}` : ""}</span>${fold(path)}</div>`;
     groups.forEach(g => { if (g.n) h += `<div class="spgh">${spIc(g.k, c)}<span>${esc(g.n)}</span></div>`; if (g.f.length) h += `<div class="spgrid">${g.f.map(file).join("")}</div>`; });
@@ -3284,12 +3284,12 @@ function upSportHtml(cls) {
     const A = T[a], c = spCol(a), subs = Object.keys(A.d || {});
     h += `<section class="spband" style="--sc:${c}"><div class="spbh">${spIc(a, c)}<span>${esc(a)}</span>${subs.length ? "" : fold([a])}</div>`;
     if (subs.length) {
-      h += `<div class="spapps">${subs.map(n => { const on = st.a === a && st.b === n, cnt = (function cnt(x) { return (x.f || []).length + Object.values(x.d || {}).reduce((s, y) => s + cnt(y), 0); })(A.d[n]);
+      h += `<div class="spapps">${subs.map(n => { const on = st.a === a && st.b === n, cnt = (function cnt(x) { return (x.f || []).filter(upNoDocx).length + Object.values(x.d || {}).reduce((s, y) => s + cnt(y), 0); })(A.d[n]);
         return `<button class="spapp${on ? " sel" : ""}" data-u="spb" data-a="${esc(a)}" data-n="${esc(n)}"><span class="spai">${spIc(n, "#fff")}${cnt ? `<i>${cnt}</i>` : ""}</span><span class="spal">${esc(n)}</span></button>`; }).join("")}</div>`;
       if (st.a === a && st.b && A.d[st.b]) h += files(A.d[st.b], [a, st.b], c, true);
       if ((A.f || []).length) h += files({ f: A.f }, [a], c, false);
     } else {   // Bereich ohne Sportarten: Dateien direkt im Band
-      const all = []; (function walk(x, p) { (x.f || []).forEach(f => all.push(f)); Object.keys(x.d || {}).forEach(k => walk(x.d[k], p)); })(A, []);
+      const all = []; (function walk(x, p) { (x.f || []).filter(upNoDocx).forEach(f => all.push(f)); Object.keys(x.d || {}).forEach(k => walk(x.d[k], p)); })(A, []);
       h += all.length ? `<div class="spgrid spdirect">${all.map(file).join("")}</div>` : `<p class="hint spnone">Noch keine Dateien.</p>`;
     }
     h += `</section>`;
@@ -3328,6 +3328,7 @@ function upModDir(cls, m) {   // Ordner eines Oberthemas (Mathe: Kapitel, IT: Mo
   return null;
 }
 // In den Themen nur PowerPoint, PDF, HTML, Video und Bild anzeigen (keine Word-/Excel-Dateien)
+const upNoDocx = r => !/\.(docx?|dotx?|rtf|odt)(\?|$)/i.test(String(r || ""));   // Word-Dateien im Unterricht nicht anzeigen
 const upShowFile = s => { const p = String(s || "").split("?")[0].toLowerCase(); return !/\.[a-z0-9]{2,5}$/.test(p) || /\.(pptx?|pdf|html?|mp4|m4v|mov|webm|png|jpe?g|gif|svg|webp)$/.test(p); };
 function upItUnit(cls, m, l) {   // IT: Unterordner + Dateien zum Lehrplaninhalt eines Themas
   if (l.dir) { const its = upDirItems(cls, l.dir); return its ? { dir: l.dir.split("/").pop(), name: null, items: its, mod: l.dir.split("/")[0] } : null; }
@@ -3341,8 +3342,8 @@ function upAttach(cls) {
   const u = upData(cls), c = upCatOf(cls); if (!c || !u.od || !c.m) return 0;
   let n = 0;
   u.mods.forEach(m => m.les.forEach(l => { if (l.dir) { l.mat = l.mat.filter(x => !x.cat); return; } const L = l.pid && c.m[l.pid]; if (!L) return;
-    l.mat = l.mat.filter(x => !x.cat).concat(L.map(([t, rel]) => { n++; const url = upOdUrl(u.od, rel); return { id: rid(), t, url, typ: upTyp(url), cat: 1 }; })); }));
-  u.gen = c.gen.map(([t, rel]) => { const url = upOdUrl(u.od, rel); return { id: rid(), t, url, typ: /github\.io/.test(url) ? "html" : upTyp(url) }; });
+    l.mat = l.mat.filter(x => !x.cat).concat(L.filter(([, rel]) => upNoDocx(rel)).map(([t, rel]) => { n++; const url = upOdUrl(u.od, rel); return { id: rid(), t, url, typ: upTyp(url), cat: 1 }; })); }));
+  u.gen = c.gen.filter(([, rel]) => upNoDocx(rel)).map(([t, rel]) => { const url = upOdUrl(u.od, rel); return { id: rid(), t, url, typ: /github\.io/.test(url) ? "html" : upTyp(url) }; });
   return n;
 }
 // ===== Themen nach OneDrive-Ordnern (Mathe 10II/III und IT) =====
@@ -3646,7 +3647,7 @@ function upView(cls) {
   let h = `<div class="unt"><div class="uphead"><div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${!isSport(cls) && a.gesamt && a.soll != null ? `<span class="uppill ${a.ampel}">${upRueckTxt(a.rueck)}</span>` : ""}
       ${ed ? `<button class="btn primary" data-u="edit">Bearbeiten beenden</button>` : ""}
-      ${(u.gen || []).length ? `<button class="btn upgenbtn" data-u="gen">${UP_DIR} Sonstige Dateien</button>` : ""}
+      ${(u.gen || []).filter(x => upNoDocx(x.url)).length ? `<button class="btn upgenbtn" data-u="gen">${UP_DIR} Sonstige Dateien</button>` : ""}
       <button class="upiconbtn" data-u="refresh" title="Material aktualisieren" aria-label="Material aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
       <button class="upiconbtn" data-u="setup" title="Einrichten" aria-label="Einrichten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>`;
   if (isSport(cls)) return h + upSportHtml(cls) + `</div>`;   // Sport: nur Sportarten-Materialien, keine Lehrplaninhalte
@@ -3729,7 +3730,7 @@ function upView(cls) {
     const cells = { mehr: [] }, sol0 = s => /lösung|loesung/i.test(s), F = [];
     const it = u.od && upItUnit(cls, m, l);
     if (it) it.items.filter(([, rel]) => upShowFile(rel)).forEach(([lb, rel]) => { const url = upOdUrl(u.od, rel); F.push({ lb, url, typ: upTyp(url) }); });
-    l.mat.forEach(x => { if (x.cat && !upShowFile(x.url)) return; if (x.cat) F.push({ lb: x.t, url: x.url, typ: x.typ }); else cells.mehr.push(`<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || UP_TYP.link}</button>`); });
+    l.mat.forEach(x => { if ((x.cat && !upShowFile(x.url)) || !upNoDocx(x.url)) return; if (x.cat) F.push({ lb: x.t, url: x.url, typ: x.typ }); else cells.mehr.push(`<button class="upic" data-u="open" data-l="${l.id}" data-x="${x.id}" title="${esc(x.t)}">${UP_TYP[x.typ] || UP_TYP.link}</button>`); });
     // Sätze bilden: je AB eine Zeile, Folien und Lösungen der passenden Zeile zuordnen
     const sets = [], A = F.map(f => ({ ...f, k: upKind(f.lb, f.url, f.typ), key: upKey(f.url) }));
     A.filter(f => f.k === "ab").forEach(f => sets.push({ key: f.key, fol: [], ab: [f], sol: [] }));
@@ -3909,7 +3910,7 @@ async function upClick(e) {
   if (a === "spb") { const s = SPUI[cls.id] = SPUI[cls.id] || {}; if (s.a === el.dataset.a && s.b === el.dataset.n) s.b = null; else { s.a = el.dataset.a; s.b = el.dataset.n; } render(); }
   if (a === "hide") { u.hide = el.checked; upSave(cls); }
   if (a === "seed") { upOdInherit(cls); u.mods = upFoldSeed(cls) || []; u.fold = 1; u.foldv = UP_CAT_V; const n = upAttach(cls); u.catv = UP_CAT_V; upSave(cls); toast(`${u.mods.length} Module übernommen${u.mods.some(m => m.dir) ? " · Themen aus den OneDrive-Ordnern" : ""}${n ? ` · ${n} Materialien zugeordnet` : ""}`); }
-  if (a === "gen") { modal(`<h3>Sonstige Dateien</h3><div class="upgenlist">${(u.gen || []).map(x => `<a class="upgenit" href="${esc(x.url)}" target="_blank" rel="noopener">${UP_TYP[x.typ] || UP_TYP.link}<span>${esc(x.t)}</span></a>`).join("")}</div><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (mm, close) => mm.addEventListener("click", e => { if (e.target.closest("[data-x], .upgenit")) close(); })); return; }
+  if (a === "gen") { modal(`<h3>Sonstige Dateien</h3><div class="upgenlist">${(u.gen || []).filter(x => upNoDocx(x.url)).map(x => `<a class="upgenit" href="${esc(x.url)}" target="_blank" rel="noopener">${UP_TYP[x.typ] || UP_TYP.link}<span>${esc(x.t)}</span></a>`).join("")}</div><div class="actions"><button class="btn primary" data-x="ok">Schließen</button></div>`, (mm, close) => mm.addEventListener("click", e => { if (e.target.closest("[data-x], .upgenit")) close(); })); return; }
   if (a === "opengen") { const x = (u.gen || []).find(y => y.id === el.dataset.x); if (x) window.open(x.url, "_blank", "noopener"); }
   if (a === "mod") { if (e.target.closest("[data-u]") !== el) return; UPUI.mod[cls.id] = mid; render(); }
   if (a === "modnew") upForm("Modul anlegen", [{ k: "t", l: "Titel", ph: "z. B. Bruchrechnung", req: 1 }, { k: "n", l: "Gleich Stunden anlegen (Anzahl, optional)", type: "number" }], "Anlegen", v => {
