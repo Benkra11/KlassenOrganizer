@@ -1495,7 +1495,8 @@ function render() {
         h += `<td class="${k || (leer ? "leer" : "")}${act}"><button class="cell ${k}" data-c="${c.id}" data-s="${s.id}">${k === "ok" ? "✓" : k === "no" ? "✗" : ""}</button></td>`;
       } else if (c.type === "grade" && c.sport) {
         const rawT = sportRawText(cls, c, s.id), noSex = !cls.sex && cls.raw?.[c.id]?.[s.id] && cls.raw[c.id][s.id] !== "f";
-        h += `<td class="${act.trim()}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter unter ⋯ männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
+        const spLeer = !v && !(cls.raw?.[c.id]?.[s.id]) && (Object.values(cls.cells[c.id] || {}).some(x => x) || Object.values(cls.raw?.[c.id] || {}).some(x => x));   // noch nicht eingetragen (sobald die Spalte Einträge hat)
+        h += `<td class="${spLeer ? "leer" : ""}${act}"><button class="cell sp2" data-c="${c.id}" data-s="${s.id}"><span class="w">${esc(rawT)}</span><span class="g">${noSex ? `<span style="color:var(--no);font-size:11px" title="Unter unter ⋯ männlich/weiblich wählen">m/w?</span>` : v && v !== "f" ? esc(showGrade(v)) : ""}</span></button></td>`;
       } else if (c.type === "grade") {
         const nd = !v && needMap[c.id]?.has(s.id);   // fehlte in Stegreifaufgabe → ausfragen
         // Schulaufgabe, Kurzarbeit, Abschrift mit mindestens einer Note: leere Felder markieren (Stegreifaufgaben nicht)
