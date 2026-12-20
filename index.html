@@ -743,7 +743,7 @@ function cleanClass(d) {
   const c = {
     id: String(d.id), name: String(d.name || "Klasse"),
     students: Array.isArray(d.students) ? d.students.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "" })) : [],
-    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.arch && c.type === "check" ? { arch: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
+    columns: Array.isArray(d.columns) ? d.columns.map(c => ({ id: String(c.id), title: String(c.title || "").replace(/^\d+\.\s*(Ausfrage)/i, "$1"), type: ["check","grade","mit","text"].includes(c.type) ? c.type : "check", date: c.date || "", weight: Number(c.weight) || 1, ...(c.noneu ? { noneu: true } : {}), ...(c.nostar ? { nostar: true } : {}), ...(c.done ? { done: true } : {}), ...(c.ausf ? { ausf: true } : {}), ...(c.arch && c.type === "check" ? { arch: true } : {}), ...(c.hj ? { hj: String(c.hj) } : c.type === "mit" && !c.date ? { hj: halfOf(todayISO()).key } : {}), ...(c.sport && typeof c.sport === "object" ? { sport: { test: ["fit", "fitd"].includes(c.sport.test) ? c.sport.test : "la", disc: String(c.sport.disc || "") } } : {}), ...(c.scale && typeof c.scale === "object" ? { scale: { max: Number(c.scale.max) || 0, min: Object.fromEntries([1, 2, 3, 4, 5, 6].map(g => [g, c.scale.min?.[g] === "" || c.scale.min?.[g] == null ? "" : Number(c.scale.min[g])])) } } : {}) })) : [],
     // archivierte Schüler: nicht in der Klassenübersicht, Einträge bleiben in cells erhalten
     archStudents: Array.isArray(d.archStudents) ? d.archStudents.map(s => ({ id: String(s.id), name: String(s.name || ""), kl: String(s.kl || ""), photo: !!s.photo, sex: s.sex === "m" || s.sex === "w" ? s.sex : "", pos: Number(s.pos) || 0, seat: String(s.seat || ""), ad: String(s.ad || "") })) : [],
     cells: d.cells && typeof d.cells === "object" ? JSON.parse(JSON.stringify(d.cells)) : {},
@@ -797,7 +797,7 @@ function mitCol(cls) {
   if (now.length) return now[now.length - 1];
   const h = hk.split("-")[1], c = { id: rid(), title: cols.length ? `Mitarbeit ${h}. HJ` : "Mitarbeit", type: "mit", date: "", hj: hk, weight: 1 };
   if (cols.length) {
-    const last = cols[cols.length - 1]; if (last.nostar) c.nostar = true;
+    const last = cols[cols.length - 1]; if (last.nostar) c.nostar = true; if (last.noneu) c.noneu = true;
     cols.forEach(o => { if (/^Mitarbeit$/i.test((o.title || "").trim())) o.title = `Mitarbeit ${colHalf(o).split("-")[1]}. HJ`; });
     const lh = colHalf(last), li = cls.columns.reduce((a, o, i) => colHalf(o) === lh ? i : a, cls.columns.indexOf(last));
     cls.columns.splice(li + 1, 0, c);   // hinter die letzte Spalte des vorigen Halbjahres
@@ -1506,7 +1506,7 @@ function render() {
       } else if (c.type === "mit") {
         const p = v?.p || 0, m = v?.m || 0, st = v?.s || 0, net = mitN(v), any = mitAny(v);
         const lvl = !any ? "" : net === 0 ? "m0" : net > 0 ? "mp" + Math.min(3, net) : "mn" + Math.min(3, -net);
-        h += `<td><div class="mitcell"><button class="mb" data-mit="-" data-c="${c.id}" data-s="${s.id}" aria-label="Minus">−</button><button class="mb mbneu" data-mit="o" data-c="${c.id}" data-s="${s.id}" aria-label="Neutral"><i></i></button><button class="mv" data-mv data-c="${c.id}" data-s="${s.id}" aria-label="${any ? `${st} Sterne, +${p} / −${m}` : "keine Einträge"}">${mitDots(v)}</button><button class="mb" data-mit="+" data-c="${c.id}" data-s="${s.id}" aria-label="Plus">+</button>${c.nostar ? "" : `<button class="mb mbstar" data-mit="*" data-c="${c.id}" data-s="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></td>`;
+        h += `<td><div class="mitcell"><button class="mb" data-mit="-" data-c="${c.id}" data-s="${s.id}" aria-label="Minus">−</button>${c.noneu ? "" : `<button class="mb mbneu" data-mit="o" data-c="${c.id}" data-s="${s.id}" aria-label="Neutral"><i></i></button>`}<button class="mv" data-mv data-c="${c.id}" data-s="${s.id}" aria-label="${any ? `${st} Sterne, +${p} / −${m}` : "keine Einträge"}">${mitDots(v)}</button><button class="mb" data-mit="+" data-c="${c.id}" data-s="${s.id}" aria-label="Plus">+</button>${c.nostar ? "" : `<button class="mb mbstar" data-mit="*" data-c="${c.id}" data-s="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></td>`;
       } else {
         const nm = cls.nmeta?.[c.id]?.[s.id] || {};
         h += `<td class="${act.trim()}"><button class="cell text" data-c="${c.id}" data-s="${s.id}"><span class="ntx">${nm.zb ? `<span class="ntag zb" title="Zeitbonus ${nm.zb} %">⏱ ${nm.zb} %</span>` : ""}${nm.rs === false ? `<span class="ntag rs" title="Rechtschreibung wird nicht bewertet">RS</span>` : ""}${esc(v || "")}</span></button></td>`;
@@ -1839,7 +1839,7 @@ function namesDialog() {
 
 function columnDialog(col) {
   const cls = cur(), isNew = !col;
-  let type = col?.type || "grade", weight = col?.weight || 1, star = !col?.nostar;
+  let type = col?.type || "grade", weight = col?.weight || 1, star = !col?.nostar, neu = !col?.noneu;
   modal(`<h3>${isNew ? "Neue Spalte" : "Spalte bearbeiten"}</h3>
     <div class="field"><label>Art</label><div class="seg" id="ct">
       <button data-v="check" class="${type === "check" ? "on" : ""}">✓ Abhaken</button>
@@ -1851,7 +1851,7 @@ function columnDialog(col) {
         <div id="cfit" class="hidden" style="margin-top:10px"><label>Disziplin (Jgst. ${cls.jgst})</label><div class="row">${["pl", "su", "sp"].map(k => `<button class="fchip" data-fdisc="${k}">${FIT_DISC[k].l}</button>`).join("")}<button class="fchip" data-fdisc="all">Alle drei in einer Spalte</button></div>
           <p class="hint" style="margin:6px 0 0">Jede Disziplin zählt 0,33 – einzeln angelegt mit Gewichtung ×0,33, oder zusammen als eine Fitnesstest-Note.</p></div>` : ""}</div>
     <div class="field" id="cmitf"><label>Knöpfe</label><div class="seg" id="cmo">
-      <button data-v="1" class="${star ? "on" : ""}">− · + · ★</button><button data-v="0" class="${star ? "" : "on"}">nur − · +</button></div>
+      ${[[1, 1, "− · o · + · ★"], [0, 1, "− · + · ★"], [1, 0, "− · o · +"], [0, 0, "− · +"]].map(([o, s, l]) => `<button data-v="${o}${s}" class="${neu === !!o && star === !!s ? "on" : ""}">${l}</button>`).join("")}</div>
       <p class="hint" style="margin:6px 0 0">★ zählt wie +2.</p></div>
     <div class="field"><label>Titel</label><input class="inp" id="cti" placeholder="z. B. Hausaufgabe S. 34, 1. Schulaufgabe, Unterschrift" value="${esc(col?.title || "")}"></div>
     <div class="field"><label>Datum</label><input class="inp" type="date" id="cd" value="${esc(col ? col.date : todayISO())}"></div>
@@ -1900,12 +1900,12 @@ function columnDialog(col) {
       }));
       seg(m, "#ct", v => { type = v; upd(); });
       seg(m, "#cw", v => weight = +v);
-      seg(m, "#cmo", v => star = v === "1");
+      seg(m, "#cmo", v => { neu = v[0] === "1"; star = v[1] === "1"; });
       const ti = $("#cti", m); if (isNew) setTimeout(() => ti.focus(), 50);
       const ok = () => {
         const title = ti.value.trim() || ({ grade: "Note", check: "Abhaken", mit: "Mitarbeit", text: "Notiz" })[type];
         if (isNew) {
-          const c = { id: rid(), title, type, date: $("#cd", m).value, weight: type === "grade" ? weight : 1, ...(type === "mit" && !star ? { nostar: true } : {}), ...(type === "mit" ? { hj: halfOf($("#cd", m).value || todayISO()).key } : {}) };
+          const c = { id: rid(), title, type, date: $("#cd", m).value, weight: type === "grade" ? weight : 1, ...(type === "mit" && !star ? { nostar: true } : {}), ...(type === "mit" && !neu ? { noneu: true } : {}), ...(type === "mit" ? { hj: halfOf($("#cd", m).value || todayISO()).key } : {}) };
           if (type === "grade" && sportCfg) c.sport = { ...sportCfg };
           else if (type === "grade" && ["#cdisc", "#cfit"].some(id => $(id, m) && !$(id, m).classList.contains("hidden"))) { toast("Bitte eine Disziplin wählen."); return; }
           cls.columns.push(c);
@@ -1917,6 +1917,7 @@ function columnDialog(col) {
           if (col.type !== type && col.sport) { delete col.sport; delete cls.raw[col.id]; }
           Object.assign(col, { title, type, date: $("#cd", m).value, weight: type === "grade" ? weight : 1 });
           if (type === "mit" && !star) col.nostar = true; else delete col.nostar;
+          if (type === "mit" && !neu) col.noneu = true; else delete col.noneu;
           if ($("#cdone", m)?.checked && canDone(col)) col.done = true; else delete col.done;
           close(); store.save("c_" + cls.id); render();
         }
@@ -4289,7 +4290,7 @@ function renderSeats() {
     const k = r + "_" + c, s = smap.get(st.seats[k]);
     const sel = seatSel && seatSel.from === k ? " sel" : "", tgt = seatSel && !sel ? " target" : "";
     grid += s
-      ? `<div class="seat full${sel}${low.has(s.id) ? " low" : ""}" data-seat="${k}" role="button">${low.has(s.id) ? `<span class="lowtag" title="Bisher wenige Mitarbeits-Einträge">wenig</span>` : ""}${avatar(s, "ph")}<span class="nm${nmFull ? "" : " first"}">${esc(nmFull ? (n => (n.first + " " + (n.first === n.last ? "" : n.last)).trim())(splitName(s.name)) : seatName(cls, s))}</span><div class="smit"><button data-smit="-" data-sid="${s.id}" aria-label="Mitarbeit minus">−</button><button class="sneu" data-smit="o" data-sid="${s.id}" aria-label="Mitarbeit neutral"><i></i></button><button class="sdots" data-smv="${s.id}" aria-label="Mitarbeit-Übersicht">${mitDots(mc[s.id])}</button><button data-smit="+" data-sid="${s.id}" aria-label="Mitarbeit plus">+</button>${(mcNow || cls.columns.filter(c => c.type === "mit").pop())?.nostar ? "" : `<button class="sstar" data-smit="*" data-sid="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></div>`
+      ? `<div class="seat full${sel}${low.has(s.id) ? " low" : ""}" data-seat="${k}" role="button">${low.has(s.id) ? `<span class="lowtag" title="Bisher wenige Mitarbeits-Einträge">wenig</span>` : ""}${avatar(s, "ph")}<span class="nm${nmFull ? "" : " first"}">${esc(nmFull ? (n => (n.first + " " + (n.first === n.last ? "" : n.last)).trim())(splitName(s.name)) : seatName(cls, s))}</span><div class="smit"><button data-smit="-" data-sid="${s.id}" aria-label="Mitarbeit minus">−</button>${(mcNow || cls.columns.filter(c => c.type === "mit").pop())?.noneu ? "" : `<button class="sneu" data-smit="o" data-sid="${s.id}" aria-label="Mitarbeit neutral"><i></i></button>`}<button class="sdots" data-smv="${s.id}" aria-label="Mitarbeit-Übersicht">${mitDots(mc[s.id])}</button><button data-smit="+" data-sid="${s.id}" aria-label="Mitarbeit plus">+</button>${(mcNow || cls.columns.filter(c => c.type === "mit").pop())?.nostar ? "" : `<button class="sstar" data-smit="*" data-sid="${s.id}" aria-label="Stern (zählt +2)"><svg class="stsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/></svg></button>`}</div></div>`
       : `<div class="seat${tgt}" data-seat="${k}" role="button"></div>`;
   }));
   const board = `<div class="board">Tafel · Pult</div>`;
