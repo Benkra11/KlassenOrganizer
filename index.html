@@ -108,6 +108,7 @@ thead .c-avg{background:var(--bg)}
 .addcol{width:100%;min-height:74px;color:var(--accent);font-size:26px;font-weight:300}
 .cell{width:100%;min-height:48px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
 .ntag{font-size:inherit;font-weight:inherit;margin-right:6px} .ntag.rs{text-decoration:line-through;text-decoration-thickness:1.5px} .cell.text .ntx{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sback{min-width:52px;padding:4px 12px;display:inline-grid;place-items:center}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;width:100%;min-width:126px}   /* Text nutzt die ganze Spaltenbreite, verbreitert sie aber nicht */
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
 td.ok{background:var(--ok-soft)} td.no{background:var(--no-soft)}
@@ -4220,7 +4221,7 @@ seatsEl.innerHTML = `
   <div class="seats-head">
     <h2 id="seatTitle">Sitzplan</h2>
     <button class="btn" data-s="settings" id="seatSetBtn" aria-label="Einstellungen">⋯</button>
-    <button class="btn primary" data-s="close">Fertig</button>
+    <button class="btn primary sback" data-s="close" aria-label="Zurück" title="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
   </div>
   <div class="gaprow hidden" id="seatSettings">
     <div class="stepper"><span>Reihen</span><button data-s="r-">−</button><b id="sr"></b><button data-s="r+">+</button></div>
