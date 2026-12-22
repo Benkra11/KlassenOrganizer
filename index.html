@@ -113,7 +113,6 @@ thead .c-avg{background:var(--bg)}
 .swrow{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:10px 12px;margin:4px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer} .swrow span{display:flex;flex-direction:column;gap:2px} .swrow small{color:var(--muted);font-size:12px}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line2);position:relative;cursor:pointer;transition:background .15s;margin:0} .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s} .sw:checked{background:#d64541} .sw:checked::after{transform:translateX(20px)}
 .urglist{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px} .urgit{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid color-mix(in srgb,#d64541 35%,var(--line));border-left:5px solid #d64541;border-radius:10px;background:var(--paper)} .urgit .ut{flex:1;min-width:0} .urgit .ut b{display:block;font-size:16px} .urgit .ut span{display:block;font-size:15px;margin-top:2px;overflow-wrap:anywhere} .urgit .ut small{color:var(--muted);font-size:12px}
-.tscore .tclr{width:30px;height:30px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:700;display:inline-grid;place-items:center;padding:0;min-height:0}
 .sback{min-width:104px;min-height:42px;padding:4px 20px;display:inline-grid;place-items:center} .sback svg{width:30px;height:30px}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;width:100%;min-width:126px}   /* Text nutzt die ganze Spaltenbreite, verbreitert sie aber nicht */
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
@@ -2646,7 +2645,7 @@ function tourView(cls) {
         </div>
         ${ms.map(m => { const k = t.matches.indexOf(m), mf = t.mode === "two" || (t.fields || 1) > 1; return `<div class="tmatch${mf ? "" : " nof"}">${mf ? `<span class="tfield">${m.kind ? (m.kind === "final" ? "🏆 " : "🥉 ") : ""}Feld ${m.field + 1}${t.mode === "two" ? `<small class="tsport">${esc(t.sports[m.sp])}</small>` : ""}</span>` : ""}
           <div class="tside">${m.a == null ? ph(m, 0) : tb(m.a, 0)}</div>
-          ${m.a == null ? `<div class="tscore hint" style="margin:0">nach der Gruppenphase</div>` : `<div class="tscore"><button data-ts="${k}:a:-1">−</button><b>${m.ga ?? ""}</b><button data-ts="${k}:a:1">+</button><span class="tcolon">:</span><button data-ts="${k}:b:-1">−</button><b>${m.gb ?? ""}</b><button data-ts="${k}:b:1">+</button><button class="tclr" data-tclr="${k}" title="Ergebnis löschen" aria-label="Ergebnis löschen"${m.ga != null || m.gb != null ? "" : ` style="visibility:hidden" tabindex="-1"`}>✕</button></div>`}
+          ${m.a == null ? `<div class="tscore hint" style="margin:0">nach der Gruppenphase</div>` : `<div class="tscore"><button data-ts="${k}:a:-1">−</button><b>${m.ga ?? ""}</b><button data-ts="${k}:a:1">+</button><span class="tcolon">:</span><button data-ts="${k}:b:-1">−</button><b>${m.gb ?? ""}</b><button data-ts="${k}:b:1">+</button></div>`}
           <div class="tside r">${m.b == null ? ph(m, 1) : tb(m.b, 1)}</div></div>`; }).join("")}</div>`; }).join("");
     const rows = tourTable(t), trows = t.mode === "two" ? tourTable(t, tsp) : rows;
     const table = (t.mode === "two" ? `<div class="seg" id="tsps" style="margin-bottom:10px;width:auto;display:inline-flex">${[[null, "Gesamt"], [0, t.sports[0]], [1, t.sports[1]]].map(([v, l]) => `<button data-sp="${v ?? ""}" class="${tsp === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "") + `<table class="ttab"><thead><tr><th>#</th><th style="text-align:left">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
@@ -2691,8 +2690,6 @@ function tourView(cls) {
     if (s) { const [k, side, d] = s.dataset.ts.split(":"), m = t.matches[+k], key = side === "a" ? "ga" : "gb", o = side === "a" ? "gb" : "ga";
       if (+d < 0 && !m[key] && !m[o]) { m.ga = m.gb = null; save(); draw(); return; }   // − bei 0:0 → Ergebnis wieder leer
       m[key] = Math.max(0, (m[key] ?? 0) + +d); if (m[o] == null) m[o] = 0; save(); draw(); return; }
-    const clr = e.target.closest("[data-tclr]");
-    if (clr) { const m = t.matches[+clr.dataset.tclr]; m.ga = m.gb = null; save(); draw(); toast("Ergebnis gelöscht"); return; }
     const k = e.target.closest("[data-tt]")?.dataset.tt;
     if (k === "close") { clearInterval(iv); el.remove(); return; }
     if (k === "addrr") {   // Rückrunde nachträglich: Gruppenspiele verdoppeln, Finalspiele dahinter schieben
