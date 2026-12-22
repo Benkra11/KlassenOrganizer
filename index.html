@@ -56,8 +56,6 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .btn.calbtn{--cal:#B8694A;background:var(--cal);border-color:var(--cal);color:#fff}
 .btn.calbtn.gamebtn{--cal:#6f4fb5;text-decoration:none;color:#fff}
 @media (prefers-color-scheme:dark){.btn.calbtn{--cal:#D98A68;color:#1c1310} .btn.calbtn.gamebtn{--cal:#9b7fe0;color:#160f24}}
-/* Spielesammlung: Knopf zeigt das App-Symbol (Antwortfelder) */
-.bar .btn.calbtn.gamebtn{background:transparent;border-color:transparent;padding:0 2px;min-width:0} .bar .btn.calbtn.gamebtn svg{width:34px;height:34px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex-shrink:0;padding:10px 16px;min-height:44px;border-radius:12px 12px 0 0;background:transparent;color:var(--muted);font-weight:600;border:1px solid transparent;border-bottom:0;display:flex;align-items:center;gap:8px}
@@ -113,6 +111,7 @@ thead .c-avg{background:var(--bg)}
 .swrow{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:10px 12px;margin:4px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer} .swrow span{display:flex;flex-direction:column;gap:2px} .swrow small{color:var(--muted);font-size:12px}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line2);position:relative;cursor:pointer;transition:background .15s;margin:0} .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s} .sw:checked{background:#d64541} .sw:checked::after{transform:translateX(20px)}
 .urglist{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px} .urgit{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid color-mix(in srgb,#d64541 35%,var(--line));border-left:5px solid #d64541;border-radius:10px;background:var(--paper)} .urgit .ut{flex:1;min-width:0} .urgit .ut b{display:block;font-size:16px} .urgit .ut span{display:block;font-size:15px;margin-top:2px;overflow-wrap:anywhere} .urgit .ut small{color:var(--muted);font-size:12px}
+.tscore .tclr{width:30px;height:30px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:700;display:inline-grid;place-items:center;padding:0;min-height:0}
 .sback{min-width:104px;min-height:42px;padding:4px 20px;display:inline-grid;place-items:center} .sback svg{width:30px;height:30px}
 .cell.text{place-items:center start;padding:6px 10px;font-size:13px;font-weight:400;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;width:100%;min-width:126px}   /* Text nutzt die ganze Spaltenbreite, verbreitert sie aber nicht */
 .cell.ok{color:var(--ok)} .cell.no{color:var(--no)}
@@ -658,7 +657,7 @@ th.hjdiv,td.hjdiv{border-left:2px solid color-mix(in srgb,var(--kc) 45%,transpar
   <span class="meta hidden" id="clsMeta"></span>
   <span class="barsp" style="flex:1"></span>
   <button class="btn undobtn hidden" data-act="undo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-  <a class="btn calbtn gamebtn" href="https://benkra11.github.io/zirkeltraining/quiz/" target="_blank" rel="noopener" title="Quiz" aria-label="Quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="gmbg" width="24" height="24" rx="5.4" fill="#120c28" stroke="none"/><g stroke="none"><rect x="2.9" y="2.9" width="8.5" height="8.5" rx="1.9" fill="#ff4d6d"/><rect x="12.6" y="2.9" width="8.5" height="8.5" rx="1.9" fill="#2ec4b6"/><rect x="2.9" y="12.6" width="8.5" height="8.5" rx="1.9" fill="#ffb703"/><rect x="12.6" y="12.6" width="8.5" height="8.5" rx="1.9" fill="#7b61ff"/><polygon points="7.15,5.3 9.5,9.2 4.8,9.2" fill="#fff"/><circle cx="16.85" cy="7.15" r="2.3" fill="#fff"/><rect x="5" y="14.7" width="4.3" height="4.3" rx=".4" fill="#fff"/><polygon points="16.85,14.2 19.5,16.85 16.85,19.5 14.2,16.85" fill="#fff"/></g></svg>Quiz</a>
+  <a class="btn calbtn gamebtn" href="https://benkra11.github.io/zirkeltraining/quiz/" target="_blank" rel="noopener" title="Quiz" aria-label="Quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".6" fill="currentColor"/><path d="M7.5 6h9a5 5 0 0 1 4.9 6l-.9 4.5a2.5 2.5 0 0 1-4.3 1.2L14.5 16h-5l-1.7 1.7a2.5 2.5 0 0 1-4.3-1.2L2.6 12a5 5 0 0 1 4.9-6z"/></svg>Quiz</a>
   <button class="btn calbtn" data-act="cal" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
   <button class="btn primary" data-act="seats" title="Sitzplan" aria-label="Sitzplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>Sitzplan</button>
   <button class="btn grpbtn hidden" data-act="groups" title="Gruppen" aria-label="Gruppen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/></svg>Gruppen</button>
@@ -2645,7 +2644,7 @@ function tourView(cls) {
         </div>
         ${ms.map(m => { const k = t.matches.indexOf(m), mf = t.mode === "two" || (t.fields || 1) > 1; return `<div class="tmatch${mf ? "" : " nof"}">${mf ? `<span class="tfield">${m.kind ? (m.kind === "final" ? "🏆 " : "🥉 ") : ""}Feld ${m.field + 1}${t.mode === "two" ? `<small class="tsport">${esc(t.sports[m.sp])}</small>` : ""}</span>` : ""}
           <div class="tside">${m.a == null ? ph(m, 0) : tb(m.a, 0)}</div>
-          ${m.a == null ? `<div class="tscore hint" style="margin:0">nach der Gruppenphase</div>` : `<div class="tscore"><button data-ts="${k}:a:-1">−</button><b>${m.ga ?? ""}</b><button data-ts="${k}:a:1">+</button><span class="tcolon">:</span><button data-ts="${k}:b:-1">−</button><b>${m.gb ?? ""}</b><button data-ts="${k}:b:1">+</button></div>`}
+          ${m.a == null ? `<div class="tscore hint" style="margin:0">nach der Gruppenphase</div>` : `<div class="tscore"><button data-ts="${k}:a:-1">−</button><b>${m.ga ?? ""}</b><button data-ts="${k}:a:1">+</button><span class="tcolon">:</span><button data-ts="${k}:b:-1">−</button><b>${m.gb ?? ""}</b><button data-ts="${k}:b:1">+</button><button class="tclr" data-tclr="${k}" title="Ergebnis löschen" aria-label="Ergebnis löschen"${m.ga != null || m.gb != null ? "" : ` style="visibility:hidden" tabindex="-1"`}>✕</button></div>`}
           <div class="tside r">${m.b == null ? ph(m, 1) : tb(m.b, 1)}</div></div>`; }).join("")}</div>`; }).join("");
     const rows = tourTable(t), trows = t.mode === "two" ? tourTable(t, tsp) : rows;
     const table = (t.mode === "two" ? `<div class="seg" id="tsps" style="margin-bottom:10px;width:auto;display:inline-flex">${[[null, "Gesamt"], [0, t.sports[0]], [1, t.sports[1]]].map(([v, l]) => `<button data-sp="${v ?? ""}" class="${tsp === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "") + `<table class="ttab"><thead><tr><th>#</th><th style="text-align:left">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
@@ -2688,7 +2687,10 @@ function tourView(cls) {
       x.col = tpc.dataset.tpc; tpick = null; save(); draw(); return; }
     const s = e.target.closest("[data-ts]");
     if (s) { const [k, side, d] = s.dataset.ts.split(":"), m = t.matches[+k], key = side === "a" ? "ga" : "gb", o = side === "a" ? "gb" : "ga";
+      if (+d < 0 && !m[key] && !m[o]) { m.ga = m.gb = null; save(); draw(); return; }   // − bei 0:0 → Ergebnis wieder leer
       m[key] = Math.max(0, (m[key] ?? 0) + +d); if (m[o] == null) m[o] = 0; save(); draw(); return; }
+    const clr = e.target.closest("[data-tclr]");
+    if (clr) { const m = t.matches[+clr.dataset.tclr]; m.ga = m.gb = null; save(); draw(); toast("Ergebnis gelöscht"); return; }
     const k = e.target.closest("[data-tt]")?.dataset.tt;
     if (k === "close") { clearInterval(iv); el.remove(); return; }
     if (k === "addrr") {   // Rückrunde nachträglich: Gruppenspiele verdoppeln, Finalspiele dahinter schieben
